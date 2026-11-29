@@ -530,6 +530,10 @@ class="text-xl font-black text-white">
 
 </div>
 
+<div id="memberActivityTimeline" class="bg-brandCard border border-brandGreen/20 rounded-xl p-3 space-y-3">
+ <div class="flex justify-between items-center gap-2"><div><h3 class="text-sm font-bold text-white">Activity Timeline</h3><p class="text-[10px] text-zinc-500">Your latest account updates in one place</p></div><button onclick="loadUserNotifications()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+ <div id="memberActivityTimelineList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your activity.</p></div>
+</div>
 <div class="bg-brandCard border border-zinc-800 rounded-xl p-3 space-y-3">
  <div class="flex justify-between items-start gap-2">
   <div><div class="flex items-center gap-2"><h3 class="text-sm font-bold text-white">Notification Centre</h3><span id="notificationUnreadBadge" class="hidden rounded-full bg-brandGreen px-2 py-0.5 text-[9px] font-black text-black">0 unread</span></div><p class="text-[10px] text-zinc-500">Official account updates and announcements</p></div>
@@ -2595,9 +2599,17 @@ function setNotificationFilter(filter){
  if(unread){unread.className=userNotificationFilter==='unread'?'rounded-lg bg-brandGreen px-3 py-1.5 text-[10px] font-bold text-black':'rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300';}
  renderUserNotifications();
 }
+function renderMemberActivityTimeline(){
+ const host=document.getElementById('memberActivityTimelineList');
+ if(!host)return;
+ if(!localStorage.getItem(USER_TOKEN_KEY)){host.innerHTML='<p class="text-zinc-500">Sign in to view your activity.</p>';return;}
+ const items=userNotificationCache.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,8);
+ host.innerHTML=items.length?items.map(n=>'<div class="border-l-2 border-brandGreen/50 pl-3 py-1"><strong class="text-white text-xs">'+esc(n.title||'Account update')+'</strong><p class="text-zinc-300 text-[10px] mt-1">'+esc(n.message||'')+'</p><span class="text-zinc-500 text-[9px]">'+esc(n.created_at?new Date(n.created_at).toLocaleString():'Date unavailable')+'</span></div>').join(''):'<p class="text-zinc-500 text-xs">No account activity yet.</p>';
+}
 function renderUserNotifications(){
  const host=document.getElementById('userNotificationList');
  if(!host)return;
+ renderMemberActivityTimeline();
  const badge=document.getElementById('notificationUnreadBadge');
  const count=document.getElementById('notificationCountText');
  if(badge){badge.textContent=userNotificationUnread+' unread';badge.classList.toggle('hidden',userNotificationUnread===0);}
