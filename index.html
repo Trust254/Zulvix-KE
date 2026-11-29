@@ -2599,12 +2599,37 @@ function setNotificationFilter(filter){
  if(unread){unread.className=userNotificationFilter==='unread'?'rounded-lg bg-brandGreen px-3 py-1.5 text-[10px] font-bold text-black':'rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300';}
  renderUserNotifications();
 }
+let memberActivityItems=[];
 function renderMemberActivityTimeline(){
  const host=document.getElementById('memberActivityTimelineList');
  if(!host)return;
  if(!localStorage.getItem(USER_TOKEN_KEY)){host.innerHTML='<p class="text-zinc-500">Sign in to view your activity.</p>';return;}
- const items=userNotificationCache.slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,8);
- host.innerHTML=items.length?items.map(n=>'<div class="border-l-2 border-brandGreen/50 pl-3 py-1"><strong class="text-white text-xs">'+esc(n.title||'Account update')+'</strong><p class="text-zinc-300 text-[10px] mt-1">'+esc(n.message||'')+'</p><span class="text-zinc-500 text-[9px]">'+esc(n.created_at?new Date(n.created_at).toLocaleString():'Date unavailable')+'</span></div>').join(''):'<p class="text-zinc-500 text-xs">No account activity yet.</p>';
+ const items=memberActivityItems.slice(0,12);
+ host.innerHTML=items.length?items.map(item=>'<div class="border-l-2 border-brandGreen/50 pl-3 py-2"><div class="flex justify-between items-start gap-2"><strong class="text-white text-xs">'+esc(item.title)+'</strong><span class="text-[9px] text-brandGreen">'+esc(item.type)+'</span></div><p class="text-zinc-300 text-[10px] mt-1 whitespace-pre-wrap">'+esc(item.message)+'</p><span class="text-zinc-500 text-[9px]">'+esc(item.date?new Date(item.date).toLocaleString():'Date unavailable')+'</span></div>').join(''):'<p class="text-zinc-500 text-xs">No account activity yet.</p>';
+}
+async function loadMemberActivityTimeline(){
+ const host=document.getElementById('memberActivityTimelineList');
+ if(!host)return;
+ if(!appState.isLoggedIn||!localStorage.getItem(USER_TOKEN_KEY)){memberActivityItems=[];renderMemberActivityTimeline();return;}
+ host.innerHTML='<p class="text-zinc-500 text-xs">Loading recent account activity...</p>';
+ const results=await Promise.allSettled([api('/api/loans'),api('/api/my/complaints')]);
+ const items=[];
+ userNotificationCache.forEach(n=>items.push({title:n.title||'Account update',message:n.message||'',date:n.created_at,type:'Notification'}));
+ if(results[0].status==='fulfilled'){
+  (results[0].value.loans||[]).forEach(loan=>{
+   const status=String(loan.status||'pending').replace(/_/g,' ');
+   items.push({title:'Loan application update',message:'Application status: '+status+'. Requested amount: KSh '+Number(loan.requested_amount||0).toLocaleString('en-KE')+'.',date:loan.updated_at||loan.created_at,type:'Loan'});
+   (loan.repayments||[]).forEach(payment=>items.push({title:'Loan repayment recorded',message:'Payment: KSh '+Number(payment.amount||0).toLocaleString('en-KE')+'. Receipt: '+(payment.receipt_number||'Not available')+'.',date:payment.payment_date||payment.created_at,type:'Repayment'}));
+  });
+ }
+ if(results[1].status==='fulfilled'){
+  (results[1].value.complaints||[]).forEach(ticket=>{
+   const status=String(ticket.status||'open').replace(/_/g,' ');
+   items.push({title:'Support ticket update',message:(ticket.subject||'Customer Support Request')+' — '+status+'.'+(ticket.resolution?' Customer Care: '+ticket.resolution:''),date:ticket.updated_at||ticket.created_at,type:'Support'});
+  });
+ }
+ memberActivityItems=items.filter(item=>item.date&&Number.isFinite(new Date(item.date).getTime())).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12);
+ renderMemberActivityTimeline();
 }
 function renderUserNotifications(){
  const host=document.getElementById('userNotificationList');
@@ -2636,6 +2661,7 @@ async function loadUserNotifications(){
   userNotificationCache=d.notifications||[];
   userNotificationUnread=Number(d.unread)||userNotificationCache.filter(n=>!n.read_at).length;
   renderUserNotifications();
+  await loadMemberActivityTimeline();
  }catch(e){host.innerHTML='<p class="text-[10px] text-red-400">Could not load notifications. Please refresh.</p>';}
 }
 async function markUserNotificationRead(id){
