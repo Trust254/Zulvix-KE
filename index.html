@@ -181,6 +181,36 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 }
 
 </style>
+
+<style id="quick-menu-screen-styles">
+/* Quick Menu opens as its own full-screen view, not as a dropdown on Home. */
+#topMenuPanel:not(.hidden){
+ position:fixed!important;inset:0!important;top:0!important;right:0!important;
+ z-index:80!important;width:100vw!important;max-width:none!important;
+ height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;
+ border:0!important;border-radius:0!important;background:#070d0a!important;
+ padding: max(22px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))!important;
+ box-shadow:none!important;
+}
+#topMenuPanel>div{
+ width:100%;max-width:620px;margin-left:auto!important;margin-right:auto!important;
+}
+#topMenuPanel>div:first-child{
+ margin-top:clamp(18px,7vh,64px)!important;
+ border:1px solid rgba(0,255,136,.22);border-radius:18px;
+}
+#topMenuPanel>div:nth-child(2){
+ margin-top:12px!important;padding:12px!important;
+ border:1px solid rgba(255,255,255,.09);border-radius:18px;
+ background:#0d1712;
+}
+#topMenuPanel button{min-height:48px}
+@media(min-width:768px){
+ #topMenuPanel>div:first-child{margin-top:8vh!important}
+ #topMenuPanel>div:nth-child(2){padding:18px!important}
+}
+</style>
+
 </head>
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-brandGreen selection:text-black">
@@ -451,7 +481,7 @@ class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text
 </div>
 
 </header>
-<div id="topMenuPanel" class="hidden fixed top-[68px] right-3 z-[70] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-brandGreen/40 bg-zinc-950 shadow-2xl overflow-hidden">
+<div id="topMenuPanel" class="hidden fixed inset-0 z-[80] w-full bg-brandDark overflow-y-auto">
  <div class="flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-zinc-900 to-zinc-800 border-b border-brandGreen/20">
   <div><p class="text-[10px] font-black tracking-[.2em] uppercase text-brandGreen">Zulvix-KE</p><p class="text-sm font-bold text-white">Quick Menu</p><p class="text-[10px] text-zinc-400">Your account tools and support</p></div>
   <button onclick="toggleTopMenu()" class="w-9 h-9 rounded-xl bg-zinc-700/70 text-zinc-200 hover:bg-zinc-700" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
