@@ -4672,6 +4672,26 @@ if ("serviceWorker" in navigator) {
 <style>
 #installAppNotice{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:520px;margin:auto;background:#0d1712;border:1px solid #00ff88;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0009;display:none}
 #installAppNotice button{border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800}
+
+/* Zulvix premium visual refresh — CSS only; all application logic unchanged */
+body{background:radial-gradient(ellipse at 15% 0%,rgba(0,255,136,.075),transparent 34%),radial-gradient(ellipse at 90% 35%,rgba(243,198,20,.045),transparent 32%),#070d0a;color:#f3f4f6}
+header{backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,.24)}
+main.flex-grow{padding-top:22px}
+#authWrapper>div{background:radial-gradient(ellipse at 85% 0%,rgba(0,255,136,.10),transparent 42%),#101b15;border-color:rgba(0,255,136,.38);box-shadow:0 25px 90px rgba(0,0,0,.48)}
+.bg-brandCard{box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.rounded-2xl{border-radius:1.15rem}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:hover{filter:brightness(1.07)}
+button:active{transform:scale(.985)}
+input,select,textarea{transition:border-color .16s ease,box-shadow .16s ease}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#00ff88!important;box-shadow:0 0 0 3px rgba(0,255,136,.12)!important}
+.glow-green{box-shadow:0 0 20px rgba(0,255,136,.22)}
+.glow-gold{box-shadow:0 0 18px rgba(243,198,20,.18)}
+nav.fixed.bottom-0{backdrop-filter:blur(18px);background:rgba(10,19,14,.96);border-top:1px solid rgba(0,255,136,.15);box-shadow:0 -12px 35px rgba(0,0,0,.24)}
+#notificationToast{backdrop-filter:blur(14px)}
+@media(min-width:768px){main.flex-grow.max-w-lg{padding-top:30px}header{min-height:72px}}
+@media(max-width:767px){main.flex-grow.max-w-lg{padding-top:16px}}
+
 </style>
 <section id="installAppNotice" role="dialog" aria-live="polite" aria-label="Install Zulvix-KE">
  <div style="display:flex;align-items:flex-start;gap:12px">
