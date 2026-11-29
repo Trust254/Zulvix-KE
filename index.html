@@ -1928,6 +1928,14 @@ async function loadGrowthSavingsGoals(){
   }).join('');
  }catch(error){host.innerHTML='<p class="text-xs text-red-400">'+growthEscapeHTML(error.message)+'</p>';}
 }
+let growthWalletRefreshTimer=null;
+if(!growthWalletRefreshTimer){
+ growthWalletRefreshTimer=setInterval(()=>{
+  const panel=document.getElementById('growthSavingsGoals');
+  if(appState.isLoggedIn&&panel&&panel.offsetParent!==null)loadGrowthSavingsGoals();
+ },30000);
+}
+
 async function createGrowthSavingsGoal(event){
  event.preventDefault();
  const name=document.getElementById('growthGoalName');
