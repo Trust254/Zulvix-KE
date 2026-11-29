@@ -856,6 +856,11 @@ Recent Ledger Activity
 </div>
 <div id="transactionHistoryList" class="space-y-2"></div>
 <button id="walletHistoryMore" onclick="loadMoreWalletHistory()" class="w-full bg-zinc-800 text-white text-xs font-bold rounded-lg py-2">Load more</button>
+<div class="rounded-xl border border-brandGreen/30 bg-zinc-900 p-3 space-y-2">
+ <div><h5 class="text-xs font-bold text-brandGreen">Member Financial Statement</h5><p class="text-[10px] text-zinc-400">Print or save a copy of your recorded wallet activity and separately recorded loan repayments.</p></div>
+ <button type="button" onclick="printMemberFinancialStatement()" class="w-full bg-brandGreen text-black font-bold text-xs py-2.5 rounded-lg"><i class="fa-solid fa-file-pdf mr-1"></i>Print / Save Statement</button>
+ <p class="text-[9px] text-zinc-500">Loan repayments are shown separately as external payments. They are not wallet deductions or transfers.</p>
+</div>
 
 </div>
 
@@ -4856,6 +4861,39 @@ function setWalletHistoryFilter(filter){
  walletHistoryFilter=filter; walletHistoryLimit=20; updateWalletHistory();
 }
 function loadMoreWalletHistory(){walletHistoryLimit+=20;updateWalletHistory();}
+function statementEscape(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+async function printMemberFinancialStatement(){
+ const win=window.open('','_blank');
+ if(!win){showToast('Allow pop-ups','Allow pop-ups for Zulvix-KE to print your statement.',false);return;}
+ try{
+  await refreshWalletHistory();
+  const rows=[...(appState.transactions||[]),...walletLoanTransactions]
+   .slice()
+   .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  const member=appState.currentUser||{};
+  const escS=statementEscape;
+  const fmtDate=value=>value?(Number.isNaN(new Date(value).getTime())?String(value):new Date(value).toLocaleString()):'Date unavailable';
+  const body=rows.length?rows.map(t=>{
+   const external=Boolean(t.external);
+   const raw=Number(external?(t.display_amount??Math.abs(Number(t.amount)||0)):t.amount)||0;
+   const amount=external?'KSh '+Math.abs(raw).toLocaleString():(raw<0?'-':' +')+'KSh '+Math.abs(raw).toLocaleString();
+   const detail=[fmtDate(t.created_at),String(t.status||'recorded').replace(/_/g,' ')];
+   if(t.reference)detail.push('Ref: '+t.reference);
+   if(t.receipt_number)detail.push('Receipt: '+t.receipt_number);
+   if(t.payment_method)detail.push(String(t.payment_method).replace(/_/g,' '));
+   return '<tr><td>'+escS(t.description||t.type||'Transaction')+'</td><td>'+escS(detail.join(' • '))+'</td><td class="amount">'+escS(amount)+(external?' <small>(External)</small>':'')+'</td></tr>';
+  }).join(''):'<tr><td colspan="3">No recorded transactions were found.</td></tr>';
+  const generated=new Date().toLocaleString();
+  win.document.open();
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zulvix-KE Member Financial Statement</title><style>body{font:14px Arial,sans-serif;color:#171717;margin:28px}h1{font-size:22px;margin-bottom:4px}.muted{color:#555;font-size:12px}.meta{margin:20px 0;padding:12px;background:#f4f4f4;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:10px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top;font-size:12px}th{background:#eee}.amount{text-align:right;white-space:nowrap;font-weight:bold}small{font-weight:normal;color:#8a5700}.notice{margin-top:20px;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:12px}.footer{margin-top:24px;font-size:10px;color:#666}@media print{body{margin:12mm}}</style></head><body><h1>ZULVIX-KE</h1><div class="muted">Member Financial Statement • Recorded activity only</div><div class="meta"><b>Member:</b> '+escS(member.name||'Zulvix-KE Member')+'<br><b>Mobile:</b> '+escS(member.phone||'Not available')+'<br><b>Statement generated:</b> '+escS(generated)+'<br><b>Records:</b> '+rows.length+'</div><table><thead><tr><th>Transaction</th><th>Date, status & reference</th><th class="amount">Amount</th></tr></thead><tbody>'+body+'</tbody></table><div class="notice"><b>Important:</b> Loan repayments are recorded separately and are marked as external payments. They do not represent deductions from or transfers through the Zulvix-KE wallet. This statement reproduces the records currently available in your account; it is not a bank statement.</div><div class="footer">Generated from the Zulvix-KE member portal. Keep this document secure.</div><script>window.onload=function(){window.focus();window.print();};<\/script></body></html>');
+  win.document.close();
+ }catch(e){
+  win.document.close();
+  showToast('Statement error',e.message||'Could not prepare your statement.',false);
+ }
+}
 function updateWalletSummary(){
  const txs=appState.transactions||[];
  const balance=Number(appState.balance)||0;
