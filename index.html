@@ -840,6 +840,9 @@ Ksh 150,000
  <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 col-span-2"><p class="text-[10px] text-zinc-400">Pending Withdrawals / Paid Withdrawals</p><p id="walletWithdrawalTotals" class="text-sm font-black text-white">Ksh 0 / Ksh 0</p></div>
 </div>
 
+<div class="rounded-xl border border-brandGreen/30 bg-zinc-900 p-3 space-y-2">
+ <div><h5 class="text-xs font-bold text-brandGreen">Member Financial Statement</h5><p class="text-[10px] text-zinc-400">Print or save a copy of your recorded wallet activity and separately recorded loan repayments.</p></div>
+
 <div class="space-y-2">
 
 <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">
@@ -856,8 +859,7 @@ Recent Ledger Activity
 </div>
 <div id="transactionHistoryList" class="space-y-2"></div>
 <button id="walletHistoryMore" onclick="loadMoreWalletHistory()" class="w-full bg-zinc-800 text-white text-xs font-bold rounded-lg py-2">Load more</button>
-<div class="rounded-xl border border-brandGreen/30 bg-zinc-900 p-3 space-y-2">
- <div><h5 class="text-xs font-bold text-brandGreen">Member Financial Statement</h5><p class="text-[10px] text-zinc-400">Print or save a copy of your recorded wallet activity and separately recorded loan repayments.</p></div>
+
  <button type="button" onclick="printMemberFinancialStatement()" class="w-full bg-brandGreen text-black font-bold text-xs py-2.5 rounded-lg"><i class="fa-solid fa-file-pdf mr-1"></i>Print / Save Statement</button>
  <p class="text-[9px] text-zinc-500">Loan repayments are shown separately as external payments. They are not wallet deductions or transfers.</p>
 </div>
