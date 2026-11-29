@@ -3836,6 +3836,49 @@ function renderAdminLoanPayments(l){
  }).join(''):'<p class="text-[10px] text-zinc-500">No itemized payments.</p>';
  return (legacy>0?'<p class="text-[10px] text-amber-300">Previously recorded amount: KSh '+legacy.toLocaleString()+' (no itemized receipt).</p>':'')+'<div class="rounded-lg bg-zinc-950 p-2"><p class="text-[10px] font-bold text-white mb-1">Payment receipts</p>'+history+'</div>';
 }
+function getLoanOfferFields(id){
+ const amount=Number(document.getElementById('la-'+id)?.value);
+ const total=Number(document.getElementById('lt-'+id)?.value);
+ const due=document.getElementById('ld-'+id)?.value||'';
+ return {amount,total,due};
+}
+function prepareLoanOffer(id){
+ const fields=getLoanOfferFields(id);
+ const requested=Number(document.getElementById('la-'+id)?.max||0);
+ if(!Number.isFinite(fields.amount)||fields.amount<=0)return showToast('Offer details required','Enter a valid approved loan amount.',false);
+ if(requested>0&&fields.amount>requested)return showToast('Invalid amount','Approved amount cannot exceed the requested amount.',false);
+ if(!Number.isFinite(fields.total)||fields.total<fields.amount)return showToast('Invalid repayment','Total repayment must be at least the approved amount.',false);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(fields.due)||Number.isNaN(Date.parse(fields.due)))return showToast('Due date required','Choose a valid loan repayment due date.',false);
+ const preview=document.getElementById('loan-preview-'+id),offerButton=document.getElementById('loan-offer-'+id);
+ if(!preview||!offerButton)return showToast('Please refresh','Loan offer controls could not be found. Refresh the loan list.',false);
+ offerButton.dataset.prepared=JSON.stringify([fields.amount,fields.total,fields.due]);
+ offerButton.disabled=false;
+ offerButton.className='bg-brandGreen text-black font-bold p-2 rounded text-xs';
+ preview.classList.remove('hidden');
+ preview.innerHTML='<p class="font-bold text-brandGreen mb-1">Offer prepared — review before sending</p><p>Approved amount: <b>KSh '+fields.amount.toLocaleString()+'</b></p><p>Total repayment: <b>KSh '+fields.total.toLocaleString()+'</b></p><p>Repayment due date: <b>'+loanText(fields.due)+'</b></p><p class="mt-1 text-zinc-400">Press Offer to send these terms to the member.</p>';
+ showToast('Offer prepared','Review the amount, total repayment and due date, then press Offer.');
+}
+async function reviewLoan(id,decision){
+ if(!['approved','rejected'].includes(decision))return;
+ let body={decision};
+ if(decision==='approved'){
+  const fields=getLoanOfferFields(id),button=document.getElementById('loan-offer-'+id);
+  const signature=JSON.stringify([fields.amount,fields.total,fields.due]);
+  if(!button||button.disabled||button.dataset.prepared!==signature)return showToast('Prepare the offer first','Enter the loan terms and press Prepare before sending the Offer.',false);
+  if(!confirm('Send this loan offer to the member? Approved amount: KSh '+fields.amount.toLocaleString()+'. Total repayment: KSh '+fields.total.toLocaleString()+'. Due date: '+fields.due+'.'))return;
+  body={decision:'approved',approved_amount:fields.amount,total_repayment:fields.total,repayment_due_date:fields.due};
+ }else{
+  if(!confirm('Reject this loan application? The member will see that the application was rejected.'))return;
+  const reason=prompt('Optional reason for rejecting this application:','Application not approved.');
+  if(reason===null)return;
+  body={decision:'rejected',rejection_reason:reason.trim()||'Application not approved.'};
+ }
+ try{
+  const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/review',{method:'PATCH',body:JSON.stringify(body)});
+  showToast(decision==='approved'?'Loan offer sent':'Application rejected',d.message||'Loan application updated.');
+  await loadAdminLoans();
+ }catch(e){showToast('Loan action failed',e.message,false);}
+}
 async function loadAdminLoans(){
  const host=document.getElementById('adminLoansList');if(!host)return;
  try{
@@ -3845,7 +3888,7 @@ async function loadAdminLoans(){
    const u=l.user||{},name=loanText(u.name||'User')+' • '+loanText(u.mobile||u.phone||'');
    const paid=Number(l.repaid_amount||0),total=Number(l.total_repayment||0),remaining=Math.max(0,total-paid);
    let action='';
-   if(l.status==='pending')action='<div class="border-t border-zinc-800 pt-2 space-y-2"><input id="la-'+l.id+'" type="number" min="1" max="'+Number(l.requested_amount)+'" placeholder="Approved amount" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="lt-'+l.id+'" type="number" min="1" placeholder="Total repayment" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="ld-'+l.id+'" type="date" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><div class="grid grid-cols-2 gap-2"><button onclick="reviewLoan(\''+l.id+'\',\'approved\')" class="bg-brandGreen text-black font-bold p-2 rounded text-xs">Prepare offer</button><button onclick="reviewLoan(\''+l.id+'\',\'rejected\')" class="bg-red-500/20 text-red-300 font-bold p-2 rounded text-xs">Reject</button></div></div>';
+   if(l.status==='pending')action='<div class="border-t border-zinc-800 pt-2 space-y-2"><input id="la-'+l.id+'" type="number" min="1" max="'+Number(l.requested_amount)+'" placeholder="Approved amount" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="lt-'+l.id+'" type="number" min="1" placeholder="Total repayment" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="ld-'+l.id+'" type="date" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><div class="grid grid-cols-3 gap-2"><button onclick="prepareLoanOffer(\''+l.id+'\')" class="bg-zinc-700 text-white font-bold p-2 rounded text-xs">Prepare</button><button id="loan-offer-'+l.id+'" onclick="reviewLoan(\''+l.id+'\',\'approved\')" disabled class="bg-brandGreen/30 text-zinc-500 font-bold p-2 rounded text-xs">Offer</button><button onclick="reviewLoan(\''+l.id+'\',\'rejected\')" class="bg-red-500/20 text-red-300 font-bold p-2 rounded text-xs">Reject</button></div><div id="loan-preview-'+l.id+'" class="hidden rounded-lg border border-brandGreen/30 bg-brandGreen/5 p-2 text-[10px] text-zinc-200"></div></div>';
    if(l.status==='accepted')action='<p class="text-[10px] text-brandGold">Send money from the company’s own funds first.</p><input id="lr-'+l.id+'" placeholder="Transfer reference (optional)" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><button onclick="disburseLoan(\''+l.id+'\')" class="w-full bg-brandGreen text-black font-bold p-2 rounded text-xs">Confirm Money Sent</button>';
    if(['disbursed','repaying','overdue'].includes(l.status))action='<div class="border-t border-zinc-800 pt-2 space-y-2"><p class="text-[10px] text-zinc-300">Outstanding: <b class="text-brandGold">KSh '+remaining.toLocaleString()+'</b></p><input id="lp-'+l.id+'" type="number" min="0.01" step="0.01" max="'+remaining+'" placeholder="New payment amount" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input type="hidden" id="lm-'+l.id+'" value="mpesa"><div class="rounded bg-zinc-950 border border-zinc-700 p-2 text-[10px] text-zinc-300">Payment channel: <b class="text-white">M-Pesa Paybill 522533</b> • Account <b class="text-white">8012296</b></div><input id="lref-'+l.id+'" maxlength="120" placeholder="Payment reference / transaction code" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="ldp-'+l.id+'" type="date" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><textarea id="ln-'+l.id+'" maxlength="500" placeholder="Optional notes" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"></textarea><button onclick="recordLoanRepayment(\''+l.id+'\')" class="w-full bg-brandGold text-black font-bold p-2 rounded text-xs">Record new payment &amp; issue receipt</button></div>';
    return '<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 space-y-2"><div class="flex justify-between gap-2"><b class="text-xs">'+name+'</b><span class="text-[10px] text-brandGold">'+loanText(l.status)+'</span></div><p class="text-xs">Requested KSh '+Number(l.requested_amount||0).toLocaleString()+' • Approved KSh '+Number(l.approved_amount||0).toLocaleString()+'</p><p class="text-[10px] text-zinc-300">Total repayment: KSh '+total.toLocaleString()+' • Repaid: KSh '+paid.toLocaleString()+' • Balance: KSh '+remaining.toLocaleString()+'</p><p class="text-[10px] text-zinc-400">Due: '+loanText(l.repayment_due_date||'Not set')+' • '+Number(l.requested_period_days||0)+' days requested</p><p class="text-[10px] text-zinc-400">'+loanText(l.purpose||'No reason supplied')+'</p><p class="text-[10px] text-zinc-300">Applicant: '+loanText(l.applicant_mobile||'Not supplied')+'</p><p class="text-[10px] text-zinc-300">Guarantor 1: '+loanText(l.guarantor1_name||'')+' · '+loanText(l.guarantor1_mobile||'')+'</p><p class="text-[10px] text-zinc-300">Guarantor 2: '+loanText(l.guarantor2_name||'')+' · '+loanText(l.guarantor2_mobile||'')+'</p><div class="grid grid-cols-3 gap-2">'+loanAdminPhoto(l.identity_photos&&l.identity_photos.id_front,'ID Front')+loanAdminPhoto(l.identity_photos&&l.identity_photos.id_back,'ID Back')+loanAdminPhoto(l.identity_photos&&l.identity_photos.face_photo,'Selfie')+'</div>'+renderAdminLoanPayments(l)+action+'</div>';
