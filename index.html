@@ -900,6 +900,24 @@ Active Member • (+254)
  <div><h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-file-export mr-1"></i>My Data & Account Records</h4><p class="text-[10px] text-zinc-400 mt-1">Download a copy of the account information and records currently available to you.</p></div>
  <button type="button" onclick="exportMyAccountData()" class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i>Download My Account Data</button>
  <p class="text-[10px] text-zinc-500">Your file may contain personal and financial information. Keep it private. Passwords and login tokens are never included.</p>
+ <p id="dataExportLastDownloaded" class="text-[10px] text-zinc-400" aria-live="polite">Last downloaded on this device: Not recorded yet.</p>
+</div>
+<div class="bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-2">
+ <h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-shield-halved mr-1"></i>Privacy & Data Controls</h4>
+ <p class="text-[11px] text-zinc-300">Zulvix-KE uses account details and activity records to operate your membership, show wallet and loan records, process support requests, protect accounts and administer platform services.</p>
+ <details class="border-t border-zinc-800 pt-2">
+  <summary class="text-[11px] font-bold text-white cursor-pointer">What information may be used?</summary>
+  <p class="text-[10px] text-zinc-400 mt-2">Your name and mobile number, account and tier details, wallet ledger, payment references, loan application and repayment records, notifications, support tickets and Growth Hub savings goals, where those services are used.</p>
+ </details>
+ <details class="border-t border-zinc-800 pt-2">
+  <summary class="text-[11px] font-bold text-white cursor-pointer">How can I protect my information?</summary>
+  <p class="text-[10px] text-zinc-400 mt-2">Keep your password and verification codes private. Sign out on shared devices. Store downloaded account files securely and delete local copies when you no longer need them.</p>
+ </details>
+ <details class="border-t border-zinc-800 pt-2">
+  <summary class="text-[11px] font-bold text-white cursor-pointer">How do I request help with my data?</summary>
+  <p class="text-[10px] text-zinc-400 mt-2">Use My Support Tickets to ask about your personal information or raise a privacy concern. This screen does not delete account records or change retention rules.</p>
+ </details>
+ <p class="text-[9px] text-zinc-500">The download timestamp is saved only on this device and browser for this signed-in mobile number. It is not a server-side audit record and may be lost if browser data is cleared.</p>
 </div>
 
 
@@ -2811,6 +2829,7 @@ function toggleTopMenu(){const panel=document.getElementById('topMenuPanel'),but
 function setTopMenuVisible(visible){const button=document.getElementById('topMenuButton');if(button)button.classList.toggle('hidden',!visible);if(!visible){const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');}}
 function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
+if(id==='profile'&&appState.isLoggedIn)updateDataExportStatus();
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
 if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
 if(id==='wallet'&&appState.isLoggedIn)loadWalletLoanHistory();
@@ -4869,6 +4888,17 @@ function setWalletHistoryFilter(filter){
  walletHistoryFilter=filter; walletHistoryLimit=20; updateWalletHistory();
 }
 function loadMoreWalletHistory(){walletHistoryLimit+=20;updateWalletHistory();}
+function updateDataExportStatus(){
+ const el=document.getElementById('dataExportLastDownloaded');
+ if(!el)return;
+ const phone=String((appState.currentUser||{}).phone||'').replace(/[^0-9]/g,'');
+ if(!phone){el.textContent='Last downloaded on this device: Not recorded yet.';return;}
+ try{
+  const saved=localStorage.getItem('zulvixDataExportAt:'+phone);
+  el.textContent=saved?'Last downloaded on this device: '+new Date(saved).toLocaleString():'Last downloaded on this device: Not recorded yet.';
+ }catch(error){el.textContent='Download history is unavailable in this browser.';}
+}
+
 async function exportMyAccountData(){
  if(!appState.isLoggedIn||!localStorage.getItem(USER_TOKEN_KEY))return showToast('Sign in required','Sign in to download your account records.',false);
  try{
@@ -4917,6 +4947,11 @@ async function exportMyAccountData(){
   document.body.appendChild(link);
   link.click();
   link.remove();
+  try{
+   const phone=String(profile.phone||'').replace(/[^0-9]/g,'');
+   if(phone)localStorage.setItem('zulvixDataExportAt:'+phone,new Date().toISOString());
+  }catch(storageError){console.info('Local export timestamp could not be saved.');}
+  updateDataExportStatus();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   const partial=exportData.unavailable_sections.length>0;
   showToast(partial?'Export downloaded with some sections unavailable':'Account data downloaded',partial?'Some records could not be retrieved. You can try again later.':'Keep your downloaded file secure.');
