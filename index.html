@@ -975,6 +975,15 @@ Send Complaint Request
 <div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-2">
  <h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-shield-halved mr-1"></i>Account Security</h4>
  <div class="border-t border-zinc-700 pt-3 mt-2 space-y-2">
+  <h5 class="text-xs font-bold text-white">Change Account Password</h5>
+  <p class="text-[10px] text-zinc-400">Use your current password to set a new one. Changing it signs out all devices, including this one.</p>
+  <input id="securityCurrentPassword" type="password" autocomplete="current-password" placeholder="Current password" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs">
+  <input id="securityNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="New password (at least 8 characters)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs">
+  <input id="securityConfirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Confirm new password" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs">
+  <button onclick="changeAccountPassword()" class="w-full bg-zinc-700 text-white font-bold py-2 rounded-lg text-xs">Change Password</button>
+  <p id="securityPasswordResult" class="text-[10px] text-zinc-400"></p>
+ </div>
+ <div class="border-t border-zinc-700 pt-3 mt-2 space-y-2">
   <h5 class="text-xs font-bold text-brandGreen"><i class="fa-brands fa-google mr-1"></i>Google Authenticator (Optional Password Recovery)</h5>
   <p id="authenticatorStatus" class="text-[10px] text-zinc-400">Not enabled. Set it up to recover your password without SMS.</p>
   <input id="authenticatorCurrentPassword" type="password" autocomplete="current-password" placeholder="Confirm your current password" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs">
@@ -2474,6 +2483,33 @@ async function handleLogin(){
 
 let authenticatorResetToken='';
 async function loadAuthenticatorStatus(){try{const d=await api('/api/authenticator/status');const el=document.getElementById('authenticatorStatus');if(el)el.textContent=d.enabled?'Google Authenticator is enabled for password recovery.':'Not enabled. Set it up to recover your password without SMS.';}catch(e){}}
+async function changeAccountPassword(){
+ const current=document.getElementById('securityCurrentPassword')?.value||'';
+ const next=document.getElementById('securityNewPassword')?.value||'';
+ const confirmNext=document.getElementById('securityConfirmPassword')?.value||'';
+ const result=document.getElementById('securityPasswordResult');
+ if(!current||!next||!confirmNext){if(result)result.textContent='Complete all three password fields.';return;}
+ if(next.length<8){if(result)result.textContent='Use at least 8 characters for your new password.';return;}
+ if(next!==confirmNext){if(result)result.textContent='The new passwords do not match.';return;}
+ if(!confirm('Change your Zulvix-KE password? This will sign out all devices.'))return;
+ const button=document.querySelector('button[onclick="changeAccountPassword()"]');
+ if(button){button.disabled=true;button.textContent='Updating password...';}
+ try{
+  const data=await api('/api/auth/change-password',{method:'POST',body:JSON.stringify({currentPassword:current,newPassword:next})});
+  localStorage.removeItem(USER_TOKEN_KEY);
+  appState.isLoggedIn=false;
+  ['securityCurrentPassword','securityNewPassword','securityConfirmPassword'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  if(result)result.textContent=data.message||'Password changed. Please sign in again.';
+  checkAuthUI();
+  showToast('Password changed','All devices have been signed out. Sign in again with your new password.');
+ }catch(error){
+  if(result)result.textContent=error.message||'Could not change your password.';
+  showToast('Password change failed',error.message||'Please try again.',false);
+ }finally{
+  if(button){button.disabled=false;button.textContent='Change Password';}
+ }
+}
+
 async function setupGoogleAuthenticator(){
  const password=document.getElementById('authenticatorCurrentPassword').value;
  if(!password)return showToast('Password required','Confirm your current password to set up Google Authenticator.',false);
