@@ -1642,6 +1642,13 @@ Broadcast
 </div>
 
 
+<div id="adminOpsSummary" class="grid grid-cols-2 gap-2 mb-3">
+ <button onclick="switchAdminTab('levels')" class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-left"><b id="adminPendingLevels" class="text-lg text-brandGold">0</b><p class="text-[10px] text-zinc-400">Pending tier requests</p></button>
+ <button onclick="switchAdminTab('deposits')" class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-left"><b id="adminPendingDeposits" class="text-lg text-brandGreen">0</b><p class="text-[10px] text-zinc-400">Pending deposits</p></button>
+ <button onclick="switchAdminTab('withdrawals')" class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-left"><b id="adminPendingWithdrawals" class="text-lg text-brandGold">0</b><p class="text-[10px] text-zinc-400">Pending withdrawals</p></button>
+ <button onclick="switchAdminTab('complaints')" class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-left"><b id="adminOpenComplaints" class="text-lg text-white">0</b><p class="text-[10px] text-zinc-400">Open support tickets</p></button>
+</div>
+
 <div id="adm-section-users">
 
 <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase">Registered Users</h4><button onclick="loadAdminData(false)" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
@@ -4531,6 +4538,16 @@ function esc(v){
    ADMIN RENDER
 ========================================================= */
 
+function renderAdminOpsSummary(){
+ const count=(items,predicate)=>Array.isArray(items)?items.filter(predicate).length:0;
+ const pending=x=>String(x.status||'').toLowerCase()==='pending';
+ const put=(id,n)=>{const el=document.getElementById(id);if(el)el.innerText=String(n);};
+ put('adminPendingLevels',count(appState.levelRequests,pending));
+ put('adminPendingDeposits',count(appState.depositRequests,pending));
+ put('adminPendingWithdrawals',count(appState.withdrawRequests,pending));
+ put('adminOpenComplaints',count(appState.complaints,x=>!['resolved','closed'].includes(String(x.status||'open').toLowerCase())));
+}
+
 function renderAdminUsers(){
  const users=Array.isArray(appState.usersDb)?appState.usersDb:[];
  const search=(document.getElementById('adminUserSearch')?.value||'').trim().toLowerCase();
@@ -4569,6 +4586,7 @@ function renderAdminData(){
    ).toLocaleString()}`;
 
 
+ renderAdminOpsSummary();
  renderAdminUsers();
 
 
