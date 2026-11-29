@@ -81,6 +81,106 @@ body{
 }
 /* Advertising feature removed. */
 </style>
+<style>
+
+/* =========================================================
+   RESPONSIVE LAYOUT — PHONE, TABLET AND DESKTOP
+   Presentation only: no account, wallet, loan or payment logic changed.
+========================================================= */
+*{box-sizing:border-box}
+html{width:100%;max-width:100%;overflow-x:hidden;scroll-behavior:smooth}
+body{width:100%;max-width:100%;overflow-x:hidden}
+main,header,nav,section,article,form{min-width:0}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+button{touch-action:manipulation}
+main.flex-grow.max-w-lg{width:100%;min-width:0}
+#tab-dashboard>*,#tab-wallet>*,#tab-levels>*,#tab-profile>*{min-width:0}
+#notificationToast{left:12px;right:12px;top:12px;width:auto;max-width:420px;margin-left:auto}
+#topMenuPanel{max-width:calc(100vw - 24px)}
+#adminModal>div,#robotAssistModal>div{min-width:0;max-width:100%}
+#adminPanelContent>*,#adminPanelContent section{min-width:0}
+#loanCenterSection input,#loanCenterSection select,#loanCenterSection textarea{width:100%;min-width:0}
+#loanCenterSection label{min-width:0;overflow-wrap:anywhere}
+#loanCenterSection input[type=file]{font-size:12px;max-width:100%}
+#levelsListContainer>*,#userNotificationList>*,
+#adminUsersList>*,#adminLevelRequestsList>*,
+#adminDepositRequestsList>*,#adminWithdrawRequestsList>*,
+#adminComplaintsList>*{min-width:0;overflow-wrap:anywhere}
+#tab-wallet .grid>*{min-width:0}
+#tab-wallet button{white-space:normal}
+table{width:100%;max-width:100%}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:767px){
+ html,body{font-size:14px}
+ header{padding:10px 12px!important;gap:8px;min-height:58px}
+ header>div{min-width:0}
+ header h1{font-size:14px}
+ header button{min-height:38px}
+ main.flex-grow.max-w-lg{max-width:100%;padding:12px 12px calc(100px + env(safe-area-inset-bottom))}
+ #tab-dashboard:not(.hidden){display:flex;flex-direction:column;gap:12px}
+ #tab-dashboard>*{width:100%;max-width:100%;margin-left:0;margin-right:0}
+ #tab-dashboard .p-6{padding:16px}
+ #tab-dashboard .p-5{padding:14px}
+ #tab-dashboard .p-4{padding:13px}
+ #loanCenterSection{padding:13px}
+ #loanCenterSection .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ #loanCenterSection .col-span-2{grid-column:1/-1}
+ #loanCenterSection button{width:100%;min-height:42px;white-space:normal}
+ #tab-wallet .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tab-wallet .grid .col-span-2{grid-column:1/-1}
+ #tab-wallet>div:first-child>div:first-child{align-items:flex-start;gap:10px;flex-wrap:wrap}
+ #tab-wallet>div:first-child>div:first-child>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+ #tab-wallet>div:first-child>div:first-child>div:last-child button{flex:1 1 110px}
+ #levelsListContainer{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #levelsListContainer>div{padding:12px;gap:10px;align-items:center}
+ #levelsListContainer>div>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+ #levelsListContainer>div>div:last-child{flex:0 0 auto}
+ nav.fixed.bottom-0{width:100%;max-width:none;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around}
+ nav.fixed.bottom-0 button{flex:1 1 0;min-width:0;min-height:46px;padding:3px 2px;font-size:11px}
+ nav.fixed.bottom-0 button i{font-size:18px}
+ nav.fixed.bottom-0 button span{font-size:10px;white-space:nowrap}
+ #robotAssistButton{width:48px;height:48px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom))}
+ #robotAssistButton i{font-size:20px}
+ #adminModal,#robotAssistModal{padding:8px}
+ #adminModal>div,#robotAssistModal>div{width:100%;max-height:calc(100dvh - 16px);padding:14px;border-radius:16px;overflow-y:auto;overscroll-behavior:contain}
+ #adminPanelContent .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #adminPanelContent button{overflow-wrap:anywhere}
+ #installAppNotice{left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));max-width:none;padding:12px}
+ #notificationToast{top:8px;left:8px;right:8px;width:auto;max-width:none;padding:12px}
+ .overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
+}
+@media(min-width:768px){
+ main.flex-grow.max-w-lg{width:100%;max-width:min(1440px,calc(100% - 64px));padding:28px 32px 120px}
+ header{padding-left:max(32px,calc((100vw - 1440px)/2))!important;padding-right:max(32px,calc((100vw - 1440px)/2))!important;min-height:72px}
+ #tab-dashboard:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+ #tab-dashboard>*{min-width:0;width:100%;max-width:100%;margin-left:0;margin-right:0}
+ #tab-dashboard>#loanCenterSection,
+ #tab-dashboard>#zulvixAdBefore,
+ #tab-dashboard>#zulvixAdAfter,
+ #tab-dashboard>#growthHubSection,
+ #tab-dashboard>#achievementsSection,
+ #tab-dashboard>#userNotificationList{grid-column:1/-1}
+ #tab-dashboard>#loanCenterSection .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tab-dashboard>#loanCenterSection button{min-height:42px}
+ #levelsListContainer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #tab-wallet .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tab-wallet .grid .col-span-2{grid-column:span 1}
+ nav.fixed.bottom-0{width:100%;max-width:100%;left:0;right:0;justify-content:center;gap:clamp(48px,8vw,120px);padding:12px 24px}
+ nav.fixed.bottom-0 button{min-width:100px;min-height:48px}
+ #adminModal>div{width:min(1100px,calc(100vw - 64px));max-width:1100px;max-height:calc(100dvh - 48px);padding:24px}
+ #robotAssistModal>div{width:min(620px,calc(100vw - 64px));max-width:620px}
+ #adminPanelContent .grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+ #installAppNotice{left:auto;right:24px;bottom:24px}
+}
+@media(min-width:1200px){
+ main.flex-grow.max-w-lg{max-width:min(1440px,calc(100% - 96px))}
+ #tab-dashboard:not(.hidden){gap:22px}
+ #levelsListContainer{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-brandGreen selection:text-black">
