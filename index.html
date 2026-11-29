@@ -270,12 +270,14 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-s
 
 </div>
 
-<button id="authSignInButton" type="button" class="auth-action-primary w-full bg-gradient-to-r from-brandGreen to-emerald-400 text-black font-extrabold py-3 rounded-xl text-sm transition shadow-lg glow-green cursor-pointer">
+<button
+onclick="handleLogin()"
+class="w-full bg-gradient-to-r from-brandGreen to-emerald-400 text-black font-extrabold py-3 rounded-xl text-sm transition shadow-lg glow-green cursor-pointer">
 
 Sign In to Dashboard
 
 </button>
-<button id="authForgotButton" type="button" class="auth-action-link w-full text-xs text-brandGold underline">Forgot password? Choose a recovery method</button>
+<button onclick="toggleRecoveryPanel()" class="w-full text-xs text-brandGold underline">Forgot password? Choose a recovery method</button>
 <div id="passwordRecoveryPanel" class="hidden border border-zinc-700 rounded-xl p-3 space-y-2">
  <p class="text-[11px] text-zinc-300">Choose a recovery method you previously enabled, or request a one-time code from the administrator.</p>
  <input id="recoveryMobile" type="tel" placeholder="Registered mobile number" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs">
@@ -301,7 +303,9 @@ Sign In to Dashboard
 <p class="text-xs text-zinc-400">
 Don't have an account?
 
-<button id="authRegisterModeButton" type="button" class="text-brandGold font-bold hover:underline cursor-pointer">
+<button
+onclick="toggleAuthMode('register')"
+class="text-brandGold font-bold hover:underline cursor-pointer">
 
 Register Account
 
@@ -361,7 +365,9 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-s
 </div>
 
 
-<button id="authCreateAccountButton" type="button" class="auth-action-primary w-full bg-gradient-to-r from-brandGold to-yellow-400 text-black font-extrabold py-3 rounded-xl text-sm transition shadow-lg glow-gold cursor-pointer">
+<button
+onclick="handleRegister()"
+class="w-full bg-gradient-to-r from-brandGold to-yellow-400 text-black font-extrabold py-3 rounded-xl text-sm transition shadow-lg glow-gold cursor-pointer">
 
 Register & Start Free Level 1
 
@@ -374,7 +380,9 @@ Register & Start Free Level 1
 
 Already registered?
 
-<button id="authReturnLoginButton" type="button" class="text-brandGreen font-bold hover:underline cursor-pointer">
+<button
+onclick="toggleAuthMode('login')"
+class="text-brandGreen font-bold hover:underline cursor-pointer">
 
 Sign In
 
@@ -5030,11 +5038,6 @@ nav.fixed.bottom-0{backdrop-filter:blur(18px);background:rgba(10,19,14,.96);bord
 @media(min-width:768px){main.flex-grow.max-w-lg{padding-top:30px}header{min-height:72px}}
 @media(max-width:767px){main.flex-grow.max-w-lg{padding-top:16px}}
 
-
-/* Auth controls sit above decorative layers and retain mobile touch handling. */
-#authWrapper{position:relative;z-index:5;isolation:isolate}
-#authWrapper button{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;min-height:42px}
-#authWrapper .auth-action-primary{min-height:48px}
 </style>
 <section id="installAppNotice" role="dialog" aria-live="polite" aria-label="Install Zulvix-KE">
  <div style="display:flex;align-items:flex-start;gap:12px">
@@ -5084,20 +5087,6 @@ nav.fixed.bottom-0{backdrop-filter:blur(18px);background:rgba(10,19,14,.96);bord
  if(!standalone&&!recentlyDismissed)window.setTimeout(show,2500);
 })();
 loadLiveSponsorAds();
-</script>
-
-<script>
-// Explicit event wiring for the opening-screen authentication controls.
-(()=>{
- const bind=(id,handler)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',event=>{event.preventDefault();if(typeof window[handler]==='function')window[handler]();else console.error('Zulvix auth handler unavailable:',handler);});};
- bind('authSignInButton','handleLogin');
- bind('authForgotButton','toggleRecoveryPanel');
- const reg=document.getElementById('authRegisterModeButton');
- if(reg)reg.addEventListener('click',event=>{event.preventDefault();if(typeof window.toggleAuthMode==='function')window.toggleAuthMode('register');});
- bind('authCreateAccountButton','handleRegister');
- const back=document.getElementById('authReturnLoginButton');
- if(back)back.addEventListener('click',event=>{event.preventDefault();if(typeof window.toggleAuthMode==='function')window.toggleAuthMode('login');});
-})();
 </script>
 
 </body>
