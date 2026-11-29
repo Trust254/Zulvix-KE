@@ -636,14 +636,6 @@ Tap to earn daily profits. Limit: 6 taps every 12 hours.
  <div id="achievementBadges" class="grid grid-cols-2 gap-2"><p class="text-[10px] text-zinc-500">Sign in to view your achievements.</p></div>
 </div>
 
-<div class="w-full max-w-xl mx-auto mt-4 bg-brandCard border border-zinc-800 rounded-xl p-3 space-y-2">
- <p class="text-xs font-bold text-white">Browser notification test</p>
- <p id="browserNotificationStatus" class="text-[10px] text-zinc-400">Check whether this browser supports notifications.</p>
- <div class="grid grid-cols-2 gap-2">
-  <button onclick="enableBrowserNotifications()" class="w-full rounded-lg bg-zinc-800 text-white text-[10px] font-bold py-2">Enable notifications</button>
-  <button onclick="sendBrowserNotificationTest()" class="w-full rounded-lg bg-brandGreen text-black text-[10px] font-bold py-2">Send test notification</button>
- </div>
-</div>
 
 <div id="zulvixAdAfter" class="hidden mt-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdAfterSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdAfterLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdAfterImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdAfterVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdAfterText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdAfterTitle" class="font-bold text-sm mt-2"></div></a></div>
 <!-- ACTIONS -->
@@ -5235,42 +5227,6 @@ function renderAchievementBadges(){
   </div>`).join('');
 }
 
-function updateBrowserNotificationStatus(){
- const el=document.getElementById('browserNotificationStatus');
- if(!el)return;
- if(!('Notification' in window)){el.textContent='This browser does not support browser notifications.';return;}
- el.textContent='Browser permission: '+Notification.permission+'. Test notifications are displayed by this device’s browser.';
-}
-async function enableBrowserNotifications(){
- if(!('Notification' in window)){showToast('Not supported','This browser does not support notifications.',false);updateBrowserNotificationStatus();return;}
- try{
-  const permission=await Notification.requestPermission();
-  updateBrowserNotificationStatus();
-  if(permission==='granted')showToast('Notifications enabled','Browser notification permission has been granted on this device.');
-  else showToast('Permission not granted','Allow notifications in your browser settings to use this feature.',false);
- }catch(e){showToast('Notification unavailable','Could not request browser notification permission.',false);}
-}
-async function sendBrowserNotificationTest(){
- if(!('Notification' in window)){showToast('Not supported','This browser does not support notifications.',false);return;}
- if(!('serviceWorker' in navigator)){showToast('Not supported','This browser cannot display service-worker notifications.',false);return;}
- if(Notification.permission!=='granted'){showToast('Permission needed','Select Enable notifications first.',false);updateBrowserNotificationStatus();return;}
- try{
-  const registration=await navigator.serviceWorker.ready;
-  if(!registration||!registration.showNotification)throw new Error('Service worker notifications are unavailable.');
-  await registration.showNotification('Zulvix-KE notification test',{
-   body:'Success! Your browser displayed a real notification on this device.',
-   icon:'./icon-512-1.png',
-   badge:'./icon-512-1.png',
-   tag:'zulvix-browser-notification-test',
-   renotify:true
-  });
-  showToast('Notification sent','Check your device notification area for the Zulvix-KE test notification.');
- }catch(e){
-  console.error('Browser notification test failed:',e);
-  showToast('Could not send','The browser could not display a notification. Check browser notification and site settings.',false);
- }
-}
-
 function updateUI(){
 
  const bal=
@@ -5331,7 +5287,6 @@ function updateUI(){
    `Level ${l.id}: ${l.name}`;
 
  renderAchievementBadges();
- updateBrowserNotificationStatus();
 
 
  document
