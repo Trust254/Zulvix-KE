@@ -40,15 +40,28 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 async function toggleAd(id,value){try{if(value&&!ads.find(a=>a.id===id)?.payment_status?.includes("paid")){const a=ads.find(x=>x.id===id);if(a?.payment_status!=="paid")throw new Error("Mark the campaign as paid before activating it.");}await api("/api/admin/sponsor-ads/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({is_active:value})});await loadAds();}catch(e){msg("listMsg",e.message,"error");}}
 async function togglePayment(id,value){try{await api("/api/admin/sponsor-ads/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({payment_status:value})});await loadAds();}catch(e){msg("listMsg",e.message,"error");}}
 async function deleteAd(id){if(!confirm("Delete this advert and its uploaded media permanently?"))return;try{await api("/api/admin/sponsor-ads/"+encodeURIComponent(id),{method:"DELETE"});msg("listMsg","Advert deleted.","ok");await loadAds();}catch(e){msg("listMsg",e.message,"error");}}
-async function fileAsDataUrl(file){
- if(!file)throw new Error("Please select the advert file again.");
- return await new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=()=>reject(new Error("Your browser could not read the selected file. Reopen Downloads or your device storage and select it again."));
-  reader.onabort=()=>reject(new Error("File reading was interrupted. Please select the file again."));
-  reader.readAsDataURL(file);
+async function uploadImageDirect(file,metadata){
+ if(!file)throw new Error("Please select the advert image again.");
+ const params=new URLSearchParams({
+  sponsor_name:metadata.sponsor_name,title:metadata.title,
+  destination_url:metadata.destination_url,placement:metadata.placement,
+  start_at:metadata.start_at||"",end_at:metadata.end_at||"",
+  sponsorship_amount:String(metadata.sponsorship_amount||0),
+  payment_status:metadata.payment_status||"pending"
  });
+ let response;
+ try{
+  response=await fetch(API+"/api/admin/sponsor-ads/image?"+params.toString(),{
+   method:"POST",
+   headers:{"Authorization":"Bearer "+(localStorage.getItem(KEY)||""),"Content-Type":file.type},
+   body:file
+  });
+ }catch(error){
+  throw new Error("The image could not be sent. Check your connection and select it again.");
+ }
+ let result={};try{result=await response.json();}catch{}
+ if(!response.ok)throw new Error(result.message||("Image upload failed ("+response.status+")."));
+ return result;
 }
 async function uploadVideoMultipart(file,metadata){
  const form=new FormData();
@@ -91,14 +104,13 @@ async function createAd(e){
   };
   if(type==="video"){
    await uploadVideoMultipart(file,metadata);
+  }else if(type==="image"){
+   await uploadImageDirect(file,metadata);
   }else{
-   const dataUrl=type==="image"?await fileAsDataUrl(file):"";
    const payload={
     sponsor_name:metadata.sponsor_name,title:metadata.title,
-    ad_format:type,media_type:type,
-    text_content:type==="text"?$("textContent").value.trim():"",
-    data_url:dataUrl,mime_type:type==="text"?"text/plain":file.type,
-    file_name:type==="text"?"":file.name,
+    ad_format:"text",media_type:"text",
+    text_content:$("textContent").value.trim(),
     destination_url:metadata.destination_url,placement:metadata.placement,
     start_at:metadata.start_at,end_at:metadata.end_at,
     sponsorship_amount:metadata.sponsorship_amount,payment_status:metadata.payment_status
