@@ -339,7 +339,6 @@ class="bg-brandCard border border-brandGold/40 hover:border-brandGold text-brand
 </button>
 
 
-<button onclick="openMenu()" aria-label="Open menu" class="bg-zinc-800 text-brandGreen px-3 py-2 rounded-lg"><i class="fa-solid fa-bars"></i></button>
 <button
 onclick="openAdminModal()"
 class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer">
@@ -364,8 +363,105 @@ class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text
 
 <section id="tab-dashboard" class="space-y-4">
 
+<div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 shadow-lg relative overflow-hidden">
+
+<div class="absolute -right-6 -bottom-6 w-24 h-24 bg-brandGreen/10 rounded-full blur-xl pointer-events-none">
+</div>
+
+<div class="flex justify-between items-start">
+
+<div>
+
+<span class="text-xs uppercase tracking-wider text-zinc-400">
+Account Tier
+</span>
+
+<h2 id="currentTierName"
+class="text-lg font-bold text-brandGreen">
+Level 1: Iron Box
+</h2>
+
+</div>
+
+<span class="bg-brandGreen/20 text-brandGreen border border-brandGreen/40 text-[10px] px-2.5 py-1 rounded-full font-bold uppercase">
+Active
+</span>
+
+</div>
+
+
+<div class="mt-4 grid grid-cols-2 gap-3 pt-3 border-t border-zinc-800">
+
+<div>
+
+<span class="text-[11px] text-zinc-400">
+Dashboard Balance
+</span>
+
+<p id="dashBalance"
+class="text-xl font-black text-brandGold">
+Ksh 0.00
+</p>
+
+</div>
+
+
+<div>
+
+<span class="text-[11px] text-zinc-400">
+Taps Status
+</span>
+
+<p id="tapsRemaining"
+class="text-xl font-black text-white">
+6 / 6
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="bg-brandCard border border-zinc-800 rounded-xl p-3 space-y-2">
+ <div class="flex justify-between items-center">
+  <div><h3 class="text-xs font-bold text-white">Notifications</h3><p class="text-[10px] text-zinc-500">Official updates from Zulvix-KE</p></div>
+  <button onclick="loadUserNotifications()" class="text-[10px] text-brandGreen font-bold">Refresh</button>
+ </div>
+ <div id="userNotificationList" class="space-y-2 max-h-48 overflow-y-auto">
+  <p class="text-[10px] text-zinc-500">Sign in to view announcements.</p>
+ </div>
+</div>
+
 <div id="zulvixAdBefore" class="hidden mb-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdBeforeSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdBeforeLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdBeforeImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdBeforeVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdBeforeText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdBeforeTitle" class="font-bold text-sm mt-2"></div></a><p id="zulvixAdBeforeHint" class="hidden text-[10px] text-brandGold mt-2">Watch the video to the end to continue.</p></div>
-<!-- Growth Hub moved to menu -->
+<!-- GROWTH HUB: SAVINGS GOALS - TRACKING ONLY, NO MONEY TRANSFERS -->
+<div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
+ <div class="flex items-center justify-between gap-3">
+  <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Automatic read-only wallet tracking · No money transfers</p></div>
+  <span class="text-xl text-brandGreen"><i class="fa-solid fa-bullseye"></i></span>
+ </div>
+ <form onsubmit="createGrowthSavingsGoal(event)" class="grid grid-cols-2 gap-2">
+  <input id="growthGoalName" required maxlength="120" placeholder="Savings goal name" class="col-span-2 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <input id="growthGoalTarget" required type="number" min="0.01" step="0.01" placeholder="Target amount (Ksh)" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <input id="growthGoalDate" type="date" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <button type="submit" class="col-span-2 bg-brandGreen text-black font-bold rounded-lg py-2 text-sm">Create savings goal</button>
+ </form>
+ <div id="growthSavingsGoals" class="space-y-2"><p class="text-xs text-zinc-500">Sign in to manage your savings goals.</p></div>
+ <p class="text-[10px] text-zinc-500">Progress follows your live wallet balance as a reference only. No money is moved, reserved, or deducted.</p>
+</div>
+
+<!-- PRIVATE LOAN CENTER -->
+<div class="bg-brandCard border border-brandGold/30 rounded-2xl p-4 space-y-3">
+ <div><p class="text-[10px] uppercase tracking-wider text-brandGold font-bold">Private Member Service</p><h3 class="text-base font-black text-white">Loan Center</h3><p class="text-[11px] text-zinc-400">Apply for a loan. Applications are screened first and reviewed by the administrator.</p></div>
+ <div class="grid grid-cols-2 gap-2">
+  <input id="loanAmountInput" type="number" min="100" placeholder="Amount (KSh)" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <select id="loanPeriodInput" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></select>
+  <textarea id="loanPurposeInput" placeholder="Reason (optional)" class="col-span-2 w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+  <button onclick="submitLoanApplication()" class="col-span-2 bg-brandGreen text-black font-bold rounded-lg py-2 text-sm">Apply for Loan</button>
+ </div>
+ <div class="flex justify-between items-center"><b class="text-xs">My Applications</b><button onclick="loadMyLoans()" class="text-[10px] text-brandGreen">Refresh</button></div>
+ <div id="myLoansList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your loan applications.</p></div>
+</div>
 <!-- TAP -->
 
 <div class="w-full max-w-xl mx-auto bg-brandCard border border-zinc-800 rounded-2xl p-6 text-center space-y-4 shadow-xl">
@@ -419,28 +515,81 @@ Tap to earn daily profits. Limit: 6 taps every 12 hours.
 
 </div>
 
-<div id="zulvixAdAfter" class="hidden mt-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdAfterSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdAfterLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdAfterImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdAfterVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdAfterText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdAfterTitle" class="font-bold text-sm mt-2"></div></a></div>
-</section>
-
-
-<section id="tab-growth" class="hidden space-y-4"><!-- GROWTH HUB: SAVINGS GOALS - TRACKING ONLY, NO MONEY TRANSFERS -->
-<div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
- <div class="flex items-center justify-between gap-3">
-  <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Automatic read-only wallet tracking · No money transfers</p></div>
-  <span class="text-xl text-brandGreen"><i class="fa-solid fa-bullseye"></i></span>
- </div>
- <form onsubmit="createGrowthSavingsGoal(event)" class="grid grid-cols-2 gap-2">
-  <input id="growthGoalName" required maxlength="120" placeholder="Savings goal name" class="col-span-2 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
-  <input id="growthGoalTarget" required type="number" min="0.01" step="0.01" placeholder="Target amount (Ksh)" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
-  <input id="growthGoalDate" type="date" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
-  <button type="submit" class="col-span-2 bg-brandGreen text-black font-bold rounded-lg py-2 text-sm">Create savings goal</button>
- </form>
- <div id="growthSavingsGoals" class="space-y-2"><p class="text-xs text-zinc-500">Sign in to manage your savings goals.</p></div>
- <p class="text-[10px] text-zinc-500">Progress follows your live wallet balance as a reference only. No money is moved, reserved, or deducted.</p>
+<div class="bg-brandCard border border-brandGold/30 rounded-xl p-3 space-y-3">
+ <div class="flex items-center justify-between"><div><h3 class="text-xs font-bold text-white">Achievements</h3><p class="text-[10px] text-zinc-500">Milestones earned through your account activity</p></div><i class="fa-solid fa-trophy text-brandGold"></i></div>
+ <div id="achievementBadges" class="grid grid-cols-2 gap-2"><p class="text-[10px] text-zinc-500">Sign in to view your achievements.</p></div>
 </div>
+
+<div class="w-full max-w-xl mx-auto mt-4 bg-brandCard border border-zinc-800 rounded-xl p-3 space-y-2">
+ <p class="text-xs font-bold text-white">Browser notification test</p>
+ <p id="browserNotificationStatus" class="text-[10px] text-zinc-400">Check whether this browser supports notifications.</p>
+ <div class="grid grid-cols-2 gap-2">
+  <button onclick="enableBrowserNotifications()" class="w-full rounded-lg bg-zinc-800 text-white text-[10px] font-bold py-2">Enable notifications</button>
+  <button onclick="sendBrowserNotificationTest()" class="w-full rounded-lg bg-brandGreen text-black text-[10px] font-bold py-2">Send test notification</button>
+ </div>
+</div>
+
+<div id="zulvixAdAfter" class="hidden mt-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdAfterSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdAfterLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdAfterImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdAfterVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdAfterText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdAfterTitle" class="font-bold text-sm mt-2"></div></a></div>
+<!-- ACTIONS -->
+
+<div class="grid grid-cols-3 gap-3">
+
+<button
+onclick="openDepositModal()"
+class="bg-brandCard border border-zinc-800 hover:border-brandGreen/50 p-3 rounded-xl text-center transition group cursor-pointer">
+
+<div class="w-10 h-10 mx-auto rounded-lg bg-brandGreen/10 text-brandGreen flex items-center justify-center mb-1.5">
+
+<i class="fa-solid fa-plus"></i>
+
+</div>
+
+<span class="text-xs font-semibold text-zinc-300">
+Deposit
+</span>
+
+</button>
+
+
+<button
+onclick="openWithdrawModal()"
+class="bg-brandCard border border-zinc-800 hover:border-brandGold/50 p-3 rounded-xl text-center transition group cursor-pointer">
+
+<div class="w-10 h-10 mx-auto rounded-lg bg-brandGold/10 text-brandGold flex items-center justify-center mb-1.5">
+
+<i class="fa-solid fa-arrow-up-from-bracket"></i>
+
+</div>
+
+<span class="text-xs font-semibold text-zinc-300">
+Withdraw
+</span>
+
+</button>
+
+
+<button
+onclick="switchTab('levels')"
+class="bg-brandCard border border-zinc-800 hover:border-brandGreen/50 p-3 rounded-xl text-center transition group cursor-pointer">
+
+<div class="w-10 h-10 mx-auto rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-1.5">
+
+<i class="fa-solid fa-rocket"></i>
+
+</div>
+
+<span class="text-xs font-semibold text-zinc-300">
+Tiers (8)
+</span>
+
+</button>
+
+</div>
+
 </section>
-<section id="tab-loans" class="hidden space-y-4"><div class="bg-brandCard border border-brandGreen/30 rounded-xl p-4"><h2 class="font-black text-xl">Loan Center</h2><p class="text-xs text-zinc-400">Automatic eligibility check, followed by administrator approval.</p></div><div class="bg-brandCard p-4 rounded-xl space-y-3"><input id="loanAmountInput" type="number" min="100" placeholder="Amount requested (KSh)" class="w-full bg-zinc-900 p-3 rounded-lg"><select id="loanPeriodInput" class="w-full bg-zinc-900 p-3 rounded-lg"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></select><textarea id="loanPurposeInput" placeholder="Reason (optional)" class="w-full bg-zinc-900 p-3 rounded-lg"></textarea><button onclick="submitLoanApplication()" class="w-full bg-brandGreen text-black font-bold p-3 rounded-lg">Submit Application</button></div><div class="bg-brandCard p-4 rounded-xl"><div class="flex justify-between"><b>My Applications</b><button onclick="loadMyLoans()" class="text-brandGreen text-xs">Refresh</button></div><div id="myLoansList" class="space-y-2 mt-3"></div></div></section>
-<section id="tab-activity" class="hidden space-y-4"><div class="bg-brandCard p-4 rounded-xl"><h3 class="font-bold">Notifications</h3><div id="userNotificationList"></div><button onclick="loadUserNotifications()" class="text-brandGreen text-xs">Refresh</button></div><div class="bg-brandCard p-4 rounded-xl"><h3 class="font-bold">Achievements</h3><div id="achievementBadges"></div></div><div class="bg-brandCard p-4 rounded-xl"><p id="browserNotificationStatus"></p><button onclick="enableBrowserNotifications()">Enable notifications</button><button onclick="sendBrowserNotificationTest()">Send test</button></div></section><!-- LEVELS -->
+
+
+<!-- LEVELS -->
 
 <section id="tab-levels" class="space-y-4 hidden">
 <div class="mb-2">
@@ -715,19 +864,68 @@ Sign Out / Logout
      BOTTOM NAV
 ========================================================= -->
 
-<nav class="fixed bottom-0 left-0 right-0 bg-brandCard border-t border-zinc-800 py-2.5 px-6 flex justify-around items-center z-30 max-w-lg mx-auto">
-<button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="flex flex-col items-center text-brandGreen"><i class="fa-solid fa-hand-pointer text-lg"></i><span class="text-[10px]">Tap Home</span></button>
-<button onclick="openMenu()" class="flex flex-col items-center text-zinc-400"><i class="fa-solid fa-grip text-lg"></i><span class="text-[10px]">Menu</span></button></nav>
+<nav
+class="fixed bottom-0 left-0 right-0 bg-brandCard border-t border-zinc-800 py-2.5 px-6 flex justify-between items-center z-30 max-w-lg mx-auto">
+
+<button
+onclick="switchTab('dashboard')"
+id="nav-btn-dashboard"
+class="flex flex-col items-center text-brandGreen transition cursor-pointer">
+
+<i class="fa-solid fa-house text-lg"></i>
+
+<span class="text-[10px] mt-0.5 font-bold">
+Home
+</span>
+
+</button>
 
 
-<div id="menuDrawer" class="hidden fixed inset-0 z-[55] bg-black/80 p-4 flex items-end justify-center"><div class="bg-brandCard border border-brandGreen/30 rounded-2xl w-full max-w-md p-4 space-y-3"><div class="flex justify-between"><b>Main Menu</b><button onclick="closeMenu()">✕</button></div><div class="grid grid-cols-2 gap-2">
-<button onclick="switchTab('wallet');closeMenu()" class="bg-zinc-900 p-3 rounded-xl">My Wallet</button>
-<button onclick="switchTab('levels');closeMenu()" class="bg-zinc-900 p-3 rounded-xl">Tiers & Levels</button>
-<button onclick="switchTab('growth');closeMenu()" class="bg-zinc-900 p-3 rounded-xl">Growth Hub</button>
-<button onclick="switchTab('loans');closeMenu()" class="bg-zinc-900 p-3 rounded-xl">Loan Center</button>
-<button onclick="switchTab('activity');closeMenu()" class="bg-zinc-900 p-3 rounded-xl">Activity</button>
-<button onclick="switchTab('profile');closeMenu()" class="bg-zinc-900 p-3 rounded-xl">Profile & Support</button></div>
-<button onclick="openDepositModal();closeMenu()" class="w-full bg-brandGreen text-black p-3 rounded-xl">Deposit</button><button onclick="openWithdrawModal();closeMenu()" class="w-full bg-zinc-800 p-3 rounded-xl">Withdraw</button></div></div><!-- =========================================================
+<button
+onclick="switchTab('levels')"
+id="nav-btn-levels"
+class="flex flex-col items-center text-zinc-400 transition cursor-pointer">
+
+<i class="fa-solid fa-layer-group text-lg"></i>
+
+<span class="text-[10px] mt-0.5">
+Tiers
+</span>
+
+</button>
+
+
+<button
+onclick="switchTab('wallet')"
+id="nav-btn-wallet"
+class="flex flex-col items-center text-zinc-400 transition cursor-pointer">
+
+<i class="fa-solid fa-wallet text-lg"></i>
+
+<span class="text-[10px] mt-0.5">
+Wallet
+</span>
+
+</button>
+
+
+<button
+onclick="switchTab('profile')"
+id="nav-btn-profile"
+class="flex flex-col items-center text-zinc-400 transition cursor-pointer">
+
+<i class="fa-solid fa-user text-lg"></i>
+
+<span class="text-[10px] mt-0.5">
+Support
+</span>
+
+</button>
+
+</nav>
+
+
+<!-- =========================================================
      ROBOT ASSIST FLOATING BUTTON
 ========================================================= -->
 
@@ -1289,16 +1487,13 @@ class="space-y-2 max-h-60 overflow-y-auto">
 </div>
 
 
-<div id="adm-section-loans" class="hidden space-y-2">
- <div class="flex justify-between"><h4 class="text-xs font-bold uppercase text-brandGreen">Loan Applications</h4><button onclick="loadAdminLoans()" class="text-[10px] text-brandGreen">Refresh</button></div>
- <div id="adminLoansList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Select Loans to load.</p></div>
-</div>
 <div id="adm-section-recovery" class="hidden space-y-2">
  <h4 class="text-xs font-bold uppercase text-brandGreen">Password Recovery Centre</h4>
  <p class="text-[10px] text-zinc-400">Verify the user's identity independently before issuing a code. Codes are shown once and expire after 15 minutes.</p>
  <button onclick="loadAdminRecoveryRequests()" class="w-full bg-zinc-800 text-white font-bold py-2 rounded-lg text-xs">Refresh Recovery Requests</button>
  <div id="adminRecoveryRequestsList" class="space-y-2 max-h-60 overflow-y-auto"></div>
 </div>
+<div id="adm-section-loans" class="hidden space-y-2"><div class="flex justify-between"><h4 class="text-xs font-bold uppercase text-brandGreen">Loan Applications</h4><button onclick="loadAdminLoans()" class="text-[10px] text-brandGreen">Refresh</button></div><div id="adminLoansList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Select Loans to load.</p></div></div>
 <div id="adm-section-broadcast" class="hidden space-y-2">
 <h4 class="text-xs font-bold uppercase">Broadcast Centre</h4>
 <p class="text-[10px] text-zinc-400">Send an in-app announcement to all registered users.</p>
@@ -2292,18 +2487,43 @@ function handleLogout(){
 }
 
 
-/* Navigation */
-function openMenu(){document.getElementById('menuDrawer').classList.remove('hidden');}
-function closeMenu(){document.getElementById('menuDrawer').classList.add('hidden');}
+/* =========================================================
+   NAVIGATION
+========================================================= */
 function switchTab(id){
- const names=['dashboard','levels','wallet','profile','growth','loans','activity'];
- names.forEach(x=>document.getElementById('tab-'+x)?.classList.add('hidden'));
- document.getElementById('tab-'+id)?.classList.remove('hidden');
- const h=document.getElementById('nav-btn-dashboard');if(h){h.classList.toggle('text-brandGreen',id==='dashboard');h.classList.toggle('text-zinc-400',id!=='dashboard');}
- if(id==='growth'&&appState.isLoggedIn)loadGrowthSavingsGoals();
- if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
- if(id==='activity'&&appState.isLoggedIn){loadUserNotifications();renderAchievementBadges();updateBrowserNotificationStatus();}
+if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
+['dashboard','levels','wallet','profile']
+ .forEach(t=>{
+
+  document
+   .getElementById('tab-'+t)
+   .classList.add('hidden');
+
+  document
+   .getElementById('nav-btn-'+t)
+   .classList.remove('text-brandGreen');
+
+  document
+   .getElementById('nav-btn-'+t)
+   .classList.add('text-zinc-400');
+
+ });
+
+ document
+  .getElementById('tab-'+id)
+  .classList.remove('hidden');
+
+ document
+  .getElementById('nav-btn-'+id)
+  .classList.add('text-brandGreen');
+
+ document
+  .getElementById('nav-btn-'+id)
+  .classList.remove('text-zinc-400');
+
 }
+
+
 /* =========================================================
    RESET TIME
 ========================================================= */
@@ -2973,21 +3193,12 @@ async function submitWithdrawal(){
    SUPPORT
 ========================================================= */
 
-function loanText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function submitLoanApplication(){
- if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in first.',false);
- const amount=Number(document.getElementById('loanAmountInput').value),period=Number(document.getElementById('loanPeriodInput').value),purpose=document.getElementById('loanPurposeInput').value.trim();
- if(!Number.isFinite(amount)||amount<100)return showToast('Invalid amount','Enter at least KSh 100.',false);
- try{const d=await api('/api/loans',{method:'POST',body:JSON.stringify({requested_amount:amount,requested_period_days:period,purpose})});showToast('Application submitted',d.message);await loadMyLoans();}
- catch(e){showToast('Application failed',e.message,false);}
-}
-async function loadMyLoans(){
- const host=document.getElementById('myLoansList');if(!host)return;
- try{const d=await api('/api/loans');host.innerHTML=(d.loans||[]).map(l=>{let extra='';if(l.status==='approved')extra='<p class="text-xs">Approved '+Number(l.approved_amount)+' • Repay '+Number(l.total_repayment)+' • Due '+loanText(l.repayment_due_date)+'</p><button onclick="acceptLoanOffer(\''+l.id+'\')" class="bg-brandGreen text-black p-2 rounded-lg text-xs">Accept Offer</button>';return '<div class="border border-zinc-700 p-3 rounded-lg"><b>'+Number(l.requested_amount)+' KSh</b> • '+loanText(l.status)+extra+'</div>';}).join('')||'<p class="text-xs text-zinc-500">No applications yet.</p>';}
- catch(e){host.textContent=e.message;}
-}
+async function loanText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function submitLoanApplication(){if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in first.',false);const amount=Number(document.getElementById('loanAmountInput').value),period=Number(document.getElementById('loanPeriodInput').value),purpose=document.getElementById('loanPurposeInput').value.trim();if(!Number.isFinite(amount)||amount<100)return showToast('Invalid amount','Enter at least KSh 100.',false);try{const d=await api('/api/loans',{method:'POST',body:JSON.stringify({requested_amount:amount,requested_period_days:period,purpose})});showToast('Application submitted',d.message);await loadMyLoans();}catch(e){showToast('Application failed',e.message,false);}}
+async function loadMyLoans(){const host=document.getElementById('myLoansList');if(!host||!appState.isLoggedIn)return;try{const d=await api('/api/loans');host.innerHTML=(d.loans||[]).map(l=>{let extra='';if(l.status==='approved')extra='<p class="text-xs">Approved KSh '+Number(l.approved_amount)+' • Repay KSh '+Number(l.total_repayment)+' • Due '+loanText(l.repayment_due_date)+'</p><button onclick="acceptLoanOffer(\\''+l.id+'\\')" class="bg-brandGreen text-black p-2 rounded-lg text-xs">Accept Offer</button>';return '<div class="border border-zinc-700 p-3 rounded-lg"><b>'+Number(l.requested_amount)+' KSh</b> • '+loanText(l.status)+extra+'</div>';}).join('')||'<p class="text-xs text-zinc-500">No applications yet.</p>';}catch(e){host.textContent=e.message;}}
 async function acceptLoanOffer(id){if(!confirm('Accept the approved loan offer?'))return;try{const d=await api('/api/loans/'+encodeURIComponent(id)+'/accept',{method:'POST',body:JSON.stringify({})});showToast('Offer accepted',d.message);loadMyLoans();}catch(e){showToast('Error',e.message,false);}}
-async function submitComplaint(){
+
+function submitComplaint(){
 
  const msg=
   document
@@ -3395,27 +3606,8 @@ function switchAdminTab(tab){
 }
 
 
-async function loadAdminLoans(){
- const host=document.getElementById('adminLoansList');if(!host)return;
- try{
-  const d=await api('/api/admin/loans');const loans=d.loans||[];
-  if(!loans.length){host.innerHTML='<p class="text-xs text-zinc-500">No loan applications.</p>';return;}
-  host.innerHTML=loans.map(l=>{
-   const u=l.user||{},name=loanText(u.name||'User')+' • '+loanText(u.mobile||u.phone||'');
-   let action='';
-   if(l.status==='pending')action='<div class="border-t border-zinc-800 pt-2 space-y-2"><input id="la-'+l.id+'" type="number" min="1" max="'+Number(l.requested_amount)+'" placeholder="Approved amount" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="lt-'+l.id+'" type="number" min="1" placeholder="Total repayment" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="ld-'+l.id+'" type="date" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><div class="grid grid-cols-2 gap-2"><button onclick="reviewLoan(\''+l.id+'\',\'approved\')" class="bg-brandGreen text-black font-bold p-2 rounded text-xs">Approve</button><button onclick="reviewLoan(\''+l.id+'\',\'rejected\')" class="bg-red-500/20 text-red-300 font-bold p-2 rounded text-xs">Reject</button></div></div>';
-   if(l.status==='accepted')action='<p class="text-[10px] text-brandGold">Send money from your own funds first.</p><input id="lr-'+l.id+'" placeholder="Transfer reference (optional)" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><button onclick="disburseLoan(\''+l.id+'\')" class="w-full bg-brandGreen text-black font-bold p-2 rounded text-xs">Confirm Money Sent</button>';
-   if(['disbursed','repaying','overdue'].includes(l.status))action='<p class="text-[10px]">Repaid '+Number(l.repaid_amount)+' / '+Number(l.total_repayment)+'</p><input id="lp-'+l.id+'" type="number" min="0" max="'+Number(l.total_repayment)+'" value="'+Number(l.repaid_amount||0)+'" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><button onclick="saveLoanRepayment(\''+l.id+'\')" class="w-full bg-brandGold text-black font-bold p-2 rounded text-xs">Save Repayment</button>';
-   return '<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 space-y-2"><div class="flex justify-between"><b class="text-xs">'+name+'</b><span class="text-[10px] text-brandGold">'+loanText(l.status)+'</span></div><p class="text-xs">Requested KSh '+Number(l.requested_amount)+' • '+Number(l.requested_period_days)+' days</p><p class="text-[10px] text-zinc-400">'+loanText(l.purpose||'No reason supplied')+'</p>'+action+'</div>';
-  }).join('');
- }catch(e){host.innerHTML='<p class="text-xs text-red-300">'+loanText(e.message)+'</p>';}
-}
-async function reviewLoan(id,decision){
- const body={decision};
- if(decision==='approved'){body.approved_amount=Number(document.getElementById('la-'+id).value);body.total_repayment=Number(document.getElementById('lt-'+id).value);body.repayment_due_date=document.getElementById('ld-'+id).value;if(!body.approved_amount||!body.total_repayment||!body.repayment_due_date)return showToast('Offer incomplete','Enter approved amount, total repayment and due date.',false);}
- else {if(!confirm('Reject this application?'))return;body.rejection_reason=prompt('Reason (optional):')||'Application not approved.';}
- try{const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/review',{method:'PATCH',body:JSON.stringify(body)});showToast('Loan updated',d.message);await loadAdminLoans();}catch(e){showToast('Loan review failed',e.message,false);}
-}
+async function loadAdminLoans(){const host=document.getElementById('adminLoansList');if(!host)return;try{const d=await api('/api/admin/loans');const loans=d.loans||[];if(!loans.length){host.innerHTML='<p class="text-xs text-zinc-500">No loan applications.</p>';return;}host.innerHTML=loans.map(l=>{const u=l.user||{},name=loanText(u.name||'User')+' • '+loanText(u.mobile||u.phone||'');let action='';if(l.status==='pending')action='<div class="border-t border-zinc-800 pt-2 space-y-2"><input id="la-'+l.id+'" type="number" min="1" max="'+Number(l.requested_amount)+'" placeholder="Approved amount" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="lt-'+l.id+'" type="number" min="1" placeholder="Total repayment" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><input id="ld-'+l.id+'" type="date" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><div class="grid grid-cols-2 gap-2"><button onclick="reviewLoan(\\''+l.id+'\\',\\'approved\\')" class="bg-brandGreen text-black font-bold p-2 rounded text-xs">Approve</button><button onclick="reviewLoan(\\''+l.id+'\\',\\'rejected\\')" class="bg-red-500/20 text-red-300 font-bold p-2 rounded text-xs">Reject</button></div></div>';if(l.status==='accepted')action='<p class="text-[10px] text-brandGold">Send money from your own funds first.</p><input id="lr-'+l.id+'" placeholder="Transfer reference (optional)" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><button onclick="disburseLoan(\\''+l.id+'\\')" class="w-full bg-brandGreen text-black font-bold p-2 rounded text-xs">Confirm Money Sent</button>';if(['disbursed','repaying','overdue'].includes(l.status))action='<p class="text-[10px]">Repaid '+Number(l.repaid_amount)+' / '+Number(l.total_repayment)+'</p><input id="lp-'+l.id+'" type="number" min="0" max="'+Number(l.total_repayment)+'" value="'+Number(l.repaid_amount||0)+'" class="w-full bg-zinc-950 border border-zinc-700 p-2 rounded text-xs"><button onclick="saveLoanRepayment(\\''+l.id+'\\')" class="w-full bg-brandGold text-black font-bold p-2 rounded text-xs">Save Repayment</button>';return '<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 space-y-2"><div class="flex justify-between"><b class="text-xs">'+name+'</b><span class="text-[10px] text-brandGold">'+loanText(l.status)+'</span></div><p class="text-xs">Requested KSh '+Number(l.requested_amount)+' • '+Number(l.requested_period_days)+' days</p><p class="text-[10px] text-zinc-400">'+loanText(l.purpose||'No reason supplied')+'</p>'+action+'</div>';}).join('');}catch(e){host.innerHTML='<p class="text-xs text-red-300">'+loanText(e.message)+'</p>';}}
+async function reviewLoan(id,decision){const body={decision};if(decision==='approved'){body.approved_amount=Number(document.getElementById('la-'+id).value);body.total_repayment=Number(document.getElementById('lt-'+id).value);body.repayment_due_date=document.getElementById('ld-'+id).value;if(!body.approved_amount||!body.total_repayment||!body.repayment_due_date)return showToast('Offer incomplete','Enter approved amount, total repayment and due date.',false);}else{if(!confirm('Reject this application?'))return;body.rejection_reason=prompt('Reason (optional):')||'Application not approved.';}try{const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/review',{method:'PATCH',body:JSON.stringify(body)});showToast('Loan updated',d.message);await loadAdminLoans();}catch(e){showToast('Loan review failed',e.message,false);}}
 async function disburseLoan(id){if(!confirm('Confirm you have already sent this money from your own funds?'))return;const reference=document.getElementById('lr-'+id).value;try{const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/disburse',{method:'POST',body:JSON.stringify({reference})});showToast('Disbursement recorded',d.message);await loadAdminLoans();}catch(e){showToast('Disbursement failed',e.message,false);}}
 async function saveLoanRepayment(id){const repaid=Number(document.getElementById('lp-'+id).value);try{const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/repayment',{method:'PATCH',body:JSON.stringify({repaid_amount:repaid})});showToast('Repayment updated',d.message);await loadAdminLoans();}catch(e){showToast('Repayment update failed',e.message,false);}}
 
