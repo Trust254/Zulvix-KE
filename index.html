@@ -434,6 +434,21 @@ class="text-xl font-black text-white">
 </div>
 
 <div id="zulvixAdBefore" class="hidden mb-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdBeforeSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdBeforeLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdBeforeImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdBeforeVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdBeforeText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdBeforeTitle" class="font-bold text-sm mt-2"></div></a><p id="zulvixAdBeforeHint" class="hidden text-[10px] text-brandGold mt-2">Watch the video to the end to continue.</p></div>
+<!-- GROWTH HUB: SAVINGS GOALS - TRACKING ONLY, NO MONEY TRANSFERS -->
+<div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
+ <div class="flex items-center justify-between gap-3">
+  <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Savings goals tracker · No money transfers</p></div>
+  <span class="text-xl text-brandGreen"><i class="fa-solid fa-bullseye"></i></span>
+ </div>
+ <form onsubmit="createGrowthSavingsGoal(event)" class="grid grid-cols-2 gap-2">
+  <input id="growthGoalName" required maxlength="120" placeholder="Savings goal name" class="col-span-2 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <input id="growthGoalTarget" required type="number" min="0.01" step="0.01" placeholder="Target amount (Ksh)" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <input id="growthGoalDate" type="date" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <button type="submit" class="col-span-2 bg-brandGreen text-black font-bold rounded-lg py-2 text-sm">Create savings goal</button>
+ </form>
+ <div id="growthSavingsGoals" class="space-y-2"><p class="text-xs text-zinc-500">Sign in to manage your savings goals.</p></div>
+ <p class="text-[10px] text-zinc-500">Amounts are entered manually for planning only. This feature never changes your Zulvix-KE wallet balance.</p>
+</div>
 <!-- TAP -->
 
 <div class="w-full max-w-xl mx-auto bg-brandCard border border-zinc-800 rounded-2xl p-6 text-center space-y-4 shadow-xl">
@@ -1877,6 +1892,68 @@ async function api(path,options={}){
 
 
 /* =========================================================
+   GROWTH HUB - SAVINGS GOALS (MANUAL TRACKING ONLY)
+========================================================= */
+function growthEscapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function growthMoney(value){
+ return 'Ksh '+Number(value||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+async function loadGrowthSavingsGoals(){
+ const host=document.getElementById('growthSavingsGoals');
+ if(!host||!appState.isLoggedIn)return;
+ host.innerHTML='<p class="text-xs text-zinc-500">Loading your goals…</p>';
+ try{
+  const data=await api('/api/growth/savings-goals');
+  const goals=Array.isArray(data.goals)?data.goals:[];
+  if(!goals.length){host.innerHTML='<p class="text-xs text-zinc-500">No savings goals yet. Create your first goal above.</p>';return;}
+  host.innerHTML=goals.map(g=>{
+   const target=Number(g.target_amount||0),saved=Number(g.saved_amount||0);
+   const pct=target>0?Math.min(100,Math.max(0,saved/target*100)):0;
+   const date=g.target_date?new Date(g.target_date+'T00:00:00').toLocaleDateString():'No target date';
+   return `<div class="rounded-xl border border-zinc-700 bg-zinc-900/70 p-3 space-y-2">
+    <div class="flex justify-between gap-2"><b class="text-sm text-white">${growthEscapeHTML(g.goal_name)}</b><span class="text-[10px] uppercase text-brandGreen">${growthEscapeHTML(g.status)}</span></div>
+    <div class="flex justify-between text-xs"><span class="text-zinc-400">${growthMoney(saved)} saved</span><span class="text-zinc-300">of ${growthMoney(target)}</span></div>
+    <div class="h-2 rounded-full bg-zinc-700 overflow-hidden"><div class="h-full bg-brandGreen rounded-full" style="width:${pct}%"></div></div>
+    <div class="flex justify-between text-[10px] text-zinc-500"><span>${pct.toFixed(0)}% complete</span><span>${growthEscapeHTML(date)}</span></div>
+    <div class="flex gap-2"><button type="button" onclick="updateGrowthSavingsGoal('${g.id}')" class="flex-1 rounded-lg bg-brandGreen/15 text-brandGreen py-2 text-xs font-bold">Update saved amount</button>
+    <button type="button" onclick="setGrowthSavingsStatus('${g.id}','${g.status==='paused'?'active':'paused'}')" class="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300">${g.status==='paused'?'Resume':'Pause'}</button></div>
+   </div>`;
+  }).join('');
+ }catch(error){host.innerHTML='<p class="text-xs text-red-400">'+growthEscapeHTML(error.message)+'</p>';}
+}
+async function createGrowthSavingsGoal(event){
+ event.preventDefault();
+ const name=document.getElementById('growthGoalName');
+ const target=document.getElementById('growthGoalTarget');
+ const date=document.getElementById('growthGoalDate');
+ try{
+  await api('/api/growth/savings-goals',{method:'POST',body:JSON.stringify({goal_name:name.value,target_amount:Number(target.value),target_date:date.value||null})});
+  name.value='';target.value='';date.value='';
+  showToast('Goal created','Your savings goal has been added. No wallet money was moved.');
+  await loadGrowthSavingsGoals();
+ }catch(error){showToast('Could not create goal',error.message,false);}
+}
+async function updateGrowthSavingsGoal(id){
+ const current=prompt('Enter the total amount you have saved so far (Ksh). This is a manual tracker only; no money will be moved.');
+ if(current===null)return;
+ const amount=Number(current);
+ if(!Number.isFinite(amount)||amount<0){showToast('Invalid amount','Enter zero or a positive amount.',false);return;}
+ try{
+  await api('/api/growth/savings-goals/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({saved_amount:amount})});
+  showToast('Savings progress updated','Your manual savings tracker has been updated.');
+  await loadGrowthSavingsGoals();
+ }catch(error){showToast('Update failed',error.message,false);}
+}
+async function setGrowthSavingsStatus(id,status){
+ try{
+  await api('/api/growth/savings-goals/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status})});
+  await loadGrowthSavingsGoals();
+ }catch(error){showToast('Could not update goal',error.message,false);}
+}
+
+/* =========================================================
    REFERRAL
 ========================================================= */
 
@@ -2387,6 +2464,7 @@ function handleLogout(){
    NAVIGATION
 ========================================================= */
 function switchTab(id){
+if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
 ['dashboard','levels','wallet','profile']
  .forEach(t=>{
 
