@@ -1583,6 +1583,7 @@ let sponsorGestureRetryInstalled=false;
 let sponsorDashboardStarted=false;
 let sponsorDashboardIndex=0;
 let sponsorDashboardTimer=null;
+let sponsorAdsLoaded=false;
 function setSponsorTapLocked(locked){
  const b=document.getElementById("tapButton");
  if(!b)return;
@@ -1691,18 +1692,20 @@ function showLiveAd(ad,where){
 }
 function activatePendingBeforeTapAd(){
  if(!appState.isLoggedIn)return;
+ if(!sponsorAdsLoaded){setTopMenuVisible(false);return;}
  if(!zulvixLiveAds.all.length){setTopMenuVisible(true);return;}
- if(!sponsorDashboardStarted){sponsorDashboardStarted=true;sponsorDashboardIndex=0;showNextDashboardSponsorAd();}
+ if(!sponsorDashboardStarted){setTopMenuVisible(false);sponsorDashboardStarted=true;sponsorDashboardIndex=0;showNextDashboardSponsorAd();}
 }
 async function loadLiveSponsorAds(){
  try{
   const r=await fetch(API+"/api/ads/active",{cache:"no-store"});
-  if(!r.ok){if(appState.isLoggedIn)setTopMenuVisible(true);return;}
+  if(!r.ok){sponsorAdsLoaded=true;if(appState.isLoggedIn)setTopMenuVisible(true);return;}
   const d=await r.json(),ads=Array.isArray(d.ads)?d.ads:[];
   ads.sort((a,b)=>(a.placement==="before_tap"?0:1)-(b.placement==="before_tap"?0:1));
   zulvixLiveAds.all=ads;
+  sponsorAdsLoaded=true;
   activatePendingBeforeTapAd();
- }catch(e){console.warn("Sponsor adverts unavailable",e);if(appState.isLoggedIn)setTopMenuVisible(true);}
+ }catch(e){console.warn("Sponsor adverts unavailable",e);sponsorAdsLoaded=true;if(appState.isLoggedIn)setTopMenuVisible(true);}
 }
 function showAfterTapSponsorAd(){/* Active campaigns now play from the dashboard without waiting for a tap. */}
 
