@@ -683,6 +683,12 @@ Tiers (8)
 
 </div>
 
+
+</section>
+
+
+<!-- LOAN CENTER TAB -->
+<section id="tab-loans" class="space-y-4 hidden">
 <!-- PRIVATE LOAN CENTER -->
 <div id="loanCenterSection" class="bg-brandCard border border-brandGold/30 rounded-2xl p-4 space-y-3">
  <div><p class="text-[10px] uppercase tracking-wider text-brandGold font-bold">Private Member Service</p><h3 class="text-base font-black text-white">Loan Center</h3><p class="text-[11px] text-zinc-400">Apply for a loan. Applications are screened first and reviewed by the administrator.</p></div>
@@ -1016,6 +1022,20 @@ class="flex flex-col items-center text-zinc-400 transition cursor-pointer">
 
 <span class="text-[10px] mt-0.5">
 Tiers
+</span>
+
+</button>
+
+
+<button
+onclick="switchTab('loans')"
+id="nav-btn-loans"
+class="flex flex-col items-center text-zinc-400 transition cursor-pointer">
+
+<i class="fa-solid fa-hand-holding-dollar text-lg"></i>
+
+<span class="text-[10px] mt-0.5">
+Loan
 </span>
 
 </button>
@@ -2620,10 +2640,11 @@ function handleLogout(){setTopMenuVisible(false);
 ========================================================= */
 function toggleTopMenu(){const panel=document.getElementById('topMenuPanel'),button=document.getElementById('topMenuButton');if(!panel||!button)return;const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));}
 function setTopMenuVisible(visible){const button=document.getElementById('topMenuButton');if(button)button.classList.toggle('hidden',!visible);if(!visible){const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');}}
-function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(['loanCenterSection','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
+function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
-['dashboard','levels','wallet','profile']
+if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
+['dashboard','levels','wallet','loans','profile']
  .forEach(t=>{
 
   document
@@ -3358,7 +3379,7 @@ function loanPaymentHistory(payments,loan){
  return payments.map(p=>{
   const receipt={receipt_number:p.receipt_number,amount:Number(p.amount||0),payment_method:p.payment_method||'',payment_date:p.payment_date||'',payment_reference:p.payment_reference||'',notes:p.notes||'',loan_id:loan&&loan.id||'',total_repayment:Number(loan&&loan.total_repayment||0),current_paid:Number(loan&&loan.repaid_amount||0),borrower_name:appState.user&& (appState.user.name||appState.user.full_name)||'Zulvix-KE borrower'};
   const payload=JSON.stringify(receipt).replace(/'/g,'&#39;');
-  return '<div class="flex justify-between gap-2 border-t border-zinc-800 py-2"><div class="min-w-0"><p class="text-[10px] font-bold text-white">'+loanText(p.receipt_number)+'</p><p class="text-[9px] text-zinc-400">'+loanText(String(p.payment_method||'').replace(/_/g,' '))+' • '+loanText(loanStageDate(p.payment_date))+'</p><p class="text-[9px] text-zinc-500">Ref: '+loanText(p.payment_reference||'Not supplied')+'</p><button type="button" onclick=\'printLoanReceipt('+payload+')\' class="mt-1 rounded bg-brandGold px-2 py-1 text-[10px] font-bold text-black">View / Print receipt</button></div><b class="text-xs text-brandGreen whitespace-nowrap">KSh '+Number(p.amount||0).toLocaleString()+'</b></div>';
+  return '<div class="flex justify-between gap-2 border-t border-zinc-800 py-2"><div class="min-w-0"><p class="text-[9px] font-bold text-brandGreen">Receipt issued</p><p class="text-[10px] font-bold text-white">'+loanText(p.receipt_number)+'</p><p class="text-[9px] text-zinc-400">'+loanText(String(p.payment_method||'').replace(/_/g,' '))+' • '+loanText(loanStageDate(p.payment_date))+'</p><p class="text-[9px] text-zinc-500">Ref: '+loanText(p.payment_reference||'Not supplied')+'</p><button type="button" onclick=\'printLoanReceipt('+payload+')\' class="mt-1 rounded bg-brandGold px-2 py-1 text-[10px] font-bold text-black">View / Print receipt</button></div><b class="text-xs text-brandGreen whitespace-nowrap">KSh '+Number(p.amount||0).toLocaleString()+'</b></div>';
  }).join('');
 }
 async function loadMyLoans(){
