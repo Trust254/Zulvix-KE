@@ -4039,7 +4039,7 @@ async function setAdminUserStatus(id,status){
  const labels={active:'activate/unblock',restricted:'restrict',blocked:'block'};
  const reason=status==='active'?'':(prompt('Enter the reason to '+labels[status]+' this account:')||'').trim();
  if(status!=='active'&&!reason)return showToast('Reason required','Enter a reason before changing account status.',false);
- const member=appState.usersDb.find(u=>String(u.id)===String(id));const memberName=member?.name||member?.full_name||member?.phone||member?.mobile||'this member';if(!confirm('FINAL CONFIRMATION\\n\\nYou are about to '+labels[status]+' '+memberName+'.\\n\\nThis changes account access only. Existing balance, transactions and loan records will be kept. Continue?'))return;
+ const member=appState.usersDb.find(u=>String(u.id)===String(id));const memberName=member?.name||member?.full_name||member?.phone||member?.mobile||'this member';if(!confirm('FINAL CONFIRMATION\n\nYou are about to '+labels[status]+' '+memberName+'.\n\nThis changes account access only. Existing balance, transactions and loan records will be kept. Continue?'))return;
  try{
   await api('/api/admin/users/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:JSON.stringify({status,reason})});
   await loadAdminData(false);
