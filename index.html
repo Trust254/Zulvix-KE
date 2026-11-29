@@ -437,7 +437,7 @@ class="text-xl font-black text-white">
 <!-- GROWTH HUB: SAVINGS GOALS - TRACKING ONLY, NO MONEY TRANSFERS -->
 <div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-3">
-  <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Savings goals tracker · No money transfers</p></div>
+  <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Automatic read-only wallet tracking · No money transfers</p></div>
   <span class="text-xl text-brandGreen"><i class="fa-solid fa-bullseye"></i></span>
  </div>
  <form onsubmit="createGrowthSavingsGoal(event)" class="grid grid-cols-2 gap-2">
@@ -447,7 +447,7 @@ class="text-xl font-black text-white">
   <button type="submit" class="col-span-2 bg-brandGreen text-black font-bold rounded-lg py-2 text-sm">Create savings goal</button>
  </form>
  <div id="growthSavingsGoals" class="space-y-2"><p class="text-xs text-zinc-500">Sign in to manage your savings goals.</p></div>
- <p class="text-[10px] text-zinc-500">Amounts are entered manually for planning only. This feature never changes your Zulvix-KE wallet balance.</p>
+ <p class="text-[10px] text-zinc-500">Progress follows your live wallet balance as a reference only. No money is moved, reserved, or deducted.</p>
 </div>
 <!-- TAP -->
 
@@ -1903,22 +1903,27 @@ function growthMoney(value){
 async function loadGrowthSavingsGoals(){
  const host=document.getElementById('growthSavingsGoals');
  if(!host||!appState.isLoggedIn)return;
- host.innerHTML='<p class="text-xs text-zinc-500">Loading your goals…</p>';
+ host.innerHTML='<p class="text-xs text-zinc-500">Loading your live wallet balance…</p>';
  try{
-  const data=await api('/api/growth/savings-goals');
+  const [data,wallet]=await Promise.all([
+   api('/api/growth/savings-goals'),
+   api('/api/growth/wallet-balance')
+  ]);
   const goals=Array.isArray(data.goals)?data.goals:[];
+  const balance=Number(wallet.wallet_balance||0);
   if(!goals.length){host.innerHTML='<p class="text-xs text-zinc-500">No savings goals yet. Create your first goal above.</p>';return;}
   host.innerHTML=goals.map(g=>{
-   const target=Number(g.target_amount||0),saved=Number(g.saved_amount||0);
-   const pct=target>0?Math.min(100,Math.max(0,saved/target*100)):0;
+   const target=Number(g.target_amount||0),tracked=Math.max(0,balance);
+   const pct=target>0?Math.min(100,Math.max(0,tracked/target*100)):0;
    const date=g.target_date?new Date(g.target_date+'T00:00:00').toLocaleDateString():'No target date';
    return `<div class="rounded-xl border border-zinc-700 bg-zinc-900/70 p-3 space-y-2">
     <div class="flex justify-between gap-2"><b class="text-sm text-white">${growthEscapeHTML(g.goal_name)}</b><span class="text-[10px] uppercase text-brandGreen">${growthEscapeHTML(g.status)}</span></div>
-    <div class="flex justify-between text-xs"><span class="text-zinc-400">${growthMoney(saved)} saved</span><span class="text-zinc-300">of ${growthMoney(target)}</span></div>
+    <div class="flex justify-between text-xs"><span class="text-zinc-400">Current wallet balance</span><b class="text-zinc-100">${growthMoney(tracked)}</b></div>
+    <div class="flex justify-between text-xs"><span class="text-zinc-400">Savings target</span><span class="text-zinc-300">${growthMoney(target)}</span></div>
     <div class="h-2 rounded-full bg-zinc-700 overflow-hidden"><div class="h-full bg-brandGreen rounded-full" style="width:${pct}%"></div></div>
-    <div class="flex justify-between text-[10px] text-zinc-500"><span>${pct.toFixed(0)}% complete</span><span>${growthEscapeHTML(date)}</span></div>
-    <div class="flex gap-2"><button type="button" onclick="updateGrowthSavingsGoal('${g.id}')" class="flex-1 rounded-lg bg-brandGreen/15 text-brandGreen py-2 text-xs font-bold">Update saved amount</button>
-    <button type="button" onclick="setGrowthSavingsStatus('${g.id}','${g.status==='paused'?'active':'paused'}')" class="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300">${g.status==='paused'?'Resume':'Pause'}</button></div>
+    <div class="flex justify-between text-[10px] text-zinc-500"><span>${pct.toFixed(0)}% of target</span><span>${growthEscapeHTML(date)}</span></div>
+    <div class="text-[10px] text-zinc-500">Read-only wallet reference · not reserved savings</div>
+    <div class="flex justify-end"><button type="button" onclick="setGrowthSavingsStatus('${g.id}','${g.status==='paused'?'active':'paused'}')" class="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300">${g.status==='paused'?'Resume':'Pause'}</button></div>
    </div>`;
   }).join('');
  }catch(error){host.innerHTML='<p class="text-xs text-red-400">'+growthEscapeHTML(error.message)+'</p>';}
