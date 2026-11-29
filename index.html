@@ -3879,6 +3879,19 @@ async function reviewLoan(id,decision){
   await loadAdminLoans();
  }catch(e){showToast('Loan action failed',e.message,false);}
 }
+async function disburseLoan(id){
+ const referenceInput=document.getElementById('lr-'+id);
+ const reference=referenceInput?referenceInput.value.trim():'';
+ if(reference.length>120)return showToast('Reference too long','Use a transfer reference of 120 characters or fewer.',false);
+ if(!confirm('Confirm that the approved loan money has actually been sent to the member outside the Zulvix-KE wallet? This only records the disbursement; it does not transfer or change wallet money.'))return;
+ try{
+  const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/disburse',{method:'POST',body:JSON.stringify({reference})});
+  showToast('Disbursement recorded',d.message||'The loan disbursement was recorded.');
+  await loadAdminLoans();
+ }catch(e){
+  showToast('Disbursement failed',e.message||'Could not record disbursement. No wallet balance was changed.',false);
+ }
+}
 async function loadAdminLoans(){
  const host=document.getElementById('adminLoansList');if(!host)return;
  try{
