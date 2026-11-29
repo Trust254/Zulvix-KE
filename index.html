@@ -2583,6 +2583,10 @@ async function refreshUser(silent=false,loadAds=true){
   );
 
   appState.isLoggedIn=false;
+  walletLoanTransactions=[];
+  walletLoanReceiptById={};
+  loanReceiptSeen=new Set();
+  loanReceiptSeenInitialized=false;
 
   checkAuthUI();
 
@@ -2614,6 +2618,11 @@ function handleLogout(){setTopMenuVisible(false);
   localStorage.removeItem(
    USER_TOKEN_KEY
   );
+
+  walletLoanTransactions=[];
+  walletLoanReceiptById={};
+  loanReceiptSeen=new Set();
+  loanReceiptSeenInitialized=false;
 
   appState={
    ...appState,
