@@ -442,7 +442,7 @@ class="text-xl font-black text-white">
 
 <div id="zulvixAdBefore" class="hidden mb-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdBeforeSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdBeforeLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdBeforeImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdBeforeVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdBeforeText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdBeforeTitle" class="font-bold text-sm mt-2"></div></a><p id="zulvixAdBeforeHint" class="hidden text-[10px] text-brandGold mt-2">Watch the video to the end to continue.</p></div>
 <!-- GROWTH HUB: SAVINGS GOALS - TRACKING ONLY, NO MONEY TRANSFERS -->
-<div id="growthHubSection" class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
+<div id="growthHubSection" class="hidden bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-3">
   <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Automatic read-only wallet tracking · No money transfers</p></div>
   <span class="text-xl text-brandGreen"><i class="fa-solid fa-bullseye"></i></span>
@@ -512,7 +512,7 @@ Tap to earn daily profits. Limit: 6 taps every 12 hours.
 
 </div>
 
-<div id="achievementsSection" class="bg-brandCard border border-brandGold/30 rounded-xl p-3 space-y-3">
+<div id="achievementsSection" class="hidden bg-brandCard border border-brandGold/30 rounded-xl p-3 space-y-3">
  <div class="flex items-center justify-between"><div><h3 class="text-xs font-bold text-white">Achievements</h3><p class="text-[10px] text-zinc-500">Milestones earned through your account activity</p></div><i class="fa-solid fa-trophy text-brandGold"></i></div>
  <div id="achievementBadges" class="grid grid-cols-2 gap-2"><p class="text-[10px] text-zinc-500">Sign in to view your achievements.</p></div>
 </div>
@@ -1175,7 +1175,7 @@ Submit Deposit Request
 </div>
 
 
-<section id="aboutPolicies" class="mx-4 my-6 bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
+<section id="aboutPolicies" class="hidden mx-4 my-6 bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
  <h2 class="text-sm font-black text-brandGreen">About Zulvix-KE & Platform Policies</h2>
  <p class="text-xs text-zinc-300">Zulvix-KE is the name used by this online platform for account access, tier information, wallet records and customer support. These pages explain how the platform currently operates. They do not represent a claim that Zulvix-KE is a bank, investment firm, government programme, or licensed financial institution.</p>
  <details class="border-t border-zinc-800 pt-3">
@@ -2520,7 +2520,7 @@ function handleLogout(){setTopMenuVisible(false);
 ========================================================= */
 function toggleTopMenu(){const panel=document.getElementById('topMenuPanel'),button=document.getElementById('topMenuButton');if(!panel||!button)return;const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));}
 function setTopMenuVisible(visible){const button=document.getElementById('topMenuButton');if(button)button.classList.toggle('hidden',!visible);if(!visible){const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');}}
-function openMenuSection(id){const target=document.getElementById(id);if(!target)return;if(id==='accountSupportSection')switchTab('profile');else if(['loanCenterSection','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
+function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(['loanCenterSection','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
 ['dashboard','levels','wallet','profile']
