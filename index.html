@@ -1644,14 +1644,16 @@ Broadcast
 
 <div id="adm-section-users">
 
-<h4 class="text-xs font-bold uppercase">
-Registered Users
-</h4>
-
-<div
-id="adminUsersList"
-class="space-y-2 max-h-60 overflow-y-auto">
+<div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase">Registered Users</h4><button onclick="loadAdminData(false)" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+<div class="grid grid-cols-3 gap-2 text-center">
+ <div class="bg-zinc-900 rounded-lg p-2"><b id="adminMemberTotal" class="text-sm text-white">0</b><p class="text-[9px] text-zinc-400">Members</p></div>
+ <div class="bg-zinc-900 rounded-lg p-2"><b id="adminMemberActive" class="text-sm text-emerald-400">0</b><p class="text-[9px] text-zinc-400">Active</p></div>
+ <div class="bg-zinc-900 rounded-lg p-2"><b id="adminMemberReview" class="text-sm text-amber-300">0</b><p class="text-[9px] text-zinc-400">Inactive review</p></div>
 </div>
+<input id="adminUserSearch" type="search" oninput="renderAdminUsers()" placeholder="Search name, mobile or member ID..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+<select id="adminUserStatusFilter" onchange="renderAdminUsers()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"><option value="all">All members</option><option value="active">Active</option><option value="restricted">Restricted</option><option value="blocked">Blocked</option><option value="inactive">Inactive · review</option></select>
+<p id="adminUserResultCount" class="text-[10px] text-zinc-500"></p>
+<div id="adminUsersList" class="space-y-2 max-h-60 overflow-y-auto"></div>
 
 </div>
 
@@ -4030,7 +4032,7 @@ async function setAdminUserStatus(id,status){
  const labels={active:'activate/unblock',restricted:'restrict',blocked:'block'};
  const reason=status==='active'?'':(prompt('Enter the reason to '+labels[status]+' this account:')||'').trim();
  if(status!=='active'&&!reason)return showToast('Reason required','Enter a reason before changing account status.',false);
- if(!confirm('Confirm '+labels[status]+' this account? Existing balance and history will be kept.'))return;
+ const member=appState.usersDb.find(u=>String(u.id)===String(id));const memberName=member?.name||member?.full_name||member?.phone||member?.mobile||'this member';if(!confirm('FINAL CONFIRMATION\\n\\nYou are about to '+labels[status]+' '+memberName+'.\\n\\nThis changes account access only. Existing balance, transactions and loan records will be kept. Continue?'))return;
  try{
   await api('/api/admin/users/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:JSON.stringify({status,reason})});
   await loadAdminData(false);
@@ -4529,6 +4531,32 @@ function esc(v){
    ADMIN RENDER
 ========================================================= */
 
+function renderAdminUsers(){
+ const users=Array.isArray(appState.usersDb)?appState.usersDb:[];
+ const search=(document.getElementById('adminUserSearch')?.value||'').trim().toLowerCase();
+ const filter=document.getElementById('adminUserStatusFilter')?.value||'all';
+ const inactive=u=>!!(u.last_active_at&&Date.now()-Date.parse(u.last_active_at)>5*86400000);
+ const status=u=>String(u.account_status||'active').toLowerCase();
+ const activeCount=users.filter(u=>status(u)==='active'&&!inactive(u)).length;
+ const reviewCount=users.filter(u=>status(u)==='active'&&inactive(u)).length;
+ const put=(id,v)=>{const el=document.getElementById(id);if(el)el.innerText=String(v);};
+ put('adminMemberTotal',users.length);put('adminMemberActive',activeCount);put('adminMemberReview',reviewCount);
+ const filtered=users.filter(u=>{
+  const hay=[u.name,u.full_name,u.phone,u.mobile,u.id].filter(Boolean).join(' ').toLowerCase();
+  if(search&&!hay.includes(search))return false;
+  if(filter==='inactive')return status(u)==='active'&&inactive(u);
+  return filter==='all'||status(u)===filter;
+ });
+ put('adminUserResultCount',filtered.length+' of '+users.length+' members shown');
+ const host=document.getElementById('adminUsersList');if(!host)return;
+ host.innerHTML=filtered.length?filtered.map(u=>`
+ <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 space-y-2 text-xs">
+  <div class="flex justify-between gap-2 items-start"><div class="min-w-0"><p class="font-bold text-white">${esc(u.name||u.full_name)}</p><span class="text-[10px] text-zinc-400">${esc(u.phone||u.mobile)} • Level ${u.currentLevelId||u.active_level||1}</span><p class="text-[10px] text-zinc-500">Last active: ${u.last_active_at?esc(new Date(u.last_active_at).toLocaleString()):'Not recorded yet'}</p></div>
+  <div class="text-right shrink-0"><span class="text-brandGold font-bold">Ksh ${Number(u.balance||0).toLocaleString()}</span><p class="text-[10px] font-bold uppercase ${inactive(u)?'text-amber-300':status(u)==='active'?'text-emerald-400':'text-red-400'}">${inactive(u)&&status(u)==='active'?'inactive • review':esc(status(u))}</p></div></div>
+  <div class="flex gap-2"><button onclick="setAdminUserStatus('${esc(u.id)}','restricted')" class="flex-1 bg-amber-500/15 text-amber-300 rounded-lg py-1.5 text-[10px]">Restrict</button><button onclick="setAdminUserStatus('${esc(u.id)}','blocked')" class="flex-1 bg-red-500/15 text-red-300 rounded-lg py-1.5 text-[10px]">Block</button><button onclick="setAdminUserStatus('${esc(u.id)}','active')" class="flex-1 bg-emerald-500/15 text-emerald-300 rounded-lg py-1.5 text-[10px]">Unblock / Activate</button></div>
+ </div>`).join(''):'<p class="text-xs text-zinc-500 text-center py-3">No members match this search or filter.</p>';
+}
+
 function renderAdminData(){
 
  document
@@ -4541,42 +4569,7 @@ function renderAdminData(){
    ).toLocaleString()}`;
 
 
- document
-  .getElementById(
-   'adminUsersList'
-  )
-  .innerHTML=
-
-  appState.usersDb.length
-
-  ?
-
-  appState.usersDb.map(u=>`
-
-   <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 space-y-2 text-xs">
-    <div class="flex justify-between gap-2 items-start">
-     <div class="min-w-0">
-      <p class="font-bold text-white">${esc(u.name||u.full_name)}</p>
-      <span class="text-[10px] text-zinc-400">${esc(u.phone||u.mobile)} • Level ${u.currentLevelId||u.active_level||1}</span>
-      <p class="text-[10px] text-zinc-500">Last active: ${u.last_active_at?esc(new Date(u.last_active_at).toLocaleString()):'Not recorded yet'}</p>
-     </div>
-     <div class="text-right shrink-0">
-      <span class="text-brandGold font-bold">Ksh ${Number(u.balance||0).toLocaleString()}</span>
-      <p class="text-[10px] font-bold uppercase ${u.last_active_at&&Date.now()-Date.parse(u.last_active_at)>5*86400000?'text-amber-300':(u.account_status||'active')==='active'?'text-emerald-400':'text-red-400'}">${u.last_active_at&&Date.now()-Date.parse(u.last_active_at)>5*86400000&&(!u.account_status||u.account_status==='active')?'inactive • review':esc(u.account_status||'active')}</p>
-     </div>
-    </div>
-    <div class="flex gap-2">
-     <button onclick="setAdminUserStatus('${esc(u.id)}','restricted')" class="flex-1 bg-amber-500/15 text-amber-300 rounded-lg py-1.5 text-[10px]">Restrict</button>
-     <button onclick="setAdminUserStatus('${esc(u.id)}','blocked')" class="flex-1 bg-red-500/15 text-red-300 rounded-lg py-1.5 text-[10px]">Block</button>
-     <button onclick="setAdminUserStatus('${esc(u.id)}','active')" class="flex-1 bg-emerald-500/15 text-emerald-300 rounded-lg py-1.5 text-[10px]">Unblock / Activate</button>
-    </div>
-   </div>
-
-  `).join('')
-
-  :
-
-  '<p class="text-xs text-zinc-500 text-center py-2">No registered users.</p>';
+ renderAdminUsers();
 
 
  const pendingLevels=
