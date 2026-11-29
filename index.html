@@ -963,6 +963,11 @@ class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2 rounded-xl
 Send Complaint Request
 
 </button>
+<p class="text-[10px] text-zinc-500">After submitting, track progress and administrator replies below.</p>
+<div class="border-t border-zinc-800 pt-3 space-y-2">
+ <div class="flex justify-between items-center gap-2"><h5 class="text-xs font-bold text-white">My Support Tickets</h5><button onclick="loadMySupportTickets()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+ <div id="mySupportTicketsList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your support tickets.</p></div>
+</div>
 
 </div>
 
@@ -2609,6 +2614,7 @@ async function refreshUser(silent=false,loadAds=true){
 
   applyUser(d.user,loadAds);
   await loadUserNotifications();
+  await loadMySupportTickets();
 
   return true;
 
@@ -3479,6 +3485,24 @@ async function loadMyLoans(){
 }
 async function acceptLoanOffer(id){if(!confirm('Accept the approved loan offer?'))return;try{const d=await api('/api/loans/'+encodeURIComponent(id)+'/accept',{method:'POST',body:JSON.stringify({})});showToast('Offer accepted',d.message);loadMyLoans();}catch(e){showToast('Error',e.message,false);}}
 
+let mySupportTickets=[];
+async function loadMySupportTickets(){
+ const host=document.getElementById('mySupportTicketsList');
+ if(!host)return;
+ if(!appState.isLoggedIn){host.innerHTML='<p class="text-[10px] text-zinc-500">Sign in to view your support tickets.</p>';return;}
+ host.innerHTML='<p class="text-[10px] text-zinc-500">Loading your tickets...</p>';
+ try{
+  const d=await api('/api/my/complaints');
+  mySupportTickets=d.complaints||[];
+  const statusLabel={open:'Open',in_progress:'In Progress',resolved:'Resolved'};
+  host.innerHTML=mySupportTickets.length?mySupportTickets.map(t=>{
+   const status=String(t.status||'open').toLowerCase();
+   const color=status==='resolved'?'text-emerald-400':status==='in_progress'?'text-amber-300':'text-cyan-300';
+   const created=t.created_at?new Date(t.created_at).toLocaleString():'Date unavailable';
+   return '<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2"><div class="flex justify-between items-start gap-2"><strong class="text-[11px] text-white">'+esc(t.subject||'Customer Support Request')+'</strong><span class="text-[9px] font-bold '+color+'">'+(statusLabel[status]||esc(status))+'</span></div><p class="text-[10px] text-zinc-300 whitespace-pre-wrap">'+esc(t.message||'')+'</p><p class="text-[9px] text-zinc-600">Ticket: '+esc(t.id||'')+' • '+esc(created)+'</p>'+(t.resolution?'<div class="rounded-lg border border-brandGreen/20 bg-brandGreen/5 p-2"><span class="block text-[9px] font-bold text-brandGreen">Customer Care response</span><p class="mt-1 text-[10px] text-zinc-300 whitespace-pre-wrap">'+esc(t.resolution)+'</p></div>':'')+'</div>';
+  }).join(''):'<p class="text-[10px] text-zinc-500 text-center py-3">You have not submitted any support tickets yet.</p>';
+ }catch(e){host.innerHTML='<p class="text-[10px] text-red-400">Could not load tickets: '+esc(e.message)+'</p>';}
+}
 async function submitComplaint(){
 
  const msg=
@@ -3521,6 +3545,7 @@ async function submitComplaint(){
    'Ticket Sent',
    'Your support request has been sent to Customer Support.'
   );
+  await loadMySupportTickets();
 
  }catch(e){
 
@@ -4264,35 +4289,17 @@ async function markWithdrawalPaid(id){
 }
 
 
-async function resolveComplaint(id){
-
+async function setComplaintStatus(id,status){
+ const labels={open:'Open',in_progress:'In Progress',resolved:'Resolved'};
+ const response=status==='resolved'?(prompt('Optional response to the member (shown in their ticket history):')||'').trim():'';
+ if(!confirm('Change this support ticket to '+labels[status]+'?'))return;
  try{
-
-  await api(
-   '/api/admin/complaints/'+
-   encodeURIComponent(id)+
-   '/resolve',
-   {method:'POST'}
-  );
-
+  await api('/api/admin/complaints/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:JSON.stringify({status,response})});
   await loadAdminData(false);
-
-  showToast(
-   'Ticket Resolved',
-   'Support ticket has been resolved.'
-  );
-
- }catch(e){
-
-  showToast(
-   'Support Error',
-   e.message,
-   false
-  );
-
- }
-
+  showToast('Ticket updated','Support ticket status: '+labels[status]+'.');
+ }catch(e){showToast('Support Error',e.message,false);}
 }
+async function resolveComplaint(id){return setComplaintStatus(id,'resolved');}
 
 
 /* =========================================================
@@ -4692,82 +4699,19 @@ function renderAdminData(){
   '<p class="text-xs text-zinc-500 text-center py-2">No pending payouts.</p>';
 
 
- const openComplaints=
-  appState.complaints.filter(
-   r=>String(
-    r.status||''
-   ).toLowerCase()==='open'
-  );
-
-
- document
-  .getElementById(
-   'adminComplaintsList'
-  )
-  .innerHTML=
-
-  openComplaints.length
-
-  ?
-
-  openComplaints.map(r=>{
-
-   const u=
-    findAdminUser(r.user_id);
-
-   return `
-
-   <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-xs space-y-1">
-
-    <div class="flex justify-between gap-2">
-
-     <span class="font-bold">
-
-      ${esc(
-       r.name||
-       u?.name||
-       'User'
-      )}
-
-      (${esc(
-       r.mobile||
-       u?.phone||
-       ''
-      )})
-
-     </span>
-
-     <span class="text-zinc-500">
-
-      ${esc(
-       r.created_at||''
-      )}
-
-     </span>
-
-    </div>
-
-
-    <p class="text-zinc-300">
-     ${esc(r.message)}
-    </p>
-
-
-    <button
-     onclick="resolveComplaint('${esc(r.id)}')"
-     class="bg-zinc-800 text-zinc-300 font-bold px-2.5 py-1 rounded">
-
-     Resolve
-
-    </button>
-
-   </div>`;
-
-  }).join('')
-
-  :
-
-  '<p class="text-xs text-zinc-500 text-center py-2">No open support tickets.</p>';
+ const allComplaints=[...appState.complaints].sort((a,b)=>new Date(b.updated_at||b.created_at||0)-new Date(a.updated_at||a.created_at||0));
+ document.getElementById('adminComplaintsList').innerHTML=allComplaints.length?allComplaints.map(r=>{
+  const u=findAdminUser(r.user_id||r.userId);
+  const status=String(r.status||'open').toLowerCase();
+  const label={open:'Open',in_progress:'In Progress',resolved:'Resolved'}[status]||status;
+  const color=status==='resolved'?'text-emerald-400':status==='in_progress'?'text-amber-300':'text-cyan-300';
+  const buttons=status==='open'
+   ?'<button onclick="setComplaintStatus(\''+esc(r.id)+'\',\'in_progress\')" class="flex-1 rounded-lg bg-amber-500/15 px-2 py-2 text-[10px] font-bold text-amber-300">Mark In Progress</button><button onclick="resolveComplaint(\''+esc(r.id)+'\')" class="flex-1 rounded-lg bg-emerald-500/15 px-2 py-2 text-[10px] font-bold text-emerald-300">Resolve</button>'
+   :status==='in_progress'
+    ?'<button onclick="setComplaintStatus(\''+esc(r.id)+'\',\'open\')" class="flex-1 rounded-lg bg-zinc-800 px-2 py-2 text-[10px] font-bold text-zinc-300">Reopen</button><button onclick="resolveComplaint(\''+esc(r.id)+'\')" class="flex-1 rounded-lg bg-emerald-500/15 px-2 py-2 text-[10px] font-bold text-emerald-300">Resolve</button>'
+    :'<button onclick="setComplaintStatus(\''+esc(r.id)+'\',\'open\')" class="w-full rounded-lg bg-zinc-800 px-2 py-2 text-[10px] font-bold text-zinc-300">Reopen Ticket</button>';
+  return '<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs space-y-2"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><strong class="text-white">'+esc(r.userName||r.user_name||u?.name||'User')+'</strong><p class="text-[10px] text-zinc-400">'+esc(r.mobile||r.phone||u?.phone||'')+'</p></div><span class="text-[10px] font-bold '+color+'">'+esc(label)+'</span></div><p class="text-[10px] text-zinc-500">'+esc(r.subject||'Customer Support Request')+' • '+esc(r.created_at||'')+'</p><p class="text-zinc-300 whitespace-pre-wrap">'+esc(r.message||'')+'</p>'+(r.resolution?'<div class="rounded-lg bg-zinc-800 p-2 text-[10px] text-zinc-300"><strong class="text-brandGreen">Response:</strong> '+esc(r.resolution)+'</div>':'')+'<div class="flex gap-2">'+buttons+'</div></div>';
+ }).join(''):'<p class="text-xs text-zinc-500 text-center py-2">No support tickets found.</p>';
 
 }
 
