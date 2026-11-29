@@ -346,11 +346,18 @@ class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text
 <i class="fa-solid fa-shield-halved"></i>
 
 </button>
+<button id="topMenuButton" onclick="toggleTopMenu()" class="hidden bg-zinc-800 hover:bg-zinc-700 text-brandGreen px-3 py-2 rounded-lg text-lg leading-none" aria-label="Open Zulvix menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
 
 </div>
 
 </header>
-
+<div id="topMenuPanel" class="hidden fixed top-[68px] right-3 z-[70] w-64 rounded-2xl border border-brandGreen/40 bg-brandCard shadow-2xl p-2 space-y-1">
+ <button onclick="openMenuSection('loanCenterSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-hand-holding-dollar text-brandGreen mr-2"></i>Loan Center</button>
+ <button onclick="openMenuSection('achievementsSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-trophy text-brandGold mr-2"></i>Achievements</button>
+ <button onclick="openMenuSection('growthHubSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-chart-line text-brandGreen mr-2"></i>Business Growth Fund</button>
+ <button onclick="openMenuSection('aboutPolicies')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-circle-info text-brandGold mr-2"></i>About Zulvix-KE &amp; Platform Policies</button>
+ <button onclick="openMenuSection('accountSupportSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-headset text-brandGreen mr-2"></i>Account Appeal / Contact Support</button>
+</div>
 
 <!-- =========================================================
      MAIN
@@ -435,7 +442,7 @@ class="text-xl font-black text-white">
 
 <div id="zulvixAdBefore" class="hidden mb-4 rounded-2xl border border-brandGold/40 bg-brandCard p-3"><div class="flex justify-between mb-2"><b class="text-[10px] text-brandGold">SPONSORED</b><span id="zulvixAdBeforeSponsor" class="text-[10px] text-zinc-400"></span></div><a id="zulvixAdBeforeLink" href="#" target="_blank" rel="noopener noreferrer"><img id="zulvixAdBeforeImage" class="hidden w-full max-h-64 object-contain rounded-xl" alt="Sponsored advert"><video id="zulvixAdBeforeVideo" class="hidden w-full max-h-64 rounded-xl bg-black" autoplay playsinline></video><div id="zulvixAdBeforeText" class="hidden text-sm text-zinc-200 whitespace-pre-wrap"></div><div id="zulvixAdBeforeTitle" class="font-bold text-sm mt-2"></div></a><p id="zulvixAdBeforeHint" class="hidden text-[10px] text-brandGold mt-2">Watch the video to the end to continue.</p></div>
 <!-- GROWTH HUB: SAVINGS GOALS - TRACKING ONLY, NO MONEY TRANSFERS -->
-<div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
+<div id="growthHubSection" class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-3">
   <div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Growth Hub</p><h3 class="text-base font-black text-white">Business Growth Fund</h3><p class="text-[11px] text-zinc-400">Automatic read-only wallet tracking · No money transfers</p></div>
   <span class="text-xl text-brandGreen"><i class="fa-solid fa-bullseye"></i></span>
@@ -505,7 +512,7 @@ Tap to earn daily profits. Limit: 6 taps every 12 hours.
 
 </div>
 
-<div class="bg-brandCard border border-brandGold/30 rounded-xl p-3 space-y-3">
+<div id="achievementsSection" class="bg-brandCard border border-brandGold/30 rounded-xl p-3 space-y-3">
  <div class="flex items-center justify-between"><div><h3 class="text-xs font-bold text-white">Achievements</h3><p class="text-[10px] text-zinc-500">Milestones earned through your account activity</p></div><i class="fa-solid fa-trophy text-brandGold"></i></div>
  <div id="achievementBadges" class="grid grid-cols-2 gap-2"><p class="text-[10px] text-zinc-500">Sign in to view your achievements.</p></div>
 </div>
@@ -577,12 +584,29 @@ Tiers (8)
 </div>
 
 <!-- PRIVATE LOAN CENTER -->
-<div class="bg-brandCard border border-brandGold/30 rounded-2xl p-4 space-y-3">
+<div id="loanCenterSection" class="bg-brandCard border border-brandGold/30 rounded-2xl p-4 space-y-3">
  <div><p class="text-[10px] uppercase tracking-wider text-brandGold font-bold">Private Member Service</p><h3 class="text-base font-black text-white">Loan Center</h3><p class="text-[11px] text-zinc-400">Apply for a loan. Applications are screened first and reviewed by the administrator.</p></div>
  <div class="grid grid-cols-2 gap-2">
   <input id="loanAmountInput" type="number" min="100" placeholder="Amount (KSh)" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
   <select id="loanPeriodInput" class="min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></select>
+  <input id="loanApplicantMobile" type="tel" autocomplete="tel" placeholder="Your mobile number (+254...)" class="col-span-2 w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
   <textarea id="loanPurposeInput" placeholder="Reason (optional)" class="col-span-2 w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+  <div class="col-span-2 border-t border-zinc-700 pt-3 space-y-2">
+   <p class="text-xs font-bold text-brandGold">Kenyan National ID verification</p>
+   <label class="block text-[11px] text-zinc-300">ID front photo <input id="loanIdFront" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="block w-full mt-1 text-[11px]"></label>
+   <label class="block text-[11px] text-zinc-300">ID back photo <input id="loanIdBack" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="block w-full mt-1 text-[11px]"></label>
+   <label class="block text-[11px] text-zinc-300">Live face selfie <input id="loanFacePhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="user" class="block w-full mt-1 text-[11px]"></label>
+   <p class="text-[10px] text-zinc-500">Take a clear selfie in good light. It is submitted for administrator review; automated facial recognition is not enabled.</p>
+  </div>
+  <div class="col-span-2 border-t border-zinc-700 pt-3 space-y-2">
+   <p class="text-xs font-bold text-brandGold">Guarantor 1</p>
+   <input id="loanGuarantor1Name" maxlength="100" placeholder="Full name" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+   <input id="loanGuarantor1Mobile" type="tel" placeholder="Mobile number" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+   <p class="text-xs font-bold text-brandGold pt-2">Guarantor 2</p>
+   <input id="loanGuarantor2Name" maxlength="100" placeholder="Full name" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+   <input id="loanGuarantor2Mobile" type="tel" placeholder="Mobile number" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  </div>
+  <label class="col-span-2 flex gap-2 items-start text-[10px] text-zinc-400"><input id="loanIdentityConsent" type="checkbox" class="mt-0.5"> I consent to Zulvix-KE securely processing my Kenyan ID images, selfie and guarantor contact details for this loan application and review.</label>
   <button onclick="submitLoanApplication()" class="col-span-2 bg-brandGreen text-black font-bold rounded-lg py-2 text-sm">Apply for Loan</button>
  </div>
  <div class="flex justify-between items-center"><b class="text-xs">My Applications</b><button onclick="loadMyLoans()" class="text-[10px] text-brandGreen">Refresh</button></div>
@@ -806,7 +830,7 @@ Your referral bonus is processed by the Zulvix-KE server after a successful qual
 
 <!-- SUPPORT -->
 
-<div class="bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
+<div id="accountSupportSection" class="bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
 
 <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
 Submit Support Ticket
@@ -1588,7 +1612,8 @@ function enableSponsorGestureRetry(){
 }
 function showNextDashboardSponsorAd(){
  if(sponsorDashboardTimer){clearTimeout(sponsorDashboardTimer);sponsorDashboardTimer=null;}
- if(!appState.isLoggedIn||sponsorDashboardIndex>=zulvixLiveAds.all.length)return;
+ if(!appState.isLoggedIn)return;
+ if(sponsorDashboardIndex>=zulvixLiveAds.all.length){setTopMenuVisible(true);return;}
  const ad=zulvixLiveAds.all[sponsorDashboardIndex++];
  showLiveAd(ad,"dashboard");
 }
@@ -1665,11 +1690,9 @@ function showLiveAd(ad,where){
  if(dashboard)sponsorDashboardTimer=window.setTimeout(showNextDashboardSponsorAd,10000);
 }
 function activatePendingBeforeTapAd(){
- if(appState.isLoggedIn&&zulvixLiveAds.all.length&&!sponsorDashboardStarted){
-  sponsorDashboardStarted=true;
-  sponsorDashboardIndex=0;
-  showNextDashboardSponsorAd();
- }
+ if(!appState.isLoggedIn)return;
+ if(!zulvixLiveAds.all.length){setTopMenuVisible(true);return;}
+ if(!sponsorDashboardStarted){sponsorDashboardStarted=true;sponsorDashboardIndex=0;showNextDashboardSponsorAd();}
 }
 async function loadLiveSponsorAds(){
  try{
@@ -2444,7 +2467,7 @@ async function refreshUser(silent=false,loadAds=true){
    LOGOUT
 ========================================================= */
 
-function handleLogout(){
+function handleLogout(){setTopMenuVisible(false);
 
  if(confirm('Are you sure you want to sign out?')){
 
@@ -2492,6 +2515,9 @@ function handleLogout(){
 /* =========================================================
    NAVIGATION
 ========================================================= */
+function toggleTopMenu(){const panel=document.getElementById('topMenuPanel'),button=document.getElementById('topMenuButton');if(!panel||!button)return;const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));}
+function setTopMenuVisible(visible){const button=document.getElementById('topMenuButton');if(button)button.classList.toggle('hidden',!visible);if(!visible){const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');}}
+function openMenuSection(id){const target=document.getElementById(id);if(!target)return;if(id==='accountSupportSection')switchTab('profile');else if(['loanCenterSection','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
 ['dashboard','levels','wallet','profile']
@@ -3196,7 +3222,8 @@ async function submitWithdrawal(){
 ========================================================= */
 
 function loanText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function submitLoanApplication(){if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in first.',false);const amount=Number(document.getElementById('loanAmountInput').value),period=Number(document.getElementById('loanPeriodInput').value),purpose=document.getElementById('loanPurposeInput').value.trim();if(!Number.isFinite(amount)||amount<100)return showToast('Invalid amount','Enter at least KSh 100.',false);try{const d=await api('/api/loans',{method:'POST',body:JSON.stringify({requested_amount:amount,requested_period_days:period,purpose})});showToast('Application submitted',d.message);await loadMyLoans();}catch(e){showToast('Application failed',e.message,false);}}
+function readLoanPhoto(inputId){return new Promise((resolve,reject)=>{const input=document.getElementById(inputId),file=input&&input.files&&input.files[0];if(!file)return reject(new Error("Please select all three identity photos."));if(!["image/jpeg","image/png","image/webp"].includes(file.type))return reject(new Error("Use JPG, PNG or WEBP images only."));if(file.size>3*1024*1024)return reject(new Error("Each photo must be 3 MB or smaller."));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read one of the selected photos."));reader.readAsDataURL(file);});}
+async function submitLoanApplication(){if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in first.',false);const amount=Number(document.getElementById('loanAmountInput').value),period=Number(document.getElementById('loanPeriodInput').value),purpose=document.getElementById('loanPurposeInput').value.trim(),applicant_mobile=document.getElementById('loanApplicantMobile').value.trim(),guarantor1_name=document.getElementById('loanGuarantor1Name').value.trim(),guarantor1_mobile=document.getElementById('loanGuarantor1Mobile').value.trim(),guarantor2_name=document.getElementById('loanGuarantor2Name').value.trim(),guarantor2_mobile=document.getElementById('loanGuarantor2Mobile').value.trim();if(!Number.isFinite(amount)||amount<100)return showToast('Invalid amount','Enter at least KSh 100.',false);if(!document.getElementById('loanIdentityConsent').checked)return showToast('Consent required','Please consent to identity verification.',false);try{showToast('Preparing verification','Reading your ID and selfie photos.');const [id_front,id_back,face_photo]=await Promise.all([readLoanPhoto('loanIdFront'),readLoanPhoto('loanIdBack'),readLoanPhoto('loanFacePhoto')]);const d=await api('/api/loans',{method:'POST',body:JSON.stringify({requested_amount:amount,requested_period_days:period,purpose,applicant_mobile,guarantor1_name,guarantor1_mobile,guarantor2_name,guarantor2_mobile,id_front,id_back,face_photo,identity_consent:true})});showToast('Application submitted',d.message);await loadMyLoans();}catch(e){showToast('Application failed',e.message,false);}}
 async function loadMyLoans(){const host=document.getElementById('myLoansList');if(!host||!appState.isLoggedIn)return;try{const d=await api('/api/loans');host.innerHTML=(d.loans||[]).map(l=>{let extra='';if(l.status==='approved')extra='<p class="text-xs">Approved KSh '+Number(l.approved_amount)+' • Repay KSh '+Number(l.total_repayment)+' • Due '+loanText(l.repayment_due_date)+'</p><button onclick="acceptLoanOffer(\''+l.id+'\')" class="bg-brandGreen text-black p-2 rounded-lg text-xs">Accept Offer</button>';return '<div class="border border-zinc-700 p-3 rounded-lg"><b>'+Number(l.requested_amount)+' KSh</b> • '+loanText(l.status)+extra+'</div>';}).join('')||'<p class="text-xs text-zinc-500">No applications yet.</p>';}catch(e){host.textContent=e.message;}}
 async function acceptLoanOffer(id){if(!confirm('Accept the approved loan offer?'))return;try{const d=await api('/api/loans/'+encodeURIComponent(id)+'/accept',{method:'POST',body:JSON.stringify({})});showToast('Offer accepted',d.message);loadMyLoans();}catch(e){showToast('Error',e.message,false);}}
 
