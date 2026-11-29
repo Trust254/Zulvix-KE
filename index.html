@@ -3848,7 +3848,7 @@ function prepareLoanOffer(id){
  if(!Number.isFinite(fields.amount)||fields.amount<=0)return showToast('Offer details required','Enter a valid approved loan amount.',false);
  if(requested>0&&fields.amount>requested)return showToast('Invalid amount','Approved amount cannot exceed the requested amount.',false);
  if(!Number.isFinite(fields.total)||fields.total<fields.amount)return showToast('Invalid repayment','Total repayment must be at least the approved amount.',false);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(fields.due)||Number.isNaN(Date.parse(fields.due)))return showToast('Due date required','Choose a valid loan repayment due date.',false);
+ if(fields.due.length!==10||Number.isNaN(Date.parse(fields.due)))return showToast('Due date required','Choose a valid loan repayment due date.',false);
  const preview=document.getElementById('loan-preview-'+id),offerButton=document.getElementById('loan-offer-'+id);
  if(!preview||!offerButton)return showToast('Please refresh','Loan offer controls could not be found. Refresh the loan list.',false);
  offerButton.dataset.prepared=JSON.stringify([fields.amount,fields.total,fields.due]);
