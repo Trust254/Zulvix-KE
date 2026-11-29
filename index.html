@@ -1148,6 +1148,7 @@ I can help you understand:
 <li>• Withdrawals</li>
 <li>• Asset tiers</li>
 <li>• Invitation links</li>
+<li>• Loan applications, offers and repayments</li>
 <li>• Support tickets</li>
 
 </ul>
@@ -1217,6 +1218,15 @@ class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-2 text
 
 <i class="fa-solid fa-headset text-brandGold mr-1"></i>
 Support
+
+</button>
+
+<button
+onclick="robotAnswer('loan')"
+class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-2 text-[10px] text-white">
+
+<i class="fa-solid fa-hand-holding-dollar text-brandGreen mr-1"></i>
+Loan
 
 </button>
 
@@ -3582,6 +3592,17 @@ function robotAnswer(topic){
    Open the Support tab, describe your issue and press
    <strong>Send Complaint Request</strong>.
    Your request is sent to Customer Support for Admin handling.
+  `,
+
+  loan:`
+   <strong class="text-brandGreen">Loan Center:</strong><br>
+   Open the <strong>Loan</strong> tab in the bottom navigation to submit and track a loan application.
+   An activated Zulvix-KE level is required; <strong>Level 1 (Iron Box) also qualifies while it is active</strong>.
+   Submit your requested amount and required details. Admin reviews the application and may prepare an offer or reject it.
+   If an offer is made, review the amount, repayment total and due date before accepting.
+   <strong>Accepting an offer does not send money automatically.</strong> Admin records confirmation after money has actually been sent outside the Zulvix-KE wallet.
+   Repayments must be recorded by Admin; a receipt is then shown in your loan payment history.
+   A new loan application is allowed only after the previous loan is fully repaid and settled.
   `
 
  };
@@ -3592,7 +3613,8 @@ function robotAnswer(topic){
   withdraw:'How to withdraw',
   levels:'How tiers work',
   invite:'Invitation & bonus',
-  support:'Customer Support'
+  support:'Customer Support',
+  loan:'Loan applications and repayments'
  };
 
  robotAddMessage(
