@@ -1638,6 +1638,7 @@ Broadcast
 </button>
 <button onclick="switchAdminTab('recovery')" id="adm-tab-recovery" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Recovery</button><button onclick="switchAdminTab('loans')" id="adm-tab-loans" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Loans</button>
 <button onclick="switchAdminTab('audit')" id="adm-tab-audit" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Audit</button>
+<button onclick="switchAdminTab('security')" id="adm-tab-security" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Security</button>
 <button onclick="switchAdminTab('health')" id="adm-tab-health" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">System Health</button>
 </div>
 
@@ -1733,6 +1734,13 @@ class="space-y-2 max-h-60 overflow-y-auto">
  <p class="text-[10px] text-zinc-400">Read-only record of administrator actions currently saved in the existing audit log. This page does not change accounts, balances, loans or payments.</p>
  <div id="adminAuditSummary" class="grid grid-cols-2 gap-2"></div>
  <div id="adminAuditLogsList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Open Audit to load recent records.</p></div>
+</div>
+<div id="adm-section-security" class="hidden space-y-3">
+ <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">Suspicious Sign-in Activity</h4><button onclick="loadAdminSecurityEvents()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+ <p class="text-[10px] text-zinc-400">Read-only view of repeated failed password sign-ins. Mobile numbers are masked. Activity is temporary and is held only in the current backend instance for up to 15 minutes; it clears when the service restarts. Three or more failures are listed; five triggers the existing temporary sign-in pause.</p>
+ <div id="adminSecuritySummary" class="grid grid-cols-2 gap-2"></div>
+ <div id="adminSecurityEventsList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Open Security to load recent suspicious sign-in activity.</p></div>
+ <p id="adminSecurityCheckedAt" class="text-[9px] text-zinc-500"></p>
 </div>
 <div id="adm-section-health" class="hidden space-y-3">
  <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">System Health Centre</h4><button onclick="loadAdminSystemHealth()" class="text-[10px] text-brandGreen font-bold">Run Check</button></div>
@@ -4064,7 +4072,7 @@ async function sendAdminBroadcast(){
 }
 
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','recovery','loans','audit','health'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','recovery','loans','audit','security','health'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -4090,6 +4098,7 @@ function switchAdminTab(tab){
  if(tab==='recovery') loadAdminRecoveryRequests();
  if(tab==='loans') loadAdminLoans();
  if(tab==='audit') loadAdminAuditLogs();
+ if(tab==='security') loadAdminSecurityEvents();
  if(tab==='health') loadAdminSystemHealth();
 }
 
@@ -4179,6 +4188,31 @@ async function loadAdminSystemHealth(){
   if(stamp)stamp.textContent='Last checked: '+(d.checked_at?new Date(d.checked_at).toLocaleString():'Time unavailable')+(Number.isFinite(Number(backend.uptime_seconds))?' • Backend uptime: '+Math.floor(Number(backend.uptime_seconds)/3600)+'h '+Math.floor((Number(backend.uptime_seconds)%3600)/60)+'m':'');
  }catch(e){
   host.innerHTML='<p class="text-xs text-red-300">Health check failed. '+esc(e.message||'Could not reach the admin health endpoint.')+'</p>';
+ }
+}
+
+async function loadAdminSecurityEvents(){
+ const host=document.getElementById('adminSecurityEventsList');
+ const summary=document.getElementById('adminSecuritySummary');
+ const stamp=document.getElementById('adminSecurityCheckedAt');
+ if(!host)return;
+ host.innerHTML='<p class="text-xs text-zinc-400">Loading security activity…</p>';
+ try{
+  const d=await api('/api/admin/security/failed-logins');
+  const events=Array.isArray(d.events)?d.events:[];
+  const blocked=events.filter(x=>x.temporarily_blocked).length;
+  if(summary)summary.innerHTML='<div class="rounded-lg border border-zinc-800 bg-zinc-900 p-2"><span class="block text-[10px] text-zinc-400">Repeated attempts</span><b class="text-lg text-brandGreen">'+events.length+'</b></div><div class="rounded-lg border border-zinc-800 bg-zinc-900 p-2"><span class="block text-[10px] text-zinc-400">Temporary pauses</span><b class="text-lg text-amber-300">'+blocked+'</b></div>';
+  if(!events.length){host.innerHTML='<p class="text-xs text-zinc-500 text-center py-4">No repeated failed sign-in activity is currently recorded.</p>';}
+  else host.innerHTML=events.map(x=>{
+   const count=Number(x.failed_attempts||0);
+   const status=x.temporarily_blocked?'Temporary sign-in pause active':'Repeated failures — monitoring';
+   return '<article class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-1"><div class="flex justify-between items-start gap-2"><b class="text-xs text-white">'+esc(x.mobile_hint||'Hidden number')+'</b><span class="text-[9px] '+(x.temporarily_blocked?'text-amber-300':'text-brandGreen')+' text-right">'+esc(status)+'</span></div><p class="text-[10px] text-zinc-300">Failed attempts: <b>'+count+'</b> / 5</p><p class="text-[9px] text-zinc-500">First: '+esc(x.first_failed_at?new Date(x.first_failed_at).toLocaleString():'Unavailable')+'</p><p class="text-[9px] text-zinc-500">Latest: '+esc(x.last_failed_at?new Date(x.last_failed_at).toLocaleString():'Unavailable')+'</p><p class="text-[9px] text-zinc-500">Window remaining: '+Math.ceil(Number(x.window_seconds_remaining||0)/60)+' min</p></article>';
+  }).join('');
+  if(stamp)stamp.textContent='Checked: '+(d.checked_at?new Date(d.checked_at).toLocaleString():'Time unavailable')+' • Temporary, in-memory records only.';
+ }catch(e){
+  host.innerHTML='<p class="text-xs text-red-300">Could not load security activity. '+esc(e.message||'Please retry.')+'</p>';
+  if(summary)summary.innerHTML='';
+  if(stamp)stamp.textContent='';
  }
 }
 
