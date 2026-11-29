@@ -842,6 +842,8 @@ Recent Ledger Activity
 <button onclick="setWalletHistoryFilter('earnings')" class="bg-zinc-800 text-white text-[11px] px-3 py-1.5 rounded-lg">Earnings</button>
 <button onclick="setWalletHistoryFilter('deposits')" class="bg-zinc-800 text-white text-[11px] px-3 py-1.5 rounded-lg">Deposits</button>
 <button onclick="setWalletHistoryFilter('withdrawals')" class="bg-zinc-800 text-white text-[11px] px-3 py-1.5 rounded-lg">Withdrawals</button>
+<button onclick="setWalletHistoryFilter('loans')" class="bg-zinc-800 text-white text-[11px] px-3 py-1.5 rounded-lg">Loans</button>
+<button onclick="refreshWalletHistory()" class="bg-zinc-800 text-brandGreen text-[11px] px-3 py-1.5 rounded-lg"><i class="fa-solid fa-rotate-right mr-1"></i>Refresh</button>
 </div>
 <div id="transactionHistoryList" class="space-y-2"></div>
 <button id="walletHistoryMore" onclick="loadMoreWalletHistory()" class="w-full bg-zinc-800 text-white text-xs font-bold rounded-lg py-2">Load more</button>
@@ -1946,6 +1948,8 @@ let loanReceiptSeen=new Set();
 let loanReceiptSeenInitialized=false;
 let walletHistoryLimit=20;
 let walletHistoryFilter='all';
+let walletLoanTransactions=[];
+let walletLoanReceiptById={};
 
 
 /* =========================================================
@@ -2656,11 +2660,15 @@ function setTopMenuVisible(visible){const button=document.getElementById('topMen
 function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
-if(id==='loans'&&appState.isLoggedIn){
- loadMyLoans();
- if(!loanReceiptPollTimer)loanReceiptPollTimer=setInterval(()=>{
+if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
+if(id==='wallet'&&appState.isLoggedIn)loadWalletLoanHistory();
+if((id==='loans'||id==='wallet')&&appState.isLoggedIn&&!loanReceiptPollTimer){
+ loanReceiptPollTimer=setInterval(()=>{
   const loanTab=document.getElementById('tab-loans');
-  if(appState.isLoggedIn&&loanTab&&!loanTab.classList.contains('hidden'))loadMyLoans();
+  const walletTab=document.getElementById('tab-wallet');
+  if(!appState.isLoggedIn)return;
+  if(loanTab&&!loanTab.classList.contains('hidden'))loadMyLoans();
+  else if(walletTab&&!walletTab.classList.contains('hidden'))loadWalletLoanHistory();
  },30000);
 }
 ['dashboard','levels','wallet','loans','profile']
@@ -4745,25 +4753,113 @@ function updateWalletSummary(){
  set('walletWithdrawalTotals',fmt(pending)+' pending • '+fmt(paid)+' paid');
 }
 
+async function loadWalletLoanHistory(){
+ if(!appState.isLoggedIn)return;
+ try{
+  const d=await api('/api/loans');
+  const nextTransactions=[];
+  const nextReceipts={};
+  (d.loans||[]).forEach(loan=>{
+   (loan.repayments||[]).forEach(payment=>{
+    const key=String(payment.id||payment.receipt_number||'');
+    nextTransactions.push({
+     id:'loan_'+key,
+     type:'loan_repayment',
+     amount:-Math.abs(Number(payment.amount)||0),
+     display_amount:Math.abs(Number(payment.amount)||0),
+     created_at:payment.payment_date||payment.created_at||loan.updated_at||loan.created_at,
+     status:'verified',
+     description:'Loan repayment • Paid outside wallet',
+     receipt_number:payment.receipt_number||'',
+     reference:payment.payment_reference||'',
+     payment_method:payment.payment_method||'',
+     external:true,
+     receipt_key:key
+    });
+    if(key)nextReceipts[key]={
+     receipt_number:payment.receipt_number,
+     amount:Number(payment.amount||0),
+     payment_method:payment.payment_method||'',
+     payment_date:payment.payment_date||payment.created_at||'',
+     payment_reference:payment.payment_reference||'',
+     notes:payment.notes||'',
+     loan_id:loan.id||'',
+     total_repayment:Number(loan.total_repayment||0),
+     current_paid:Number(loan.repaid_amount||0),
+     borrower_name:appState.currentUser.name||'Zulvix-KE borrower'
+    };
+   });
+  });
+  walletLoanTransactions=nextTransactions;
+  walletLoanReceiptById=nextReceipts;
+  updateWalletHistory();
+ }catch(error){
+  console.warn('Could not refresh wallet loan history:',error.message);
+ }
+}
+function printWalletLoanReceipt(key){
+ const receipt=walletLoanReceiptById[String(key||'')];
+ if(!receipt)return showToast('Receipt unavailable','Refresh the wallet history and try again.',false);
+ printLoanReceipt(receipt);
+}
+async function refreshWalletHistory(){
+ if(!appState.isLoggedIn)return;
+ await refreshUser(true,false);
+ await loadWalletLoanHistory();
+ updateWalletHistory();
+}
+function setWalletHistoryFilter(filter){
+ walletHistoryFilter=filter; walletHistoryLimit=20; updateWalletHistory();
+}
+function loadMoreWalletHistory(){walletHistoryLimit+=20;updateWalletHistory();}
+function updateWalletSummary(){
+ const txs=appState.transactions||[];
+ const balance=Number(appState.balance)||0;
+ const today=new Date().toLocaleDateString();
+ const sum=(list,fn)=>list.reduce((total,t)=>total+fn(t),0);
+ const daily=sum(txs.filter(t=>String(t.type||'').includes('tap')&&t.created_at&&new Date(t.created_at).toLocaleDateString()===today),t=>Math.max(0,Number(t.amount)||0));
+ const deposits=sum(txs.filter(t=>t.type==='deposit'&&String(t.status||'approved')==='approved'),t=>Math.max(0,Number(t.amount)||0));
+ const pending=sum(txs.filter(t=>String(t.type||'').startsWith('withdrawal_')&&['pending','approved'].includes(String(t.status||'pending'))),t=>Math.abs(Number(t.amount)||0));
+ const paid=sum(txs.filter(t=>t.type==='withdrawal_paid'||String(t.status||'')==='paid'),t=>Math.abs(Number(t.amount)||0));
+ const fmt=n=>'Ksh '+Number(n||0).toLocaleString();
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.innerText=value;};
+ set('walletAvailableBalance',fmt(Math.max(0,balance-2000)));
+ set('walletReservedBalance',fmt(Math.min(balance,2000)));
+ set('walletDailyEarnings',fmt(daily));
+ set('walletTotalDeposits',fmt(deposits));
+ set('walletWithdrawalTotals',fmt(pending)+' pending • '+fmt(paid)+' paid');
+}
 function updateWalletHistory(){
  const host=document.getElementById('transactionHistoryList');
  if(!host)return;
- const txs=[...(appState.transactions||[])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ const txs=[...(appState.transactions||[]),...walletLoanTransactions].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
  const filtered=txs.filter(t=>{
   const type=String(t.type||'').toLowerCase();
-  if(walletHistoryFilter==='earnings')return type.includes('tap')||type.includes('reward');
+  if(walletHistoryFilter==='earnings')return type.includes('tap')||type.includes('reward')||type.includes('bonus')||type.includes('credit');
   if(walletHistoryFilter==='deposits')return type.includes('deposit');
   if(walletHistoryFilter==='withdrawals')return type.includes('withdraw');
+  if(walletHistoryFilter==='loans')return type==='loan_repayment';
   return true;
  });
+ const labels={tap:'Tap earning',tap_reward:'Tap earning',welcome_bonus:'Welcome bonus',deposit_pending:'Deposit request',deposit:'Deposit credited',deposit_rejected:'Deposit rejected',withdrawal_pending:'Withdrawal request',withdrawal_approved:'Withdrawal approved',withdrawal_paid:'Withdrawal paid',withdrawal_rejected:'Withdrawal rejected',withdrawal_refund:'Withdrawal refund',level_dashboard_credit:'Level dashboard credit',loan_repayment:'Loan repayment'};
  host.innerHTML=filtered.slice(0,walletHistoryLimit).map(t=>{
-  const amount=Number(t.amount)||0, displayAmount=Number(t.requested_amount??t.amount)||0, status=t.status||'recorded', pending=['pending','rejected'].includes(String(status).toLowerCase());
-  const labels={tap_reward:'Tap earning',deposit_pending:'Deposit request',deposit:'Deposit credited',deposit_rejected:'Deposit rejected',withdrawal_pending:'Withdrawal request',withdrawal_approved:'Withdrawal approved',withdrawal_paid:'Withdrawal paid',withdrawal_rejected:'Withdrawal rejected',withdrawal_refund:'Withdrawal refund',level_dashboard_credit:'Level dashboard credit'};
-  return `<div class="bg-brandCard border border-zinc-800/60 rounded-xl p-3 flex justify-between items-center text-xs">
-   <div><p class="font-bold text-white">${esc(t.description||labels[t.type]||t.type||'Transaction')}</p>
-   <span class="text-[10px] text-zinc-500">${esc(t.created_at||'')} • ${esc(status)}</span></div>
-   <span class="font-black ${pending?'text-zinc-400':amount<0?'text-red-400':'text-brandGreen'}">${pending?'':' '+(amount>=0?'+':'-')}Ksh ${Math.abs(displayAmount).toLocaleString()}</span>
-  </div>`;
+  const amount=Number(t.amount)||0;
+  const displayAmount=Math.abs(Number(t.display_amount??t.requested_amount??t.amount)||0);
+  const status=String(t.status||'recorded').replace(/_/g,' ');
+  const statusKey=String(t.status||'recorded').toLowerCase();
+  const pending=['pending','approved'].includes(statusKey);
+  const rejected=statusKey==='rejected';
+  const external=Boolean(t.external);
+  const date=t.created_at?(Number.isNaN(new Date(t.created_at).getTime())?String(t.created_at):new Date(t.created_at).toLocaleString()):'Date unavailable';
+  const details=[date,status];
+  if(t.reference)details.push('Ref: '+t.reference);
+  if(t.receipt_number)details.push('Receipt: '+t.receipt_number);
+  if(t.payment_method)details.push(String(t.payment_method).replace(/_/g,' '));
+  if(Number.isFinite(Number(t.balance_after)))details.push('Balance after: KSh '+Number(t.balance_after).toLocaleString());
+  const amountClass=external?'text-amber-300':pending?'text-zinc-300':rejected?'text-red-400':amount<0?'text-red-400':'text-brandGreen';
+  const amountPrefix=external?'':(amount<0?'-':'+');
+  const receiptButton=external&&t.receipt_key?'<button type="button" onclick="printWalletLoanReceipt(\''+loanText(t.receipt_key)+'\')" class="mt-1 rounded bg-brandGold px-2 py-1 text-[10px] font-bold text-black">View / Print receipt</button>':'';
+  return '<div class="bg-brandCard border border-zinc-800/60 rounded-xl p-3 flex justify-between items-center gap-2 text-xs"><div class="min-w-0"><p class="font-bold text-white">'+esc(t.description||labels[t.type]||t.type||'Transaction')+'</p><span class="block text-[10px] text-zinc-500">'+esc(details.join(' • '))+'</span>'+receiptButton+'</div><span class="font-black whitespace-nowrap '+amountClass+'">'+(external?'KSh ':' '+amountPrefix+'KSh ')+displayAmount.toLocaleString()+(external?' • External':'')+'</span></div>';
  }).join('')||'<div class="text-center text-xs text-zinc-500 py-3">No matching transactions.</div>';
  const more=document.getElementById('walletHistoryMore');
  if(more)more.classList.toggle('hidden',filtered.length<=walletHistoryLimit);
