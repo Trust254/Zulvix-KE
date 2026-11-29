@@ -451,12 +451,22 @@ class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text
 </div>
 
 </header>
-<div id="topMenuPanel" class="hidden fixed top-[68px] right-3 z-[70] w-64 rounded-2xl border border-brandGreen/40 bg-brandCard shadow-2xl p-2 space-y-1">
- <button onclick="openMenuSection('loanCenterSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-hand-holding-dollar text-brandGreen mr-2"></i>Loan Center</button>
- <button onclick="openMenuSection('achievementsSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-trophy text-brandGold mr-2"></i>Achievements</button>
- <button onclick="openMenuSection('growthHubSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-chart-line text-brandGreen mr-2"></i>Business Growth Fund</button>
- <button onclick="openMenuSection('aboutPolicies')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-circle-info text-brandGold mr-2"></i>About Zulvix-KE &amp; Platform Policies</button>
- <button onclick="openMenuSection('accountSupportSection')" class="w-full text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-zinc-800"><i class="fa-solid fa-headset text-brandGreen mr-2"></i>Account Appeal / Contact Support</button>
+<div id="topMenuPanel" class="hidden fixed top-[68px] right-3 z-[70] w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-brandGreen/40 bg-zinc-950 shadow-2xl overflow-hidden">
+ <div class="flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-zinc-900 to-zinc-800 border-b border-brandGreen/20">
+  <div><p class="text-[10px] font-black tracking-[.2em] uppercase text-brandGreen">Zulvix-KE</p><p class="text-sm font-bold text-white">Quick Menu</p><p class="text-[10px] text-zinc-400">Your account tools and support</p></div>
+  <button onclick="toggleTopMenu()" class="w-9 h-9 rounded-xl bg-zinc-700/70 text-zinc-200 hover:bg-zinc-700" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <div class="p-2 space-y-1">
+  <p class="px-3 pt-2 pb-1 text-[9px] font-bold tracking-widest uppercase text-zinc-500">Account</p>
+  <button onclick="openMenuSection('memberActivityTimeline')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-brandGreen/10 border border-brandGreen/20"><span class="w-9 h-9 rounded-xl bg-brandGreen/15 text-brandGreen grid place-items-center"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="flex-1"><span class="block font-bold">Activity Timeline</span><span class="block text-[10px] text-zinc-400">Recent account activity and updates</span></span><i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i></button>
+  <button onclick="openMenuSection('loanCenterSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGreen grid place-items-center"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="font-semibold">Loan Center</span><i class="fa-solid fa-chevron-right ml-auto text-[10px] text-zinc-500"></i></button>
+  <button onclick="openMenuSection('achievementsSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGold grid place-items-center"><i class="fa-solid fa-trophy"></i></span><span class="font-semibold">Achievements</span><i class="fa-solid fa-chevron-right ml-auto text-[10px] text-zinc-500"></i></button>
+  <button onclick="openMenuSection('growthHubSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGreen grid place-items-center"><i class="fa-solid fa-chart-line"></i></span><span class="font-semibold">Business Growth Fund</span><i class="fa-solid fa-chevron-right ml-auto text-[10px] text-zinc-500"></i></button>
+  <div class="mx-2 my-2 border-t border-zinc-800"></div>
+  <p class="px-3 pt-1 pb-1 text-[9px] font-bold tracking-widest uppercase text-zinc-500">Information &amp; Help</p>
+  <button onclick="openMenuSection('aboutPolicies')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGold grid place-items-center"><i class="fa-solid fa-circle-info"></i></span><span class="flex-1 font-semibold">About &amp; Platform Policies</span><i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i></button>
+  <button onclick="openMenuSection('accountSupportSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGreen grid place-items-center"><i class="fa-solid fa-headset"></i></span><span class="flex-1 font-semibold">Account Appeal / Contact Support</span><i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i></button>
+ </div>
 </div>
 
 <!-- =========================================================
@@ -530,7 +540,7 @@ class="text-xl font-black text-white">
 
 </div>
 
-<div id="memberActivityTimeline" class="bg-brandCard border border-brandGreen/20 rounded-xl p-3 space-y-3">
+<div id="memberActivityTimeline" class="hidden bg-brandCard border border-brandGreen/20 rounded-xl p-3 space-y-3">
  <div class="flex justify-between items-center gap-2"><div><h3 class="text-sm font-bold text-white">Activity Timeline</h3><p class="text-[10px] text-zinc-500">Your latest account updates in one place</p></div><button onclick="loadUserNotifications()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
  <div id="memberActivityTimelineList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your activity.</p></div>
 </div>
@@ -2855,7 +2865,7 @@ function handleLogout(){setTopMenuVisible(false);
 ========================================================= */
 function toggleTopMenu(){const panel=document.getElementById('topMenuPanel'),button=document.getElementById('topMenuButton');if(!panel||!button)return;const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));}
 function setTopMenuVisible(visible){const button=document.getElementById('topMenuButton');if(button)button.classList.toggle('hidden',!visible);if(!visible){const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');}}
-function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
+function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['memberActivityTimeline','achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['memberActivityTimeline','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
 if(id==='profile'&&appState.isLoggedIn)updateDataExportStatus();
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
