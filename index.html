@@ -2574,7 +2574,9 @@ async function loadUserNotifications(){
  if(!localStorage.getItem(USER_TOKEN_KEY)){
   userNotificationCache=[];userNotificationUnread=0;
   host.innerHTML='<p class="text-[10px] text-zinc-500">Sign in to view notifications.</p>';
-  renderUserNotifications();return;
+  const badge=document.getElementById('notificationUnreadBadge');if(badge)badge.classList.add('hidden');
+  const count=document.getElementById('notificationCountText');if(count)count.textContent='0 notifications';
+  return;
  }
  try{
   const d=await api('/api/notifications');
