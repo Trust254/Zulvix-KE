@@ -1206,6 +1206,10 @@ I can help you understand:
 <li>• Invitation links</li>
 <li>• Loan applications, offers and repayments</li>
 <li>• Support tickets</li>
+<li>• Login and account security</li>
+<li>• Receipts and financial statements</li>
+<li>• Notifications and data downloads</li>
+<li>• Business Growth Fund savings goals</li>
 
 </ul>
 
@@ -1286,6 +1290,13 @@ Loan
 
 </button>
 
+</div>
+<div class="border-t border-zinc-800 pt-3 space-y-2">
+ <h4 class="text-[11px] font-bold text-brandGreen"><i class="fa-solid fa-magnifying-glass mr-1"></i>Search Help Centre</h4>
+ <input id="robotHelpSearch" type="search" maxlength="100" oninput="searchRobotHelp()" placeholder="Search loans, receipts, login, withdrawals..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+ <div id="robotHelpResults" class="max-h-36 overflow-y-auto space-y-2" aria-live="polite">
+  <p class="text-[10px] text-zinc-500">Search a topic to find step-by-step guidance.</p>
+ </div>
 </div>
 
 </div>
@@ -2873,6 +2884,34 @@ if((id==='loans'||id==='wallet')&&appState.isLoggedIn&&!loanReceiptPollTimer){
 
 }
 
+
+const robotHelpTopics=[
+ {id:'login',title:'Login & password',keywords:'login sign in password forgot recovery account access',answer:'Use your registered mobile number and password. If you forget your password, choose the recovery option on the sign-in screen and follow the available verification steps. Never share your password, PIN or one-time code.'},
+ {id:'security',title:'Account security',keywords:'security authenticator change password otp protect',answer:'Open Profile for account security options. Use a strong, unique password and keep verification codes private. Changing your password may sign out existing sessions, so be ready to sign in again.'},
+ {id:'receipt',title:'Receipts & repayment history',keywords:'receipt loan repayment payment proof history',answer:'Open Loan or Wallet and refresh your records. A loan repayment receipt appears after the payment has actually been confirmed and recorded by Admin. Loan repayments are recorded separately from wallet transfers.'},
+ {id:'statement',title:'Print or save a statement',keywords:'statement print save pdf wallet transaction history',answer:'Open Wallet and choose Print / Save Statement. On Android, use the print screen and select Save as PDF if available. The statement is a platform activity record, not a bank statement.'},
+ {id:'notifications',title:'Notifications',keywords:'notification unread read broadcast alerts',answer:'Open Notifications from the app navigation to review account messages. You can switch between All and Unread, refresh the list and mark messages as read.'},
+ {id:'data',title:'Download my account data',keywords:'data download export json personal records privacy',answer:'Open Profile, find My Data & Account Records and tap Download My Account Data. The file can contain personal and financial information. Keep it private; passwords and login tokens are not included.'},
+ {id:'growth',title:'Business Growth Fund',keywords:'growth hub savings goal business fund savings',answer:'Open the menu and choose Business Growth Fund. It is a savings-goal tracker for planning only. Amounts entered there are manual and do not move money or change your Zulvix-KE wallet balance.'},
+ {id:'loan',title:'Loan application & repayments',keywords:'loan apply offer approve reject guarantor id repayment due date',answer:'Open Loan in the bottom navigation to apply and track an application. Admin reviews applications and may prepare an offer or reject it. Review the repayment total and due date before accepting. Accepting an offer does not transfer money automatically. Admin records actual disbursement and repayments. A new application is allowed only after the previous loan is fully repaid and settled.'},
+ {id:'deposit',title:'Deposit confirmation',keywords:'deposit mpesa paybill payment confirmation code',answer:'Open Wallet or Deposit. Use the Paybill and account details displayed in the app, submit the M-Pesa confirmation code and wait for Admin verification. Do not submit a payment you have not made.'},
+ {id:'withdraw',title:'Withdrawal request',keywords:'withdraw withdrawal minimum reserve pending paid weekend hours',answer:'Submit a withdrawal request from Wallet and check the current in-app rules before confirming. Requests are subject to account checks and Admin processing. Approved does not mean paid; the status should show Paid only after actual payment is confirmed.'},
+ {id:'support',title:'Contact Customer Support',keywords:'support complaint ticket appeal issue help response',answer:'Open Profile and use the support form to describe the issue clearly. After submitting, use My Support Tickets to follow its status and any Customer Care response.'}
+];
+function searchRobotHelp(){
+ const input=document.getElementById('robotHelpSearch'),host=document.getElementById('robotHelpResults');
+ if(!input||!host)return;
+ const q=input.value.trim().toLowerCase();
+ if(!q){host.innerHTML='<p class="text-[10px] text-zinc-500">Search a topic to find step-by-step guidance.</p>';return;}
+ const matches=robotHelpTopics.filter(item=>(item.title+' '+item.keywords+' '+item.answer).toLowerCase().includes(q)).slice(0,6);
+ host.innerHTML=matches.length?matches.map(item=>'<button type="button" onclick="robotShowHelpTopic(\''+item.id+'\')" class="w-full text-left rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-[10px] text-white hover:border-brandGreen">'+item.title+' <i class="fa-solid fa-chevron-right float-right text-brandGreen"></i></button>').join(''):'<p class="text-[10px] text-zinc-500">No exact match. Try another word or contact Customer Support using My Support Tickets.</p>';
+}
+function robotShowHelpTopic(id){
+ const item=robotHelpTopics.find(topic=>topic.id===id);
+ if(!item)return;
+ robotAddMessage(item.title,true);
+ robotAddMessage(item.answer);
+}
 
 /* =========================================================
    RESET TIME
