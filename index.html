@@ -1596,6 +1596,7 @@ Broadcast
 </button>
 <button onclick="switchAdminTab('recovery')" id="adm-tab-recovery" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Recovery</button><button onclick="switchAdminTab('loans')" id="adm-tab-loans" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Loans</button>
 <button onclick="switchAdminTab('audit')" id="adm-tab-audit" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Audit</button>
+<button onclick="switchAdminTab('health')" id="adm-tab-health" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">System Health</button>
 </div>
 
 
@@ -1681,6 +1682,12 @@ class="space-y-2 max-h-60 overflow-y-auto">
  <p class="text-[10px] text-zinc-400">Read-only record of administrator actions currently saved in the existing audit log. This page does not change accounts, balances, loans or payments.</p>
  <div id="adminAuditSummary" class="grid grid-cols-2 gap-2"></div>
  <div id="adminAuditLogsList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Open Audit to load recent records.</p></div>
+</div>
+<div id="adm-section-health" class="hidden space-y-3">
+ <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">System Health Centre</h4><button onclick="loadAdminSystemHealth()" class="text-[10px] text-brandGreen font-bold">Run Check</button></div>
+ <p class="text-[10px] text-zinc-400">Live, read-only checks. Database test reads one existing user ID only; it does not create or change records.</p>
+ <div id="adminSystemHealthResults" class="space-y-2"><p class="text-xs text-zinc-500">Select System Health to run checks.</p></div>
+ <p id="adminSystemHealthCheckedAt" class="text-[9px] text-zinc-500"></p>
 </div>
 <div id="adm-section-broadcast" class="hidden space-y-2">
 <h4 class="text-xs font-bold uppercase">Broadcast Centre</h4>
@@ -3977,7 +3984,7 @@ async function sendAdminBroadcast(){
 }
 
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','recovery','loans','audit'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','recovery','loans','audit','health'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -4003,6 +4010,7 @@ function switchAdminTab(tab){
  if(tab==='recovery') loadAdminRecoveryRequests();
  if(tab==='loans') loadAdminLoans();
  if(tab==='audit') loadAdminAuditLogs();
+ if(tab==='health') loadAdminSystemHealth();
 }
 
 
@@ -4074,6 +4082,26 @@ async function disburseLoan(id){
   showToast('Disbursement failed',e.message||'Could not record disbursement. No wallet balance was changed.',false);
  }
 }
+
+async function loadAdminSystemHealth(){
+ const host=document.getElementById('adminSystemHealthResults');
+ const stamp=document.getElementById('adminSystemHealthCheckedAt');
+ if(!host)return;
+ host.innerHTML='<p class="text-xs text-zinc-400">Checking backend and database…</p>';
+ if(stamp)stamp.textContent='';
+ try{
+  const d=await api('/api/admin/system-health');
+  const backend=d.backend||{},database=d.database||{};
+  const item=(label,status,detail)=>'<div class="rounded-lg border border-zinc-800 bg-zinc-900 p-3 flex items-center justify-between gap-3"><div><b class="block text-xs text-white">'+label+'</b><span class="text-[10px] text-zinc-400">'+detail+'</span></div><span class="text-[10px] font-bold '+(status==='online'?'text-brandGreen':'text-amber-300')+'">'+(status==='online'?'ONLINE':'CHECK')+'</span></div>';
+  host.innerHTML=item('Backend API',backend.status,'Service responded to the admin health request.')+
+   item('Supabase Database',database.status,database.status==='online'?'Read-only query succeeded'+(Number.isFinite(Number(database.response_ms))?' in '+Number(database.response_ms)+' ms.':'.'):'Database query did not succeed. Ask technical support to investigate.')+
+   item('Admin API access','online','Your authenticated admin session is working.');
+  if(stamp)stamp.textContent='Last checked: '+(d.checked_at?new Date(d.checked_at).toLocaleString():'Time unavailable')+(Number.isFinite(Number(backend.uptime_seconds))?' • Backend uptime: '+Math.floor(Number(backend.uptime_seconds)/3600)+'h '+Math.floor((Number(backend.uptime_seconds)%3600)/60)+'m':'');
+ }catch(e){
+  host.innerHTML='<p class="text-xs text-red-300">Health check failed. '+esc(e.message||'Could not reach the admin health endpoint.')+'</p>';
+ }
+}
+
 async function loadAdminAuditLogs(){
  const host=document.getElementById('adminAuditLogsList');
  const summary=document.getElementById('adminAuditSummary');
