@@ -42,25 +42,23 @@ async function togglePayment(id,value){try{await api("/api/admin/sponsor-ads/"+e
 async function deleteAd(id){if(!confirm("Delete this advert and its uploaded media permanently?"))return;try{await api("/api/admin/sponsor-ads/"+encodeURIComponent(id),{method:"DELETE"});msg("listMsg","Advert deleted.","ok");await loadAds();}catch(e){msg("listMsg",e.message,"error");}}
 async function uploadImageDirect(file,metadata){
  if(!file)throw new Error("Please select the advert image again.");
- const envelope={
-  token:localStorage.getItem(KEY)||"",
-  sponsor_name:metadata.sponsor_name,title:metadata.title,
-  ad_format:"image",mime_type:file.type,
-  destination_url:metadata.destination_url,placement:metadata.placement,
-  start_at:metadata.start_at||null,end_at:metadata.end_at||null,
-  sponsorship_amount:metadata.sponsorship_amount||0,
-  payment_status:metadata.payment_status||"pending"
- };
- // The backend's text/plain envelope endpoint avoids Android WebView CORS preflight.
- // Blob combines a small JSON header and the original binary File without FileReader.
- const body=new Blob([JSON.stringify(envelope),"\n",file],{type:"text/plain"});
+ const form=new FormData();
+ form.append("token",localStorage.getItem(KEY)||"");
+ form.append("sponsor_name",metadata.sponsor_name);
+ form.append("title",metadata.title);
+ form.append("destination_url",metadata.destination_url);
+ form.append("placement",metadata.placement);
+ form.append("start_at",metadata.start_at||"");
+ form.append("end_at",metadata.end_at||"");
+ form.append("sponsorship_amount",String(metadata.sponsorship_amount||0));
+ form.append("payment_status",metadata.payment_status||"pending");
+ form.append("media",file,file.name||"advert-image");
  let response;
  try{
-  response=await fetch(API+"/api/admin/sponsor-ads/upload",{
-   method:"POST",headers:{"Content-Type":"text/plain"},body
-  });
+  response=await fetch(API+"/api/admin/sponsor-ads/image-multipart",{method:"POST",body:form});
  }catch(error){
-  throw new Error("Could not connect to the upload service. Check your connection and try again.");
+  console.error("ZULVIX IMAGE UPLOAD NETWORK ERROR",error);
+  throw new Error("Image upload could not connect to the server. Check your connection, then try again. If this continues, contact support with the time of the attempt.");
  }
  let result={};try{result=await response.json();}catch{}
  if(!response.ok)throw new Error(result.message||("Image upload failed ("+response.status+")."));
