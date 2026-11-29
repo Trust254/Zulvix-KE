@@ -1931,6 +1931,9 @@ let tapInProgress=false;
 let adminPollTimer=null;
 
 let previousPendingCount=null;
+let loanReceiptPollTimer=null;
+let loanReceiptSeen=new Set();
+let loanReceiptSeenInitialized=false;
 let walletHistoryLimit=20;
 let walletHistoryFilter='all';
 
@@ -2643,7 +2646,13 @@ function setTopMenuVisible(visible){const button=document.getElementById('topMen
 function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function switchTab(id){
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
-if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
+if(id==='loans'&&appState.isLoggedIn){
+ loadMyLoans();
+ if(!loanReceiptPollTimer)loanReceiptPollTimer=setInterval(()=>{
+  const loanTab=document.getElementById('tab-loans');
+  if(appState.isLoggedIn&&loanTab&&!loanTab.classList.contains('hidden'))loadMyLoans();
+ },30000);
+}
 ['dashboard','levels','wallet','loans','profile']
  .forEach(t=>{
 
@@ -3386,6 +3395,13 @@ async function loadMyLoans(){
  const host=document.getElementById('myLoansList');if(!host||!appState.isLoggedIn)return;
  try{
   const d=await api('/api/loans');
+  const currentReceipts=(d.loans||[]).flatMap(loan=>(loan.repayments||[]).map(payment=>String(payment.receipt_number||payment.id||''))).filter(Boolean);
+  if(loanReceiptSeenInitialized){
+   const newlyIssued=currentReceipts.filter(receipt=>!loanReceiptSeen.has(receipt));
+   if(newlyIssued.length)showToast('Loan payment receipt received','A new payment has been recorded. Your receipt is now available in Payment History.');
+  }
+  currentReceipts.forEach(receipt=>loanReceiptSeen.add(receipt));
+  loanReceiptSeenInitialized=true;
   host.innerHTML=(d.loans||[]).map(l=>{
    const status=String(l.status||'pending').toLowerCase();
    const paid=Number(l.repaid_amount||0),total=Number(l.total_repayment||0);
