@@ -24,6 +24,15 @@
 <script>
 const API="https://zulvix-ke-backend.onrender.com",KEY="zulvix_ads_manager_token";let ads=[];
 const $=id=>document.getElementById(id);
+function imageMime(file){
+ const declared=String(file?.type||"").toLowerCase();
+ if(["image/jpeg","image/png","image/webp"].includes(declared))return declared;
+ const name=String(file?.name||"").toLowerCase();
+ if(/\.jpe?g$/.test(name))return "image/jpeg";
+ if(/\.png$/.test(name))return "image/png";
+ if(/\.webp$/.test(name))return "image/webp";
+ return "";
+}
 function msg(id,text,type=""){const el=$(id);el.className="notice "+type;el.textContent=text;}
 function clearMsg(id){$(id).textContent="";$(id).className="";}
 function authHeaders(extra={}){const token=localStorage.getItem(KEY);return {...extra,Authorization:"Bearer "+token};}
@@ -93,7 +102,7 @@ async function createAd(e){
  if(type!=="text"&&!file)return msg("formMsg","Please select the advert media file.","error");
  if(file&&file.size>(type==="video"?35:10)*1024*1024)return msg("formMsg",type==="video"?"MP4 video must be 35 MB or smaller.":"Image file must be 10 MB or smaller.","error");
  if(type==="video"&&file.type!=="video/mp4")return msg("formMsg","Select an MP4 video file.","error");
- if(type==="image"&& !["image/jpeg","image/png","image/webp"].includes(file.type))return msg("formMsg","Select a JPG, PNG or WebP image.","error");
+ if(type==="image"&&!imageMime(file))return msg("formMsg","Select a JPG, PNG or WebP image.","error");
  if(type==="text"&&!$("textContent").value.trim())return msg("formMsg","Enter the text advert content.","error");
  $("saveBtn").disabled=true;$("saveBtn").textContent="Uploading…";
  try{
