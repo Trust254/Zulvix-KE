@@ -3707,14 +3707,19 @@ async function loadAdminLoans(){
  }catch(e){host.innerHTML='<p class="text-xs text-red-300">'+loanText(e.message)+'</p>';}
 }
 async function recordLoanRepayment(id){
- const amount=Number(document.getElementById('lp-'+id).value),method=document.getElementById('lm-'+id).value;
+ const amountInput=document.getElementById('lp-'+id);
+ const amount=Number(amountInput.value),method=document.getElementById('lm-'+id).value;
+ const remaining=Number(amountInput.max||0);
  if(!Number.isFinite(amount)||amount<=0)return showToast('Invalid payment','Enter a payment amount greater than zero.',false);
- if(!confirm('Record this payment of KSh '+amount.toLocaleString()+'? This does not transfer money or change the borrower wallet.'))return;
+ if(amount>remaining)return showToast('Payment exceeds balance','The maximum payment for this loan is KSh '+remaining.toLocaleString()+'. No receipt was issued and no balance was changed.',false);
+ if(!confirm('Record this payment of KSh '+amount.toLocaleString()+'? A numbered receipt will be generated automatically after the payment is saved. This does not transfer money or change the borrower wallet.'))return;
  const body={amount,payment_method:method,payment_reference:document.getElementById('lref-'+id).value.trim(),payment_date:document.getElementById('ldp-'+id).value||null,notes:document.getElementById('ln-'+id).value.trim()};
  try{
   const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/repayments',{method:'POST',body:JSON.stringify(body)});
-  showToast('Payment recorded',d.message);await loadAdminLoans();
- }catch(e){showToast('Payment failed',e.message,false);}
+  const p=d.payment||{};
+  showToast('Receipt automatically issued',(d.message||'Payment recorded.')+' Receipt: '+(p.receipt_number||'issued')+' • KSh '+Number(p.amount||amount).toLocaleString());
+  await loadAdminLoans();
+ }catch(e){showToast('Payment failed',e.message+' No receipt was issued and no balance was changed.',false);}
 }
 /* =========================================================
    ADMIN DATA
