@@ -3238,7 +3238,7 @@ function renderLoanProgress(l){
   {key:'disburse',label:'Disbursement',date:l.disbursed_at,detail:'After acceptance, the administrator records the disbursement.'},
   {key:'repay',label:'Repayment & completion',date:l.settled_at,detail:'Track repayments until the loan is fully settled.'}
  ];
- const order={pending:1,approved:2,accepted:3,disbursed:4,repaying:4,overdue:4,settled:5,rejected:2};
+ const order={pending:1,approved:2,accepted:4,disbursed:5,repaying:5,overdue:5,settled:6,rejected:2};
  const current=order[status]??1;
  if(status==='rejected'){
   return '<div class="mt-3 rounded-lg border border-red-500/30 bg-red-500/5 p-3"><p class="text-xs font-bold text-red-300"><i class="fa-solid fa-circle-xmark mr-1"></i>Application not approved</p><p class="text-[11px] text-zinc-300 mt-1">'+loanText(l.rejection_reason||'The administrator did not approve this application.')+'</p>'+(l.reviewed_at?'<p class="text-[10px] text-zinc-500 mt-1">Decision: '+loanText(loanStageDate(l.reviewed_at))+'</p>':'')+'</div>';
