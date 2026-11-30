@@ -928,6 +928,19 @@ Active Member • (+254)
 
 </div>
 
+<div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
+ <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-circle-check mr-1"></i>Member Verification</h4><span id="memberVerificationBadge" class="text-[9px] rounded-full px-2 py-1 bg-zinc-800 text-zinc-300">Not verified</span></div>
+ <p class="text-[10px] text-zinc-400">Apply for the Zulvix-KE verified badge. Enter your full legal name and any helpful details. An administrator will review your request before approval.</p>
+ <div id="memberVerificationStatus" class="text-[11px] text-zinc-300">Load your verification status to continue.</div>
+ <div id="memberVerificationForm" class="space-y-2">
+  <input id="memberVerificationLegalName" maxlength="120" autocomplete="name" placeholder="Full legal name" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+  <textarea id="memberVerificationNote" maxlength="1000" rows="3" placeholder="Additional details (optional)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+  <button id="memberVerificationSubmit" type="button" onclick="submitMemberVerification()" class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl text-xs">Apply for Verification</button>
+ </div>
+ <button type="button" onclick="loadMyMemberVerification()" class="w-full bg-zinc-800 text-white rounded-lg py-2 text-xs">Refresh Verification Status</button>
+ <p class="text-[9px] text-zinc-500">Never submit your password, PIN or one-time codes. A verified badge is issued only after administrator approval.</p>
+</div>
+
 <div class="bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
  <div><h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-file-export mr-1"></i>My Data & Account Records</h4><p class="text-[10px] text-zinc-400 mt-1">Download a copy of the account information and records currently available to you.</p></div>
  <button type="button" onclick="exportMyAccountData()" class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i>Download My Account Data</button>
@@ -2897,7 +2910,7 @@ function setTopMenuVisible(visible){const button=document.getElementById('topMen
 let memberActivityTimelineHideTimer=null;
 function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['memberActivityTimeline','achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(memberActivityTimelineHideTimer){window.clearTimeout(memberActivityTimelineHideTimer);memberActivityTimelineHideTimer=null;}if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['memberActivityTimeline','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);if(id==='memberActivityTimeline'){memberActivityTimelineHideTimer=window.setTimeout(()=>{target.classList.add('hidden');memberActivityTimelineHideTimer=null;},15000);}}
 function switchTab(id){
-if(id==='profile'&&appState.isLoggedIn)updateDataExportStatus();
+if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();}
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
 if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
 if(id==='wallet'&&appState.isLoggedIn)loadWalletLoanHistory();
@@ -2941,6 +2954,54 @@ if((id==='loans'||id==='wallet')&&appState.isLoggedIn&&!loanReceiptPollTimer){
 
 }
 
+
+async function loadMyMemberVerification(){
+ const statusHost=document.getElementById('memberVerificationStatus');
+ const form=document.getElementById('memberVerificationForm');
+ const badge=document.getElementById('memberVerificationBadge');
+ if(!statusHost||!form)return;
+ statusHost.textContent='Loading your verification status...';
+ try{
+  const d=await api('/api/member/verification');
+  const request=d.request||null;
+  if(d.verified||request?.status==='approved'){
+   badge.textContent='Verified';badge.className='text-[9px] rounded-full px-2 py-1 bg-emerald-500/20 text-emerald-300';
+   statusHost.textContent='Your identity verification has been approved. Your verified status is active.';
+   form.classList.add('hidden');return;
+  }
+  badge.textContent=request?.status==='pending'?'Pending review':'Not verified';
+  badge.className='text-[9px] rounded-full px-2 py-1 '+(request?.status==='pending'?'bg-amber-500/20 text-amber-200':'bg-zinc-800 text-zinc-300');
+  const autoPending=request?.status==='pending'&&String(request.verification_note||'').startsWith('Automatically initiated after Level ');
+  if(request?.status==='pending'&&!autoPending){
+   statusHost.textContent='Your application is already submitted and is waiting for administrator review.';
+   form.classList.add('hidden');return;
+  }
+  if(autoPending){
+   statusHost.textContent='Verification was automatically started after your level activation. Complete the form below to provide your legal name and details for review.';
+   const name=document.getElementById('memberVerificationLegalName');if(name&&!name.value)name.value=request.legal_name||'';
+  }else if(request?.status==='rejected'){
+   statusHost.textContent='Your previous request was not approved. You may correct your details and submit a new application.'+(request.admin_note?' Administrator note: '+request.admin_note:'');
+   const name=document.getElementById('memberVerificationLegalName');if(name&&!name.value)name.value=request.legal_name||'';
+  }else{
+   statusHost.textContent='You have not applied for verification yet. Submit your details below to request a review.';
+  }
+  form.classList.remove('hidden');
+ }catch(e){statusHost.textContent=e.message||'Could not load verification status.';}
+}
+async function submitMemberVerification(){
+ if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in before applying for verification.',false);
+ const legal_name=document.getElementById('memberVerificationLegalName')?.value.trim()||'';
+ const verification_note=document.getElementById('memberVerificationNote')?.value.trim()||'';
+ if(legal_name.length<2)return showToast('Legal name required','Enter your full legal name.',false);
+ const button=document.getElementById('memberVerificationSubmit');if(button)button.disabled=true;
+ try{
+  const d=await api('/api/member/verification',{method:'POST',body:JSON.stringify({legal_name,verification_note})});
+  showToast('Verification submitted',d.message||'Your request has been sent for review.');
+  if(button)button.textContent='Request Submitted';
+  await loadMyMemberVerification();
+ }catch(e){showToast('Verification request failed',e.message,false);}
+ finally{if(button)button.disabled=false;}
+}
 
 const robotHelpTopics=[
  {id:'login',title:'Login & password',keywords:'login sign in password forgot recovery account access',answer:'Use your registered mobile number and password. If you forget your password, choose the recovery option on the sign-in screen and follow the available verification steps. Never share your password, PIN or one-time code.'},
