@@ -5278,7 +5278,7 @@ function mysteryBoxTodayKey(){
  catch(error){return new Date().toISOString().slice(0,10);}
 }
 function mysteryBoxStorageKey(){
- const phone=String(appState.currentUser?.phone||'').replace(/\\D/g,'');
+ const phone=String(appState.currentUser?.phone||'').replace(/\D/g,'');
  return phone?'zulvix_mystery_box_demo_v1_'+phone:'';
 }
 const MYSTERY_BOX_BADGES=[
