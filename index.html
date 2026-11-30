@@ -3704,11 +3704,17 @@ async function loadMySupportTickets(){
   const d=await api('/api/my/complaints');
   mySupportTickets=d.complaints||[];
   const statusLabel={open:'Open',in_progress:'In Progress',resolved:'Resolved'};
+  const formatTime=value=>{if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):date.toLocaleString();};
   host.innerHTML=mySupportTickets.length?mySupportTickets.map(t=>{
    const status=String(t.status||'open').toLowerCase();
    const color=status==='resolved'?'text-emerald-400':status==='in_progress'?'text-amber-300':'text-cyan-300';
-   const created=t.created_at?new Date(t.created_at).toLocaleString():'Date unavailable';
-   return '<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2"><div class="flex justify-between items-start gap-2"><strong class="text-[11px] text-white">'+esc(t.subject||'Customer Support Request')+'</strong><span class="text-[9px] font-bold '+color+'">'+(statusLabel[status]||esc(status))+'</span></div><p class="text-[10px] text-zinc-300 whitespace-pre-wrap">'+esc(t.message||'')+'</p><p class="text-[9px] text-zinc-600">Ticket: '+esc(t.id||'')+' • '+esc(created)+'</p>'+(t.resolution?'<div class="rounded-lg border border-brandGreen/20 bg-brandGreen/5 p-2"><span class="block text-[9px] font-bold text-brandGreen">Customer Care response</span><p class="mt-1 text-[10px] text-zinc-300 whitespace-pre-wrap">'+esc(t.resolution)+'</p></div>':'')+'</div>';
+   const created=formatTime(t.created_at)||'Date unavailable';
+   const updated=formatTime(t.updated_at);
+   const statusText=statusLabel[status]||status.replace(/_/g,' ');
+   const steps=[{label:'Ticket submitted',time:created,done:true},{label:'Under review',time:status==='open'?'Awaiting Customer Care':(status==='in_progress'?'Current status':'Status updated'),done:status==='in_progress'||status==='resolved'},{label:'Resolved',time:status==='resolved'?(updated||'Resolution recorded'):'Not completed',done:status==='resolved'}];
+   const timeline=steps.map((step,i)=>'<div class="flex gap-2 items-start"><span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full '+(step.done?'bg-brandGreen text-black':'bg-zinc-800 text-zinc-500')+'"><i class="fa-solid '+(step.done?'fa-check':'fa-minus')+' text-[8px]"></i></span><div class="min-w-0 flex-1"><p class="text-[10px] font-semibold '+(step.done?'text-zinc-200':'text-zinc-500')+'">'+step.label+'</p><p class="text-[9px] text-zinc-500">'+step.time+'</p></div></div>'+(i<steps.length-1?'<div class="ml-[7px] h-3 border-l border-dashed border-zinc-700"></div>':'')).join('');
+   const response=t.resolution?'<div class="rounded-lg border border-brandGreen/20 bg-brandGreen/5 p-2"><span class="block text-[9px] font-bold text-brandGreen">Customer Care response</span><p class="mt-1 text-[10px] text-zinc-300 whitespace-pre-wrap">'+esc(t.resolution)+'</p></div>':'';
+   return '<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-3"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><strong class="text-[11px] text-white">'+esc(t.subject||'Customer Support Request')+'</strong><p class="text-[9px] text-zinc-500 mt-1">Ticket: '+esc(t.id||'')+'</p></div><span class="text-[9px] font-bold '+color+'">'+esc(statusText)+'</span></div><p class="text-[10px] text-zinc-300 whitespace-pre-wrap">'+esc(t.message||'')+'</p><div class="rounded-lg bg-zinc-950/70 p-3"><p class="text-[9px] font-bold uppercase tracking-wide text-zinc-400 mb-2">Ticket progress</p>'+timeline+'</div>'+(updated?'<p class="text-[9px] text-zinc-500">Last updated: '+esc(updated)+'</p>':'')+response+'</div>';
   }).join(''):'<p class="text-[10px] text-zinc-500 text-center py-3">You have not submitted any support tickets yet.</p>';
  }catch(e){host.innerHTML='<p class="text-[10px] text-red-400">Could not load tickets: '+esc(e.message)+'</p>';}
 }
