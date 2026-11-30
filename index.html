@@ -608,6 +608,21 @@ class="text-xl font-black text-white">
 
 
 </div>
+<!-- MYSTERY BOX: COSMETIC DEMO ONLY; DOES NOT CREDIT WALLET OR CHANGE ACCOUNT RULES -->
+<section id="mysteryBoxSection" class="md:col-span-2 bg-gradient-to-br from-[#18251c] via-brandCard to-[#201b0c] border border-brandGold/40 rounded-2xl p-4 space-y-3 shadow-lg">
+ <div class="flex items-center justify-between gap-3">
+  <div><p class="text-[10px] uppercase tracking-[.18em] text-brandGold font-black">Zulvix surprise experience</p><h3 class="text-lg font-black text-white">Daily Mystery Box</h3><p class="text-[11px] text-zinc-400">A small surprise to collect each day</p></div>
+  <div class="w-14 h-14 rounded-2xl bg-brandGold/10 border border-brandGold/30 grid place-items-center text-brandGold text-3xl"><i class="fa-solid fa-gift"></i></div>
+ </div>
+ <div class="rounded-xl border border-brandGold/20 bg-black/20 p-3 flex items-center gap-3">
+  <div id="mysteryBoxVisual" class="w-16 h-16 flex-shrink-0 rounded-xl bg-brandGold/10 grid place-items-center text-brandGold text-4xl"><i class="fa-solid fa-box"></i></div>
+  <div class="min-w-0 flex-1"><p id="mysteryBoxHeadline" class="font-bold text-sm text-white">Your surprise is waiting</p><p id="mysteryBoxMessage" class="text-[10px] text-zinc-400 mt-1">Open today's box to reveal a collectible profile badge.</p></div>
+ </div>
+ <div id="mysteryBoxResult" class="hidden rounded-xl border border-brandGreen/30 bg-brandGreen/5 p-3" aria-live="polite"></div>
+ <button id="mysteryBoxOpenButton" type="button" onclick="openMysteryBox()" class="w-full rounded-xl bg-gradient-to-r from-brandGold to-yellow-300 text-black font-black py-3 text-sm shadow-lg"><i class="fa-solid fa-unlock-keyhole mr-2"></i>Open today's box</button>
+ <p class="text-[9px] leading-relaxed text-zinc-500">DEMO PREVIEW: This box awards a cosmetic badge only. It does not pay cash, add wallet credit, change your tier or affect withdrawals. Your demo result is saved on this device only.</p>
+</section>
+
 <!-- TAP -->
 
 <div class="w-full max-w-xl mx-auto bg-brandCard border border-zinc-800 rounded-2xl p-6 text-center space-y-4 shadow-xl">
@@ -5258,6 +5273,73 @@ function renderAchievementBadges(){
   </div>`).join('');
 }
 
+function mysteryBoxTodayKey(){
+ try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+ catch(error){return new Date().toISOString().slice(0,10);}
+}
+function mysteryBoxStorageKey(){
+ const phone=String(appState.currentUser?.phone||'').replace(/\\D/g,'');
+ return phone?'zulvix_mystery_box_demo_v1_'+phone:'';
+}
+const MYSTERY_BOX_BADGES=[
+ {name:'Golden Explorer',detail:'You discovered today's surprise.',icon:'fa-compass'},
+ {name:'Consistency Spark',detail:'A little recognition for showing up.',icon:'fa-fire'},
+ {name:'Community Star',detail:'A collectible badge for your profile.',icon:'fa-star'},
+ {name:'Bright Mind',detail:'Keep learning and growing.',icon:'fa-lightbulb'},
+ {name:'Trailblazer',detail:'Every journey starts with one step.',icon:'fa-flag'}
+];
+function renderMysteryBox(){
+ const headline=document.getElementById('mysteryBoxHeadline');
+ const message=document.getElementById('mysteryBoxMessage');
+ const result=document.getElementById('mysteryBoxResult');
+ const button=document.getElementById('mysteryBoxOpenButton');
+ const visual=document.getElementById('mysteryBoxVisual');
+ if(!headline||!message||!result||!button||!visual)return;
+ result.classList.add('hidden');
+ if(!appState.isLoggedIn){
+  headline.textContent='Sign in to view your box';
+  message.textContent='Your daily mystery box preview is available to signed-in members.';
+  button.disabled=true;button.classList.add('opacity-50');return;
+ }
+ const key=mysteryBoxStorageKey();
+ let saved=null;
+ try{saved=key?JSON.parse(localStorage.getItem(key)||'null'):null;}catch(error){saved=null;}
+ const today=mysteryBoxTodayKey();
+ if(saved&&saved.date===today&&MYSTERY_BOX_BADGES.some(x=>x.name===saved.name)){
+  headline.textContent='You opened today’s box';
+  message.textContent='Your collectible badge is ready. Come back tomorrow for another preview.';
+  visual.innerHTML='<i class="fa-solid fa-box-open"></i>';
+  result.innerHTML='<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-brandGold/10 text-brandGold grid place-items-center text-xl"><i class="fa-solid '+MYSTERY_BOX_BADGES.find(x=>x.name===saved.name).icon+'"></i></div><div><p class="text-[10px] text-brandGreen font-bold uppercase">Today’s collectible</p><p class="font-black text-white">'+saved.name+'</p><p class="text-[10px] text-zinc-400">'+MYSTERY_BOX_BADGES.find(x=>x.name===saved.name).detail+'</p></div></div>';
+  result.classList.remove('hidden');
+  button.disabled=true;button.classList.add('opacity-50');button.innerHTML='<i class="fa-solid fa-check mr-2"></i>Already opened today';
+ }else{
+  headline.textContent='Your surprise is waiting';
+  message.textContent='Open today's box to reveal one collectible profile badge.';
+  visual.innerHTML='<i class="fa-solid fa-box"></i>';
+  button.disabled=false;button.classList.remove('opacity-50');button.innerHTML='<i class="fa-solid fa-unlock-keyhole mr-2"></i>Open today’s box';
+ }
+}
+function openMysteryBox(){
+ if(!appState.isLoggedIn){showToast('Sign in required','Please sign in to open your Mystery Box preview.',false);return;}
+ const key=mysteryBoxStorageKey();
+ if(!key){showToast('Member details unavailable','Refresh your account and try again.',false);return;}
+ const today=mysteryBoxTodayKey();
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch(error){saved=null;}
+ if(saved&&saved.date===today){renderMysteryBox();return;}
+ const badge=MYSTERY_BOX_BADGES[Math.floor(Math.random()*MYSTERY_BOX_BADGES.length)];
+ try{localStorage.setItem(key,JSON.stringify({date:today,name:badge.name}));}
+ catch(error){showToast('Could not save preview','Your browser storage is unavailable. Please check device storage settings.',false);return;}
+ const headline=document.getElementById('mysteryBoxHeadline');
+ const message=document.getElementById('mysteryBoxMessage');
+ const visual=document.getElementById('mysteryBoxVisual');
+ if(headline)headline.textContent='Surprise revealed!';
+ if(message)message.textContent='You discovered a collectible badge.';
+ if(visual){visual.innerHTML='<i class="fa-solid fa-box-open"></i>';visual.classList.add('mystery-box-pop');}
+ renderMysteryBox();
+ showToast('Mystery Box opened',badge.name+' — cosmetic badge preview only.');
+}
+
 function updateUI(){
 
  const bal=
@@ -5318,6 +5400,7 @@ function updateUI(){
    `Level ${l.id}: ${l.name}`;
 
  renderAchievementBadges();
+ renderMysteryBox();
 
 
  document
@@ -5568,6 +5651,9 @@ if ("serviceWorker" in navigator) {
 #installAppNotice{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:520px;margin:auto;background:#0d1712;border:1px solid #00ff88;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0009;display:none}
 #installAppNotice button{border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800}
 
+/* Mystery Box reveal motion; presentation only. */
+@keyframes mysteryBoxPop{0%{transform:scale(.82) rotate(-7deg);opacity:.5}65%{transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.mystery-box-pop{animation:mysteryBoxPop .55s ease-out}
 /* Zulvix premium visual refresh — CSS only; all application logic unchanged */
 body{background:radial-gradient(ellipse at 15% 0%,rgba(0,255,136,.075),transparent 34%),radial-gradient(ellipse at 90% 35%,rgba(243,198,20,.045),transparent 32%),#070d0a;color:#f3f4f6}
 header{backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(0,0,0,.24)}
