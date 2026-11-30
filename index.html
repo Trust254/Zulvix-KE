@@ -1668,6 +1668,7 @@ Support
 <button onclick="switchAdminTab('broadcast')" id="adm-tab-broadcast" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">
 Broadcast
 </button>
+<button onclick="switchAdminTab('verification')" id="adm-tab-verification" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Verification</button>
 <button onclick="switchAdminTab('recovery')" id="adm-tab-recovery" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Recovery</button><button onclick="switchAdminTab('loans')" id="adm-tab-loans" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Loans</button>
 <button onclick="switchAdminTab('audit')" id="adm-tab-audit" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Audit</button>
 <button onclick="switchAdminTab('security')" id="adm-tab-security" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Security</button>
@@ -1754,6 +1755,12 @@ class="space-y-2 max-h-60 overflow-y-auto">
 </div>
 
 
+<div id="adm-section-verification" class="hidden space-y-3">
+ <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">Member Verification Centre</h4><button onclick="loadAdminMemberVerifications()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+ <p class="text-[10px] text-zinc-400">Review member-submitted identity verification requests. Approve only after independently checking the member identity. Rejected requests can be resubmitted by the member.</p>
+ <div id="adminVerificationSummary" class="grid grid-cols-3 gap-2 text-center"></div>
+ <div id="adminMemberVerificationList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Select Verification to load requests.</p></div>
+</div>
 <div id="adm-section-recovery" class="hidden space-y-2">
  <h4 class="text-xs font-bold uppercase text-brandGreen">Password Recovery Centre</h4>
  <p class="text-[10px] text-zinc-400">Verify the user's identity independently before issuing a code. Codes are shown once and expire after 15 minutes.</p>
@@ -4110,8 +4117,61 @@ async function sendAdminBroadcast(){
  finally{if(btn)btn.disabled=false;}
 }
 
+
+async function loadAdminMemberVerifications(){
+ const host=document.getElementById('adminMemberVerificationList');
+ const summary=document.getElementById('adminVerificationSummary');
+ if(!host)return;
+ host.innerHTML='<p class="text-xs text-zinc-400">Loading verification requests...</p>';
+ try{
+  const d=await api('/api/admin/member-verification');
+  const requests=Array.isArray(d.requests)?d.requests:[];
+  const counts={pending:0,approved:0,rejected:0,revoked:0};
+  requests.forEach(r=>{const st=String(r.status||'pending').toLowerCase();if(counts[st]!==undefined)counts[st]++;});
+  if(summary)summary.innerHTML=[
+   ['Pending',counts.pending,'text-amber-300'],
+   ['Approved',counts.approved,'text-emerald-400'],
+   ['Rejected',counts.rejected,'text-red-400']
+  ].map(x=>'<div class="bg-zinc-900 rounded-lg p-2"><b class="text-sm '+x[2]+'">'+x[1]+'</b><p class="text-[9px] text-zinc-400">'+x[0]+'</p></div>').join('');
+  if(!requests.length){host.innerHTML='<p class="text-xs text-zinc-500">No member verification requests have been submitted.</p>';return;}
+  host.innerHTML=requests.map(r=>{
+   const status=String(r.status||'pending').toLowerCase();
+   const member=r.users||{};
+   const escv=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   const date=v=>v?new Date(v).toLocaleString():'Not recorded';
+   const actions=status==='pending'
+    ? '<textarea id="verification-note-'+escv(r.id)+'" maxlength="1000" rows="2" placeholder="Optional review note" class="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-2 text-xs"></textarea><div class="grid grid-cols-2 gap-2"><button onclick="reviewMemberVerification(\''+escv(r.id)+'\',\'approved\')" class="bg-emerald-500 text-black font-bold rounded-lg py-2 text-xs">Approve</button><button onclick="reviewMemberVerification(\''+escv(r.id)+'\',\'rejected\')" class="bg-red-500/20 text-red-300 border border-red-500/30 font-bold rounded-lg py-2 text-xs">Reject</button></div>'
+    : status==='approved'
+     ? '<button onclick="revokeMemberVerification(\''+escv(r.id)+'\')" class="w-full bg-red-500/10 border border-red-500/30 text-red-300 rounded-lg py-2 text-xs">Revoke verification</button>'
+     : '<p class="text-[10px] text-zinc-500">No action available for this reviewed request.</p>';
+   return '<article class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">'+escv(member.name||r.legal_name||'Member')+'</p><p class="text-[10px] text-zinc-400">'+escv(member.mobile||'Mobile not available')+'</p></div><span class="text-[9px] uppercase rounded-full px-2 py-1 bg-zinc-800">'+escv(status)+'</span></div><p class="text-[11px] text-zinc-300">Legal name: <b>'+escv(r.legal_name)+'</b></p><p class="text-[10px] text-zinc-400">Member note: '+escv(r.verification_note||'None')+'</p><p class="text-[9px] text-zinc-500">Submitted: '+escv(date(r.created_at))+(r.reviewed_at?' · Reviewed: '+escv(date(r.reviewed_at)):'')+'</p>'+(r.admin_note?'<p class="text-[10px] text-amber-200">Admin note: '+escv(r.admin_note)+'</p>':'')+actions+'</article>';
+  }).join('');
+ }catch(e){host.innerHTML='<p class="text-xs text-red-400">'+String(e.message||'Could not load verification requests.')+'</p>';}
+}
+async function reviewMemberVerification(id,status){
+ const noteEl=document.getElementById('verification-note-'+id);
+ const admin_note=noteEl?noteEl.value.trim():'';
+ const verb=status==='approved'?'approve':'reject';
+ if(!confirm('Confirm you have independently reviewed this member identity and want to '+verb+' this request?'))return;
+ try{
+  await api('/api/admin/member-verification/'+encodeURIComponent(id)+'/review',{method:'PATCH',body:JSON.stringify({status,admin_note})});
+  await loadAdminMemberVerifications();
+  showToast('Verification reviewed','The member has been notified of the decision.');
+ }catch(e){showToast('Review failed',e.message||'Could not review verification request.',false);}
+}
+async function revokeMemberVerification(id){
+ const admin_note=(prompt('Enter the reason for revoking this verification:')||'').trim();
+ if(!admin_note)return showToast('Reason required','Enter a reason before revoking verification.',false);
+ if(!confirm('Revoke this member verification?'))return;
+ try{
+  await api('/api/admin/member-verification/'+encodeURIComponent(id)+'/revoke',{method:'PATCH',body:JSON.stringify({admin_note})});
+  await loadAdminMemberVerifications();
+  showToast('Verification revoked','The member has been notified.');
+ }catch(e){showToast('Revoke failed',e.message||'Could not revoke verification.',false);}
+}
+
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','recovery','loans','audit','security','health'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -4134,6 +4194,7 @@ function switchAdminTab(tab){
  activeButton.classList.add('bg-zinc-800','text-brandGreen');
  activeButton.classList.remove('text-zinc-400');
 
+ if(tab==='verification') loadAdminMemberVerifications();
  if(tab==='recovery') loadAdminRecoveryRequests();
  if(tab==='loans') loadAdminLoans();
  if(tab==='audit') loadAdminAuditLogs();
