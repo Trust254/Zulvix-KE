@@ -3497,7 +3497,7 @@ async function confirmUpgradeSubmission(){
   closeUpgradeModal();
 
   await refreshUser(true);
-  if(loanApplicationId)await loadMyLoans();
+  if(loanApplicationId){await loadMyLoans();showLoanActivationScreen({id:loanApplicationId,level_activation_request_id:'submitted'});}
 
   showToast(
    'Activation Submitted',
@@ -3766,8 +3766,22 @@ async function submitWithdrawal(){
 
 function loanText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function readLoanPhoto(inputId){return new Promise((resolve,reject)=>{const input=document.getElementById(inputId),file=input&&input.files&&input.files[0];if(!file)return reject(new Error("Please select all three identity photos."));if(!["image/jpeg","image/png","image/webp"].includes(file.type))return reject(new Error("Use JPG, PNG or WEBP images only."));if(file.size>3*1024*1024)return reject(new Error("Each photo must be 3 MB or smaller."));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read one of the selected photos."));reader.readAsDataURL(file);});}
-async function submitLoanApplication(){if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in first.',false);const amount=Number(document.getElementById('loanAmountInput').value),period=Number(document.getElementById('loanPeriodInput').value),purpose=document.getElementById('loanPurposeInput').value.trim(),applicant_mobile=document.getElementById('loanApplicantMobile').value.trim(),guarantor1_name=document.getElementById('loanGuarantor1Name').value.trim(),guarantor1_mobile=document.getElementById('loanGuarantor1Mobile').value.trim(),guarantor2_name=document.getElementById('loanGuarantor2Name').value.trim(),guarantor2_mobile=document.getElementById('loanGuarantor2Mobile').value.trim();if(!Number.isFinite(amount)||amount<100)return showToast('Invalid amount','Enter at least KSh 100.',false);if(!document.getElementById('loanIdentityConsent').checked)return showToast('Consent required','Please consent to identity verification.',false);try{showToast('Preparing verification','Reading your ID and selfie photos.');const [id_front,id_back,face_photo]=await Promise.all([readLoanPhoto('loanIdFront'),readLoanPhoto('loanIdBack'),readLoanPhoto('loanFacePhoto')]);const d=await api('/api/loans',{method:'POST',body:JSON.stringify({requested_amount:amount,requested_period_days:period,purpose,applicant_mobile,guarantor1_name,guarantor1_mobile,guarantor2_name,guarantor2_mobile,id_front,id_back,face_photo,identity_consent:true})});showToast('Application submitted',d.message);await loadMyLoans();}catch(e){showToast('Application failed',e.message,false);}}
+async function submitLoanApplication(){if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in first.',false);const amount=Number(document.getElementById('loanAmountInput').value),period=Number(document.getElementById('loanPeriodInput').value),purpose=document.getElementById('loanPurposeInput').value.trim(),applicant_mobile=document.getElementById('loanApplicantMobile').value.trim(),guarantor1_name=document.getElementById('loanGuarantor1Name').value.trim(),guarantor1_mobile=document.getElementById('loanGuarantor1Mobile').value.trim(),guarantor2_name=document.getElementById('loanGuarantor2Name').value.trim(),guarantor2_mobile=document.getElementById('loanGuarantor2Mobile').value.trim();if(!Number.isFinite(amount)||amount<100)return showToast('Invalid amount','Enter at least KSh 100.',false);if(!document.getElementById('loanIdentityConsent').checked)return showToast('Consent required','Please consent to identity verification.',false);try{showToast('Preparing verification','Reading your ID and selfie photos.');const [id_front,id_back,face_photo]=await Promise.all([readLoanPhoto('loanIdFront'),readLoanPhoto('loanIdBack'),readLoanPhoto('loanFacePhoto')]);const d=await api('/api/loans',{method:'POST',body:JSON.stringify({requested_amount:amount,requested_period_days:period,purpose,applicant_mobile,guarantor1_name,guarantor1_mobile,guarantor2_name,guarantor2_mobile,id_front,id_back,face_photo,identity_consent:true})});await loadMyLoans();const loans=await api('/api/loans');const submitted=(loans.loans||[]).find(x=>String(x.id)===String(d.loan&&d.loan.id||d.application&&d.application.id||d.loan_id||''))||(loans.loans||[]).find(x=>String(x.status||'').toLowerCase()==='awaiting_level_activation');if(submitted)showLoanActivationScreen(submitted);else showToast('Application submitted',d.message||'Your application was received. Refresh My Applications to view the next step.');}catch(e){showToast('Application failed',e.message,false);}}
 function openLoanLevelActivation(loanId,level){if(!loanId||!Number.isInteger(Number(level))||Number(level)<2||Number(level)>8)return showToast('Invalid level','Choose Level 2 to Level 8.',false);openUpgradeModal(Number(level),String(loanId));}
+function showLoanActivationScreen(loan){
+ const screen=document.getElementById('loanActivationScreen');
+ const choices=document.getElementById('loanActivationChoices');
+ const status=document.getElementById('loanActivationStatus');
+ if(!screen||!choices||!loan||!loan.id)return;
+ const pending=Boolean(loan.level_activation_request_id);
+ document.getElementById('loanActivationIntro').textContent=pending?'Your level activation request has been submitted and is waiting for administrator payment verification.':'Your loan application has been submitted successfully. Activate one level below to continue.';
+ choices.innerHTML=pending?'':'[2,3,4,5,6,7,8].map(level=>'<button type="button" onclick="openLoanLevelActivation(\''+loanText(loan.id)+'\','+level+')" class="min-h-16 rounded-xl border border-brandGreen/40 bg-brandGreen/10 p-4 text-left font-black text-brandGreen hover:bg-brandGreen/20"><span class="block text-base">Activate Level '+level+'</span><span class="mt-1 block text-[10px] font-normal text-zinc-400">Continue with Level '+level+'</span></button>').join('');
+ status.classList.toggle('hidden',!pending);
+ if(pending)status.innerHTML='<p class="font-bold text-brandGreen"><i class="fa-solid fa-hourglass-half mr-2"></i>Level activation submitted</p><p class="mt-1 text-xs">Your selected level is awaiting administrator verification. After approval, your loan application can proceed to loan review.</p>';
+ screen.classList.remove('hidden');document.body.classList.add('overflow-hidden');
+}
+function closeLoanActivationScreen(){const screen=document.getElementById('loanActivationScreen');if(screen)screen.classList.add('hidden');document.body.classList.remove('overflow-hidden');}
+
 function renderLoanActivation(l){
  if(l.level_activation_request_id)return '<div class="mt-2 rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-1"><p class="text-xs font-bold text-brandGold">Level activation submitted</p><p class="text-[10px] text-zinc-300">Your selected level activation is awaiting administrator payment verification. Your loan will move to loan review after approval.</p></div>';
  return '<div class="mt-2 rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-2"><p class="text-xs font-bold text-brandGold">Activate a Level to Continue</p><p class="text-[10px] text-zinc-300">Your loan documents have been submitted. Choose and activate any level from Level 2 to Level 8 below. Level 1 is free and does not qualify. Your application will go to the administrator for loan review after your level activation is approved.</p><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">'+[2,3,4,5,6,7,8].map(level=>'<button type="button" data-loan-id="'+loanText(l.id)+'" data-level="'+level+'" onclick="openLoanLevelActivation(this.dataset.loanId,Number(this.dataset.level))" class="rounded-lg border border-brandGreen/40 bg-brandGreen/10 px-2 py-2 text-[10px] font-bold text-brandGreen">Activate Level '+level+'</button>').join('')+'</div><p class="text-[9px] text-zinc-500">Submit your M-Pesa payment details in the activation window. Admin approval is required.</p></div>';
@@ -5761,6 +5775,18 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
+<div id="loanActivationScreen" class="hidden fixed inset-0 z-[120] overflow-y-auto bg-brandDark" role="dialog" aria-modal="true" aria-labelledby="loanActivationTitle">
+ <div class="min-h-full w-full flex items-center justify-center p-4 sm:p-8">
+  <div class="w-full max-w-2xl rounded-3xl border border-brandGreen/40 bg-brandCard p-5 sm:p-8 shadow-2xl space-y-5">
+   <div class="text-center space-y-2"><div class="mx-auto w-14 h-14 rounded-2xl bg-brandGreen/15 text-brandGreen grid place-items-center text-2xl"><i class="fa-solid fa-layer-group"></i></div><p class="text-[10px] font-black uppercase tracking-[.2em] text-brandGold">Zulvix-KE • Loan application</p><h2 id="loanActivationTitle" class="text-2xl sm:text-3xl font-black text-white">Activate a Level to Continue</h2><p id="loanActivationIntro" class="text-sm text-zinc-300">Your loan application has been submitted. Choose one eligible level to continue.</p></div>
+   <div class="rounded-xl border border-brandGold/30 bg-brandGold/5 p-3 text-xs text-zinc-200"><b class="text-brandGold">Next step:</b> Activate any level from Level 2 to Level 8. Level 1 is free and does not qualify. The level activation request must be approved by an administrator before your loan can proceed to loan review.</div>
+   <div id="loanActivationChoices" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+   <div id="loanActivationStatus" class="hidden rounded-xl border border-brandGreen/30 bg-brandGreen/5 p-4 text-sm text-zinc-200"></div>
+   <p class="text-center text-[10px] text-zinc-500">Your submitted loan documents remain on your application. You do not need to fill in the application again.</p>
+   <button type="button" onclick="closeLoanActivationScreen()" class="w-full rounded-xl border border-zinc-700 bg-zinc-900 py-3 text-sm font-bold text-zinc-200">View loan application status</button>
+  </div>
+ </div>
+</div>
 <!-- Install Zulvix-KE app prompt -->
 <style>
 #installAppNotice{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:520px;margin:auto;background:#0d1712;border:1px solid #00ff88;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0009;display:none}
