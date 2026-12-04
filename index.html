@@ -3087,7 +3087,9 @@ function robotShowHelpTopic(id){
  const item=robotHelpTopics.find(topic=>topic.id===id);
  if(!item)return;
  robotAddMessage(item.title,true);
- robotAddMessage(item.answer);
+ const actions={loan:'loan',deposit:'deposit',withdraw:'withdraw',support:'support',growth:'wallet',statement:'wallet',receipt:'loan',levels:'levels',invite:'invite',tap:'tap',notifications:'profile',login:'profile',security:'profile',data:'profile'};
+ const action=actions[id];
+ robotAddMessage(item.answer+(action?robotActionLink(action,({tap:'Open TAP ASSET here',deposit:'Open Deposit here',withdraw:'Open Withdraw here',levels:'Open Tiers here',invite:'Open invitation link here',support:'Open Support here',loan:'Open Loan Center here',wallet:'Open Wallet here',profile:'Open Profile here'})[action]):''));
 }
 
 /* =========================================================
@@ -3989,96 +3991,39 @@ function robotAddMessage(text,isUser=false){
 }
 
 
-function robotAnswer(topic){
-
- const answers={
-
-  tap:`
-   <strong class="text-brandGreen">Tapping:</strong><br>
-   Press <strong>TAP ASSET</strong> to complete one tap.
-   You have 6 taps in each tapping session.
-   After the 6th tap, the 12-hour countdown starts automatically.
-  `,
-
-  deposit:`
-   <strong class="text-brandGreen">Deposit:</strong><br>
-   Open Wallet or press Deposit.
-   Use Paybill <strong>522533</strong> and Account
-   <strong>8012296</strong>.
-   Submit your M-Pesa confirmation code and wait for Admin verification.
-  `,
-
-  withdraw:`
-   <strong class="text-brandGold">Withdrawal:</strong><br>
-   The minimum withdrawal request is <strong>Ksh 200</strong>.
-   Your account must still maintain the
-   <strong>Ksh 2,000 active balance reserve</strong>.
-   All withdrawal requests are sent to Admin for processing.
-  `,
-
-  levels:`
-   <strong class="text-brandGold">Asset Tiers:</strong><br>
-   Zulvix-KE has 8 asset tiers.
-   Select Tiers to view the available levels, costs and daily tap rewards.
-   Paid tier activations remain pending until Admin approval.
-  `,
-
-  invite:`
-   <strong class="text-brandGreen">Invite & Earn:</strong><br>
-   Open Support/Profile and copy your personal invitation link.
-   Share it with a new member.
-   The displayed referral program provides a
-   <strong class="text-brandGold">2% bonus</strong>
-   for a successful qualifying referral.
-  `,
-
-  support:`
-   <strong class="text-brandGreen">Customer Support:</strong><br>
-   Open the Support tab, describe your issue and press
-   <strong>Send Complaint Request</strong>.
-   Your request is sent to Customer Support for Admin handling.
-  `,
-
-  loan:`
-   <strong class="text-brandGreen">Loan Center:</strong><br>
-   Open the <strong>Loan</strong> tab in the bottom navigation to submit and track a loan application.
-   An activated Zulvix-KE level is required; <strong>Level 1 (Iron Box) also qualifies while it is active</strong>.
-   Submit your requested amount and required details. Admin reviews the application and may prepare an offer or reject it.
-   If an offer is made, review the amount, repayment total and due date before accepting.
-   <strong>Accepting an offer does not send money automatically.</strong> Admin records confirmation after money has actually been sent outside the Zulvix-KE wallet.
-   Repayments must be recorded by Admin; a receipt is then shown in your loan payment history.
-   A new loan application is allowed only after the previous loan is fully repaid and settled.
-  `
-
+function robotNavigate(destination){
+ const actions={
+  tap:()=>{switchTab('dashboard');const el=document.getElementById('tapButton');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('ring-4','ring-brandGreen');setTimeout(()=>el.classList.remove('ring-4','ring-brandGreen'),1800);}},
+  deposit:()=>{switchTab('wallet');openDepositModal();},
+  withdraw:()=>{switchTab('wallet');openWithdrawModal();},
+  levels:()=>switchTab('levels'),
+  invite:()=>{switchTab('dashboard');const el=document.getElementById('referralLinkInput');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},
+  support:()=>{switchTab('profile');const el=document.getElementById('mySupportTicketsList');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},
+  loan:()=>switchTab('loans'),
+  wallet:()=>switchTab('wallet'),
+  profile:()=>switchTab('profile')
  };
-
- const labels={
-  tap:'How tapping works',
-  deposit:'How to deposit',
-  withdraw:'How to withdraw',
-  levels:'How tiers work',
-  invite:'Invitation & bonus',
-  support:'Customer Support',
-  loan:'Loan applications and repayments'
- };
-
- robotAddMessage(
-  `<strong>${labels[topic]}</strong>`,
-  true
- );
-
- setTimeout(()=>{
-
-  robotAddMessage(
-   answers[topic]||
-   'Please select one of the available help options.'
-  );
-
- },250);
-
+ if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in to open this section.',false);
+ if(!actions[destination])return showToast('Section unavailable','Please use the app navigation to open this feature.',false);
+ actions[destination]();
 }
-
-
+function robotActionLink(destination,label){
+ return '<button type="button" onclick="robotNavigate(\\''+destination+'\\')" class="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 font-bold text-black shadow hover:bg-emerald-400"><i class="fa-solid fa-arrow-right"></i>'+label+'</button>';
+}
+function robotAnswer(topic){
+ const answers={
+  tap:'<strong class="text-brandGreen">Tapping:</strong><br>Press <strong>TAP ASSET</strong> to complete one tap. You have <strong>6 taps</strong> in each session. After the sixth successful tap, the <strong>12-hour countdown</strong> starts automatically. If the countdown is active, wait until it finishes before tapping again.'+robotActionLink('tap','Open TAP ASSET here'),
+  deposit:'<strong class="text-brandGreen">Deposit:</strong><br>Open Wallet and submit your deposit request. Paybill: <strong>522533</strong>. Account number: <strong>8012296</strong>. Enter the amount and M-Pesa phone number, submit your M-Pesa confirmation code, and wait for Admin verification. Only submit a code for a payment you actually made.'+robotActionLink('deposit','Open Deposit here'),
+  withdraw:'<strong class="text-brandGold">Withdrawal:</strong><br>The minimum withdrawal request is <strong>KSh 200</strong>. Your account must maintain the <strong>KSh 2,000 active balance reserve</strong>. Requests are sent to Admin for processing and are subject to the current withdrawal rules and checks.'+robotActionLink('withdraw','Open Withdraw here'),
+  levels:'<strong class="text-brandGold">Asset Tiers:</strong><br>Zulvix-KE has 8 levels. Open Tiers to review available levels, costs and tap rewards. Level activation requests may remain pending until Admin verifies the payment.'+robotActionLink('levels','Open Tiers here'),
+  invite:'<strong class="text-brandGreen">Invite & Earn:</strong><br>Open the dashboard referral area, copy your personal invitation link and share it with someone who wants to register. Referral rewards are subject to the qualifying rules shown in your account.'+robotActionLink('invite','Open invitation link here'),
+  support:'<strong class="text-brandGreen">Customer Support:</strong><br>Open your Profile support area, describe the issue and submit a support ticket. You can return to My Support Tickets to follow its status.'+robotActionLink('support','Open Support here'),
+  loan:'<strong class="text-brandGreen">Loan Center:</strong><br>Open Loan to apply and track your application. After a successful application, follow the on-screen level activation instructions if they appear. Admin reviews the activation and loan application. Review any repayment terms carefully; approval and disbursement are separate steps.'+robotActionLink('loan','Open Loan Center here')
+ };
+ const labels={tap:'How tapping works',deposit:'How to deposit',withdraw:'How to withdraw',levels:'How tiers work',invite:'Invitation & bonus',support:'Customer Support',loan:'Loan applications and repayments'};
+ robotAddMessage('<strong>'+labels[topic]+'</strong>',true);
+ robotAddMessage(answers[topic]||'Please select one of the available help options.');
+}
 /* =========================================================
    ADMIN
 ========================================================= */
