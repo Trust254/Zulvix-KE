@@ -1438,7 +1438,7 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
 onclick="submitDeposit()"
 class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl">
 
-Submit Deposit Request
+Send M-Pesa STK Prompt
 
 </button>
 
@@ -3576,101 +3576,34 @@ function closeDepositModal(){
 
 async function submitDeposit(){
 
- const amt=
-  Number(
-   document
-    .getElementById(
-     'depositAmountInput'
-    ).value
-  );
+ const amt=Number(document.getElementById('depositAmountInput').value);
+ const p=document.getElementById('depositPhoneInput').value.trim();
 
- const p=
-  document
-   .getElementById(
-    'depositPhoneInput'
-   )
-   .value.trim();
-
- if(!Number.isFinite(amt)||amt<=0){
-
-  return showToast(
-   'Invalid Amount',
-   'Please enter a valid deposit amount.',
-   false
-  );
-
+ if(!Number.isSafeInteger(amt)||amt<1){
+  return showToast('Invalid Amount','Enter a whole-number amount of at least KSh 1.',false);
  }
-
  if(!p){
-
-  return showToast(
-   'Payment Phone Required',
-   'Enter the M-Pesa phone number used for payment.',
-   false
-  );
-
+  return showToast('Payment Phone Required','Enter the Kenyan M-Pesa number that should receive the prompt.',false);
  }
 
- const code=
-  prompt(
-   'Enter your M-Pesa confirmation code:'
-  );
-
- if(!code||!code.trim()){
-
-  return showToast(
-   'M-Pesa Code Required',
-   'A confirmation code is required.',
-   false
-  );
-
- }
+ const button=document.querySelector('#depositModal button[onclick="submitDeposit()"]');
+ if(button){button.disabled=true;button.textContent='Sending STK Prompt...';}
 
  try{
-
-  await api(
-   '/api/deposits',
-   {
-    method:'POST',
-    body:JSON.stringify({
-     amount:amt,
-     paymentPhone:p,
-     mpesaCode:code.trim()
-    })
-   }
-  );
-
+  const result=await api('/api/deposits/stk',{
+   method:'POST',
+   body:JSON.stringify({amount:amt,paymentPhone:p})
+  });
   closeDepositModal();
-
-  document
-   .getElementById(
-    'depositAmountInput'
-   )
-   .value='';
-
-  document
-   .getElementById(
-    'depositPhoneInput'
-   )
-   .value='';
-
-  showToast(
-   'Deposit Submitted',
-   'Your deposit request has been sent to Admin for verification.'
-  );
-
+  document.getElementById('depositAmountInput').value='';
+  showToast('M-Pesa Prompt Sent',result.message||'Check your phone and enter your M-Pesa PIN. Your deposit will remain pending until payment confirmation and admin review.');
  }catch(e){
-
-  showToast(
-   'Deposit Error',
-   e.message,
-   false
-  );
-
+  showToast('STK Push Error',e.message,false);
+ }finally{
+  if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
  }
 
 }
-
 
 /* =========================================================
    WITHDRAWAL
