@@ -212,6 +212,11 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 
 
+<style id="zulvix-robot-only">
+#robotAssistButton{width:76px!important;height:76px!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+#robotAssistButton img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.28))}
+#robotAssistModal .w-10.h-10 img{width:40px;height:40px;object-fit:contain}
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-brandGreen selection:text-black">
@@ -1187,7 +1192,7 @@ id="robotAssistButton"
 onclick="openRobotAssist()"
 class="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-gradient-to-tr from-brandGreen to-brandGold text-black shadow-2xl robot-pulse flex items-center justify-center cursor-pointer">
 
-<i class="fa-solid fa-robot text-2xl"></i>
+<img src="./assets/zulvix-robot-3d.svg" alt="Zulvix 3D Robot Assistant" class="w-14 h-14 object-contain drop-shadow-lg" />
 
 </button>
 
@@ -1208,7 +1213,7 @@ class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justi
 
 <div class="w-10 h-10 rounded-xl bg-brandGreen/20 text-brandGreen flex items-center justify-center">
 
-<i class="fa-solid fa-robot"></i>
+<img src="./assets/zulvix-robot-3d.svg" alt="Zulvix 3D Robot Assistant" class="w-10 h-10 object-contain" />
 
 </div>
 
