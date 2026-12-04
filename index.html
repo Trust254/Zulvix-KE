@@ -3087,7 +3087,7 @@ async function submitMemberVerification(){
 const robotHelpTopics=[
  {id:'login',title:'Login & password',keywords:'login sign in password forgot recovery account access',answer:'Use your registered mobile number and password. If you forget your password, choose the recovery option on the sign-in screen and follow the available verification steps. Never share your password, PIN or one-time code.'},
  {id:'security',title:'Account security',keywords:'security authenticator change password otp protect',answer:'Open Profile for account security options. Use a strong, unique password and keep verification codes private. Changing your password may sign out existing sessions, so be ready to sign in again.'},
- {id:'receipt',title:'Loan repayment & receipts',keywords:'receipt loan repayment payment proof history STK push mpesa pay',answer:'Open Loan Centre and find your active loan. Enter the amount you want to repay and your Kenyan M-Pesa phone number, then tap Send M-Pesa STK Prompt. Complete the Safaricom prompt. After the verified callback, the repayment is recorded automatically and a numbered receipt appears in Payment History. Loan repayments are separate from wallet transfers. If the prompt is pending, do not pay again.'},
+ {id:'receipt',title:'Loan repayment & receipts',keywords:'receipt loan repayment payment proof history STK push mpesa pay',answer:'Open Loan Centre and find your active loan. Tap Pay Back below the M-Pesa loan repayment details, enter the amount and Kenyan M-Pesa phone number, then tap Send M-Pesa STK Prompt. Complete the Safaricom prompt. After the verified callback, the repayment is recorded automatically and a numbered receipt appears in Payment History. Loan repayments are separate from wallet transfers. If the prompt is pending, do not pay again.'},
  {id:'statement',title:'Print or save a statement',keywords:'statement print save pdf wallet transaction history',answer:'Open Wallet and choose Print / Save Statement. On Android, use the print screen and select Save as PDF if available. The statement is a platform activity record, not a bank statement.'},
  {id:'notifications',title:'Notifications',keywords:'notification unread read broadcast alerts',answer:'Open Notifications from the app navigation to review account messages. You can switch between All and Unread, refresh the list and mark messages as read.'},
  {id:'data',title:'Download my account data',keywords:'data download export json personal records privacy',answer:'Open Profile, find My Data & Account Records and tap Download My Account Data. The file can contain personal and financial information. Keep it private; passwords and login tokens are not included.'},
@@ -3757,15 +3757,30 @@ function renderLoanRepaymentBox(loan,remaining){
  const id=loanText(loan.id);
  const phone=loanText(appState.user&&appState.user.mobile||"");
  return '<div class="rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-2">'+
-  '<p class="text-[10px] font-bold text-brandGold">Pay loan with M-Pesa STK Push</p>'+
-  '<p class="text-[9px] text-zinc-300">Enter the amount you want to repay and your M-Pesa number. Safaricom will send a secure payment prompt. Your loan balance and receipt update automatically after payment confirmation.</p>'+
+  '<p class="text-[10px] font-bold text-brandGold">M-Pesa loan repayment</p>'+
+  '<p class="text-[9px] text-zinc-300">Buy Goods Till: <b class="text-white">1483256</b><br>Store number: <b class="text-white">1518815</b></p>'+
+  '<p class="text-[9px] text-zinc-300">Tap Pay Back to choose the amount and receive a secure M-Pesa STK prompt. Your loan and receipt update automatically after Safaricom verifies the payment.</p>'+
+  '<button id="lr-open-'+id+'" type="button" onclick="toggleLoanRepaymentForm(\''+id+'\')" class="w-full rounded-lg bg-brandGold px-3 py-2.5 text-xs font-black text-black">Pay Back</button>'+
+  '<div id="lr-form-'+id+'" class="hidden space-y-2 border-t border-zinc-700 pt-3">'+
   '<label class="block text-[9px] text-zinc-400">Repayment amount (KSh)</label>'+
   '<input id="lr-amount-'+id+'" type="number" inputmode="numeric" min="1" max="'+remaining+'" step="1" value="'+remaining+'" class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">'+
   '<label class="block text-[9px] text-zinc-400">M-Pesa phone number</label>'+
   '<input id="lr-phone-'+id+'" type="tel" inputmode="tel" value="'+phone+'" placeholder="07XXXXXXXX" class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">'+
   '<button id="lr-button-'+id+'" type="button" onclick="startLoanRepayment(\''+id+'\')" class="w-full rounded-lg bg-brandGreen px-3 py-2 text-xs font-black text-black">Send M-Pesa STK Prompt</button>'+
   '<p id="lr-status-'+id+'" class="hidden text-[10px] text-zinc-300" aria-live="polite"></p>'+
-  '</div>';
+  '</div></div>';
+}
+function toggleLoanRepaymentForm(loanId){
+ const form=document.getElementById('lr-form-'+loanId);
+ const button=document.getElementById('lr-open-'+loanId);
+ if(!form||!button)return;
+ const opening=form.classList.contains('hidden');
+ form.classList.toggle('hidden',!opening);
+ button.textContent=opening?'Close repayment':'Pay Back';
+ if(opening){
+  const amount=document.getElementById('lr-amount-'+loanId);
+  if(amount)amount.focus({preventScroll:true});
+ }
 }
 async function startLoanRepayment(loanId){
  const amountInput=document.getElementById('lr-amount-'+loanId);
