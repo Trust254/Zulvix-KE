@@ -607,6 +607,7 @@ class="text-xl font-black text-white">
  <div class="flex items-center gap-2">
   <button id="notificationFilterAll" onclick="setNotificationFilter('all')" class="rounded-lg bg-brandGreen px-3 py-1.5 text-[10px] font-bold text-black">All</button>
   <button id="notificationFilterUnread" onclick="setNotificationFilter('unread')" class="rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300">Unread</button>
+  <button id="notificationFilterArchive" onclick="setNotificationFilter('archive')" class="rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300">Archive</button>
   <span id="notificationCountText" class="ml-auto text-[10px] text-zinc-500">0 notifications</span>
  </div>
  <div id="userNotificationList" class="space-y-2 max-h-80 overflow-y-auto">
@@ -2765,14 +2766,15 @@ async function submitPublicAppeal(){
 }
 
 let userNotificationCache=[];
+let userNotificationArchive=[];
 let userNotificationUnread=0;
 let userNotificationFilter='all';
 function setNotificationFilter(filter){
- userNotificationFilter=filter==='unread'?'unread':'all';
- const all=document.getElementById('notificationFilterAll');
- const unread=document.getElementById('notificationFilterUnread');
- if(all){all.className=userNotificationFilter==='all'?'rounded-lg bg-brandGreen px-3 py-1.5 text-[10px] font-bold text-black':'rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300';}
- if(unread){unread.className=userNotificationFilter==='unread'?'rounded-lg bg-brandGreen px-3 py-1.5 text-[10px] font-bold text-black':'rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300';}
+ userNotificationFilter=['unread','archive'].includes(filter)?filter:'all';
+ ['all','unread','archive'].forEach(key=>{
+  const button=document.getElementById('notificationFilter'+key.charAt(0).toUpperCase()+key.slice(1));
+  if(button)button.className=userNotificationFilter===key?'rounded-lg bg-brandGreen px-3 py-1.5 text-[10px] font-bold text-black':'rounded-lg bg-zinc-800 px-3 py-1.5 text-[10px] font-bold text-zinc-300';
+ });
  renderUserNotifications();
 }
 let memberActivityItems=[];
@@ -2814,19 +2816,22 @@ function renderUserNotifications(){
  const badge=document.getElementById('notificationUnreadBadge');
  const count=document.getElementById('notificationCountText');
  if(badge){badge.textContent=userNotificationUnread+' unread';badge.classList.toggle('hidden',userNotificationUnread===0);}
- if(count)count.textContent=userNotificationCache.length+' notifications';
- const items=userNotificationFilter==='unread'?userNotificationCache.filter(n=>!n.read_at):userNotificationCache;
+ if(count)count.textContent=userNotificationFilter==='archive'?userNotificationArchive.length+' archived':userNotificationCache.length+' active';
+ const source=userNotificationFilter==='archive'?userNotificationArchive:userNotificationCache;
+ const items=userNotificationFilter==='unread'?source.filter(n=>!n.read_at):source;
  host.innerHTML=items.length?items.map(n=>{
   const isRead=Boolean(n.read_at);
+  const isBroadcast=Boolean(n.announcement_id);
   const date=n.created_at?new Date(n.created_at).toLocaleString():'Date unavailable';
-  return '<button type="button" '+(!isRead?'onclick="markUserNotificationRead(\''+esc(n.id)+'\')"':'')+' class="w-full text-left rounded-xl p-3 border '+(isRead?'border-zinc-800 bg-zinc-900/70':'border-brandGreen/40 bg-brandGreen/5')+'"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><span class="text-[9px] uppercase tracking-wide '+(isRead?'text-zinc-500':'text-brandGreen')+'">'+(isRead?'Announcement • Read':'New announcement')+'</span><strong class="block text-[12px] text-white mt-1">'+esc(n.title||'Announcement')+'</strong></div><span class="shrink-0 rounded-full px-2 py-1 text-[9px] '+(isRead?'bg-zinc-800 text-zinc-400':'bg-brandGreen text-black font-bold')+'">'+(isRead?'Read':'Unread')+'</span></div><p class="mt-2 text-[11px] text-zinc-300 whitespace-pre-wrap">'+esc(n.message||'')+'</p><span class="block mt-2 text-[9px] text-zinc-600">'+esc(date)+'</span>'+(isRead?'':'<span class="block mt-2 text-[9px] text-brandGreen">Tap to mark as read</span>')+'</button>';
- }).join(''):(userNotificationFilter==='unread'?'<p class="text-[10px] text-zinc-500 text-center py-4">You have no unread notifications.</p>':'<p class="text-[10px] text-zinc-500 text-center py-4">No notifications yet.</p>');
+  const tag=userNotificationFilter==='archive'?'Archived':isBroadcast?'Official broadcast':'Account update';
+  return '<button type="button" '+(!isRead?'onclick="markUserNotificationRead(this.dataset.id)" data-id="'+esc(n.id)+'"':'')+' class="w-full text-left rounded-xl p-3 border '+(isRead?'border-zinc-800 bg-zinc-900/70':'border-brandGreen/40 bg-brandGreen/5')+'"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><span class="text-[9px] uppercase tracking-wide '+(isRead?'text-zinc-500':'text-brandGreen')+'">'+tag+'</span><strong class="block text-[12px] text-white mt-1">'+esc(n.title||'Account update')+'</strong></div><span class="shrink-0 rounded-full px-2 py-1 text-[9px] '+(isRead?'bg-zinc-800 text-zinc-400':'bg-brandGreen text-black font-bold')+'">'+(isRead?'Read':'Unread')+'</span></div><p class="mt-2 text-[11px] text-zinc-300 whitespace-pre-wrap">'+esc(n.message||'')+'</p><span class="block mt-2 text-[9px] text-zinc-600">'+esc(date)+'</span>'+(isRead?'':'<span class="block mt-2 text-[9px] text-brandGreen">Tap to mark as read</span>')+'</button>';
+ }).join(''):(userNotificationFilter==='unread'?'<p class="text-[10px] text-zinc-500 text-center py-4">No unread notifications.</p>':userNotificationFilter==='archive'?'<p class="text-[10px] text-zinc-500 text-center py-4">Your archived notifications will appear here.</p>':'<p class="text-[10px] text-zinc-500 text-center py-4">No active notifications. Official broadcasts stay here until replaced by the admin.</p>');
 }
 async function loadUserNotifications(){
  const host=document.getElementById('userNotificationList');
  if(!host)return;
  if(!localStorage.getItem(USER_TOKEN_KEY)){
-  userNotificationCache=[];userNotificationUnread=0;
+  userNotificationCache=[];userNotificationArchive=[];userNotificationUnread=0;
   host.innerHTML='<p class="text-[10px] text-zinc-500">Sign in to view notifications.</p>';
   const badge=document.getElementById('notificationUnreadBadge');if(badge)badge.classList.add('hidden');
   const count=document.getElementById('notificationCountText');if(count)count.textContent='0 notifications';
@@ -2835,6 +2840,7 @@ async function loadUserNotifications(){
  try{
   const d=await api('/api/notifications');
   userNotificationCache=d.notifications||[];
+  userNotificationArchive=d.archived||[];
   userNotificationUnread=Number(d.unread)||userNotificationCache.filter(n=>!n.read_at).length;
   renderUserNotifications();
   await loadMemberActivityTimeline();
