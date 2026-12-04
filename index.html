@@ -4007,6 +4007,7 @@ function robotNavigate(destination){
  if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in to open this section.',false);
  if(!actions[destination])return showToast('Section unavailable','Please use the app navigation to open this feature.',false);
  actions[destination]();
+ closeRobotAssist();
 }
 function robotActionLink(destination,label){
  return "<button type=\"button\" onclick=\"robotNavigate('"+destination+"')\" class=\"mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 font-bold text-black shadow hover:bg-emerald-400\"><i class=\"fa-solid fa-arrow-right\"></i>"+label+"</button>";
@@ -5722,8 +5723,8 @@ if ("serviceWorker" in navigator) {
 
 
 <div id="loanActivationScreen" class="hidden fixed inset-0 z-[120] overflow-y-auto bg-brandDark" role="dialog" aria-modal="true" aria-labelledby="loanActivationTitle">
- <div class="min-h-full w-full flex items-center justify-center p-4 sm:p-8">
-  <div class="w-full max-w-2xl rounded-3xl border border-brandGreen/40 bg-brandCard p-5 sm:p-8 shadow-2xl space-y-5">
+ <div class="min-h-screen w-full flex items-start justify-center p-0">
+  <div class="w-full min-h-screen rounded-none border-0 bg-brandCard px-4 pt-6 pb-8 sm:px-8 sm:pt-8 shadow-none space-y-5">
    <div class="text-center space-y-2"><div class="mx-auto w-14 h-14 rounded-2xl bg-brandGreen/15 text-brandGreen grid place-items-center text-2xl"><i class="fa-solid fa-layer-group"></i></div><p class="text-[10px] font-black uppercase tracking-[.2em] text-brandGold">Zulvix-KE • Loan application</p><h2 id="loanActivationTitle" class="text-2xl sm:text-3xl font-black text-white">Activate a Level to Continue</h2><p id="loanActivationIntro" class="text-sm text-zinc-300">Your loan application has been submitted. Choose one eligible level to continue.</p></div>
    <div class="rounded-xl border border-brandGold/30 bg-brandGold/5 p-3 text-xs text-zinc-200"><b class="text-brandGold">Next step:</b> Activate any level from Level 2 to Level 8. Level 1 is free and does not qualify. The level activation request must be approved by an administrator before your loan can proceed to loan review.</div>
    <div id="loanActivationChoices" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
