@@ -3757,15 +3757,30 @@ function renderLoanRepaymentBox(loan,remaining){
  const id=loanText(loan.id);
  const phone=loanText(appState.user&&appState.user.mobile||"");
  return '<div class="rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-2">'+
-  '<p class="text-[10px] font-bold text-brandGold">Pay loan with M-Pesa STK Push</p>'+
-  '<p class="text-[9px] text-zinc-300">Enter the amount you want to repay and your M-Pesa number. Safaricom will send a secure payment prompt. Your loan balance and receipt update automatically after payment confirmation.</p>'+
+  '<p class="text-[10px] font-bold text-brandGold">M-Pesa loan repayment</p>'+
+  '<p class="text-[9px] text-zinc-300">Buy Goods Till: <b class="text-white">1483256</b><br>Store number: <b class="text-white">1518815</b></p>'+
+  '<p class="text-[9px] text-zinc-300">Tap Pay Back to choose the amount and receive a secure M-Pesa STK prompt. Your loan and receipt update automatically after Safaricom verifies the payment.</p>'+
+  '<button id="lr-open-'+id+'" type="button" onclick="toggleLoanRepaymentForm(\''+id+'\')" class="w-full rounded-lg bg-brandGold px-3 py-2.5 text-xs font-black text-black">Pay Back</button>'+
+  '<div id="lr-form-'+id+'" class="hidden space-y-2 border-t border-zinc-700 pt-3">'+
   '<label class="block text-[9px] text-zinc-400">Repayment amount (KSh)</label>'+
   '<input id="lr-amount-'+id+'" type="number" inputmode="numeric" min="1" max="'+remaining+'" step="1" value="'+remaining+'" class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">'+
   '<label class="block text-[9px] text-zinc-400">M-Pesa phone number</label>'+
   '<input id="lr-phone-'+id+'" type="tel" inputmode="tel" value="'+phone+'" placeholder="07XXXXXXXX" class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">'+
   '<button id="lr-button-'+id+'" type="button" onclick="startLoanRepayment(\''+id+'\')" class="w-full rounded-lg bg-brandGreen px-3 py-2 text-xs font-black text-black">Send M-Pesa STK Prompt</button>'+
   '<p id="lr-status-'+id+'" class="hidden text-[10px] text-zinc-300" aria-live="polite"></p>'+
-  '</div>';
+  '</div></div>';
+}
+function toggleLoanRepaymentForm(loanId){
+ const form=document.getElementById('lr-form-'+loanId);
+ const button=document.getElementById('lr-open-'+loanId);
+ if(!form||!button)return;
+ const opening=form.classList.contains('hidden');
+ form.classList.toggle('hidden',!opening);
+ button.textContent=opening?'Close repayment':'Pay Back';
+ if(opening){
+  const amount=document.getElementById('lr-amount-'+loanId);
+  if(amount)amount.focus({preventScroll:true});
+ }
 }
 async function startLoanRepayment(loanId){
  const amountInput=document.getElementById('lr-amount-'+loanId);
