@@ -217,6 +217,25 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 #robotAssistButton img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.28))}
 #robotAssistModal .w-10.h-10 img{width:40px;height:40px;object-fit:contain}
 </style>
+<style id="zulvix-polish-pass">
+/* Small usability polish only: preserve the original Zulvix palette and feature logic. */
+#topMenuPanel{overscroll-behavior:contain}
+#topMenuPanel>div:nth-child(2){padding:14px!important}
+#topMenuPanel>div:nth-child(2)>p{margin-top:10px!important;margin-bottom:5px!important;letter-spacing:.13em}
+#topMenuPanel>div:nth-child(2)>button{min-height:54px!important;padding:12px 14px!important;margin:4px 0!important;gap:12px!important}
+#topMenuPanel button:focus-visible,#robotAssistModal button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#robotAssistModal{opacity:0;transition:opacity .22s ease,backdrop-filter .22s ease}
+#robotAssistModal:not(.hidden){opacity:1}
+#robotAssistModal>div{transform:translateY(12px) scale(.985);transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s ease}
+#robotAssistModal:not(.hidden)>div{transform:translateY(0) scale(1)}
+#robotAssistButton img{transition:transform .22s ease,filter .22s ease}
+#robotAssistButton:hover img{transform:translateY(-3px) scale(1.04);filter:drop-shadow(0 8px 11px rgba(0,0,0,.32))}
+#robotMessages{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){
+ #robotAssistModal,#robotAssistModal>div,#robotAssistButton img{transition:none!important}
+ #robotMessages{scroll-behavior:auto}
+}
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-brandGreen selection:text-black">
