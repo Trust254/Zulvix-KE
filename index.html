@@ -1556,18 +1556,14 @@ placeholder="M-Pesa Payment Phone Number"
 class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
 
 
-<input
-type="text"
-id="upgradeMpesaCodeInput"
-placeholder="M-Pesa Confirmation Code"
-class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm uppercase">
+<p id="upgradePaymentStatus" class="text-xs text-zinc-400" aria-live="polite">You will receive an M-Pesa prompt. Enter your M-Pesa PIN to activate this level automatically.</p>
 
 
 <button
 onclick="confirmUpgradeSubmission()"
 class="w-full bg-brandGold text-black font-bold py-2.5 rounded-xl">
 
-Submit Activation Request
+Send M-Pesa STK Prompt
 
 </button>
 
@@ -3409,7 +3405,7 @@ function openUpgradeModal(id,loanApplicationId=null){
    </p>
 
    <p>
-   Dashboard credit after Admin approval:
+   Dashboard credit after successful M-Pesa payment:
    <strong class="text-brandGreen">
    Ksh ${f.dashboardCredit.toLocaleString()}
    </strong>
@@ -3426,11 +3422,8 @@ function openUpgradeModal(id,loanApplicationId=null){
   .value=
    appState.currentUser.phone||'';
 
- document
-  .getElementById(
-   'upgradeMpesaCodeInput'
-  )
-  .value='';
+ const status=document.getElementById('upgradePaymentStatus');
+ if(status)status.textContent='You will receive an M-Pesa prompt. Enter your M-Pesa PIN to activate this level automatically.';
 
  document
   .getElementById('upgradeModal')
@@ -3448,102 +3441,81 @@ function closeUpgradeModal(){
  selectedUpgradeLevelId=null;
  selectedLoanApplicationIdForActivation=null;
 
- document
-  .getElementById(
-   'upgradeMpesaCodeInput'
-  )
-  .value='';
+ const status=document.getElementById('upgradePaymentStatus');
+ if(status)status.textContent='';
 
 }
 
 
 async function confirmUpgradeSubmission(){
 
- const paymentPhone=
-  document
-   .getElementById(
-    'upgradePaymentPhoneInput'
-   )
-   .value.trim();
-
- const code=
-  document
-   .getElementById(
-    'upgradeMpesaCodeInput'
-   )
-   .value.trim();
-
  if(!selectedUpgradeLevelId)return;
 
+ const paymentPhone=document.getElementById('upgradePaymentPhoneInput').value.trim();
  if(!paymentPhone){
-
-  return showToast(
-   'Payment Phone Required',
-   'Enter the M-Pesa phone number used for payment.',
-   false
-  );
-
+  return showToast('Payment Phone Required','Enter the Kenyan M-Pesa number that should receive the prompt.',false);
  }
 
- if(!code){
-
-  return showToast(
-   'Missing M-Pesa Code',
-   'Please enter your M-Pesa confirmation code.',
-   false
-  );
-
- }
+ const level=Number(selectedUpgradeLevelId);
+ const loanApplicationId=selectedLoanApplicationIdForActivation||'';
+ const button=document.querySelector('#upgradeModal button[onclick="confirmUpgradeSubmission()"]');
+ const status=document.getElementById('upgradePaymentStatus');
+ if(button){button.disabled=true;button.textContent='Sending STK Prompt...';}
 
  try{
+  const result=await api('/api/levels/upgrade',{
+   method:'POST',
+   body:JSON.stringify({levelId:level,paymentPhone,loanApplicationId:loanApplicationId||undefined})
+  });
+  const activationId=result.activation?.id;
+  if(!activationId)throw new Error('The payment server did not return a level activation reference.');
 
-  const loanApplicationId=selectedLoanApplicationIdForActivation;
-  const f=
-   getLevelFinancials(
-    selectedUpgradeLevelId
-   );
-
-  await api(
-   '/api/levels/upgrade',
-   {
-    method:'POST',
-    body:JSON.stringify({
-     levelId:selectedUpgradeLevelId,
-     paymentPhone,
-     mpesaCode:code,
-     amount:f.totalCost,
-     totalCost:f.totalCost,
-     unlockFee:f.activationFee,
-     activationFee:f.activationFee,
-     userDeposit:f.dashboardCredit,
-     dashboardCredit:f.dashboardCredit,
-     loanApplicationId:selectedLoanApplicationIdForActivation||undefined
-    })
-   }
-  );
-
-  closeUpgradeModal();
-
-  await refreshUser(true);
-  if(loanApplicationId){await loadMyLoans();showLoanActivationScreen({id:loanApplicationId,level_activation_request_id:'submitted'});}
-
-  showToast(
-   'Activation Submitted',
-   'Your level activation request is now waiting for Admin approval.'
-  );
-
+  if(status)status.textContent='STK prompt sent. Enter your M-Pesa PIN. Zulvix will activate Level '+level+' automatically after Safaricom confirms payment.';
+  if(button){button.disabled=true;button.textContent='Waiting for M-Pesa Confirmation...';}
+  showToast('M-Pesa Prompt Sent',result.message||'Enter your M-Pesa PIN. Your level will activate automatically after payment confirmation.');
+  watchLevelActivation(activationId,loanApplicationId,level);
  }catch(e){
-
-  showToast(
-   'Activation Error',
-   e.message,
-   false
-  );
-
+  if(status)status.textContent='';
+  showToast('STK Push Error',e.message,false);
+  if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
  }
 
 }
 
+async function watchLevelActivation(activationId,loanApplicationId,level){
+ const status=document.getElementById('upgradePaymentStatus');
+ const button=document.querySelector('#upgradeModal button[onclick="confirmUpgradeSubmission()"]');
+ for(let attempt=0;attempt<90;attempt++){
+  await new Promise(resolve=>setTimeout(resolve,2000));
+  try{
+   const result=await api('/api/levels/activation/'+encodeURIComponent(activationId));
+   const activation=result.activation||{};
+   if(activation.activation_status==='activated'){
+    await refreshUser(true);
+    closeUpgradeModal();
+    if(loanApplicationId){
+     try{await loadMyLoans();}catch(e){console.warn('Loan list refresh after level activation failed',e);}
+    }
+    showToast('Level '+level+' Activated','Safaricom confirmed your payment. Your level is now active and KSh '+Number(activation.dashboard_credit||0).toLocaleString()+' has been added to your dashboard.');
+    return;
+   }
+   if(['payment_failed','review_required','already_unlocked'].includes(String(activation.activation_status||''))){
+    if(status)status.textContent=activation.activation_status==='payment_failed'
+     ?'The STK payment was not completed. You can try again.'
+     :'Payment was received or checked, but this activation needs Support review. Do not pay again.';
+    if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
+    if(activation.activation_status==='payment_failed')showToast('M-Pesa Payment Not Completed','The payment was cancelled or failed. No level was activated.',false);
+    else showToast('Activation Needs Review','Do not make another payment. Please contact Zulvix-KE Support with your payment receipt.',false);
+    return;
+   }
+   if(status)status.textContent='Waiting for Safaricom payment confirmation...';
+  }catch(e){
+   if(status)status.textContent='Still checking payment confirmation. Keep this screen open; do not send another payment.';
+  }
+ }
+ if(status)status.textContent='Payment confirmation is taking longer than usual. Do not pay again. You can close this screen and check your level shortly.';
+ showToast('Payment Confirmation Pending','We are still waiting for Safaricom. Please do not make another payment.',false);
+}
 
 /* =========================================================
    DEPOSIT
