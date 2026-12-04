@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 480">
+<defs>
+ <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#e9f2ff"/><stop offset="1" stop-color="#9ebcf0"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset=".42" stop-color="#1677f9"/><stop offset="1" stop-color="#082e91"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#163b78"/><stop offset="1" stop-color="#061633"/></linearGradient>
+ <radialGradient id="shine" cx=".3" cy=".2" r=".8"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<ellipse cx="210" cy="450" rx="126" ry="17" fill="#173c82" opacity=".16" filter="url(#shadow)"/>
+<!-- antenna -->
+<path d="M204 75V45" stroke="#173d82" stroke-width="13" stroke-linecap="round"/><circle cx="204" cy="30" r="23" fill="url(#blue)" stroke="#d8eaff" stroke-width="5"/><circle cx="196" cy="22" r="8" fill="#fff" opacity=".8"/>
+<!-- arms -->
+<path d="M108 275Q70 290 68 337L98 355Q125 339 137 305M310 275Q350 287 353 332L325 354Q297 338 286 305" fill="none" stroke="#17489c" stroke-width="34" stroke-linecap="round"/>
+<path d="M108 270Q76 285 78 328M310 270Q342 284 343 325" fill="none" stroke="url(#shell)" stroke-width="25" stroke-linecap="round"/>
+<!-- torso -->
+<path d="M142 272Q210 244 278 272L300 381Q301 408 274 417H146Q119 408 120 381Z" fill="url(#shell)" stroke="#7ea7e8" stroke-width="4"/>
+<path d="M155 282Q210 264 265 282" fill="none" stroke="#fff" stroke-width="7" opacity=".9"/>
+<rect x="178" y="319" width="64" height="39" rx="13" fill="url(#blue)" stroke="#b9dcff" stroke-width="3"/><rect x="195" y="335" width="30" height="6" rx="3" fill="#8ffaff"/>
+<!-- legs -->
+<path d="M153 399L145 439Q143 455 159 459H195Q207 455 204 440L205 404M216 404L217 440Q214 455 229 459H265Q281 455 278 439L267 399" fill="url(#shell)" stroke="#7ea7e8" stroke-width="4"/>
+<path d="M144 439Q168 430 202 440L198 461H155Q141 457 144 439M218 440Q251 430 278 439Q281 457 265 461H222Z" fill="url(#blue)" stroke="#0c398e" stroke-width="3"/>
+<!-- head -->
+<rect x="75" y="105" width="270" height="192" rx="76" fill="url(#shell)" stroke="#7da7eb" stroke-width="5"/>
+<path d="M94 157Q105 112 167 111H252Q322 113 332 163" fill="none" stroke="#fff" stroke-width="12" opacity=".85"/>
+<rect x="105" y="145" width="210" height="124" rx="48" fill="url(#glass)" stroke="url(#blue)" stroke-width="7"/>
+<!-- ear pods -->
+<rect x="60" y="177" width="34" height="70" rx="17" fill="url(#blue)" stroke="#d6e9ff" stroke-width="5"/><rect x="326" y="177" width="34" height="70" rx="17" fill="url(#blue)" stroke="#d6e9ff" stroke-width="5"/>
+<path d="M150 202Q165 180 180 202M240 202Q255 180 270 202" fill="none" stroke="#28dcff" stroke-width="12" stroke-linecap="round"/>
+<path d="M183 229Q210 251 237 229" fill="none" stroke="#28dcff" stroke-width="9" stroke-linecap="round"/>
+<ellipse cx="147" cy="157" rx="66" ry="20" fill="url(#shine)" opacity=".55"/>
+<!-- hands -->
+<circle cx="78" cy="344" r="23" fill="url(#shell)" stroke="#79a3e8" stroke-width="4"/><circle cx="343" cy="343" r="23" fill="url(#shell)" stroke="#79a3e8" stroke-width="4"/>
+<path d="M330 326Q345 308 354 322Q361 336 350 346" fill="none" stroke="url(#blue)" stroke-width="10" stroke-linecap="round"/>
+</svg>
