@@ -1407,13 +1407,13 @@ Top Up Dashboard (M-Pesa)
 <div class="bg-zinc-900 border border-brandGreen/30 p-3 rounded-xl text-xs">
 
 <p class="font-bold text-brandGreen">
-Lipa na M-Pesa Paybill: 522533
+Lipa na M-Pesa Buy Goods Till: 1483256
 </p>
 
 <p class="text-zinc-300">
-Account No:
+Store No:
 <strong class="text-white">
-8012296
+1518815
 </strong>
 </p>
 
@@ -1533,13 +1533,13 @@ Tier Activation & Upgrade
 <div class="bg-zinc-900 border border-brandGold/30 p-3 rounded-xl text-xs">
 
 <p class="font-bold text-brandGold">
-Lipa na M-Pesa Paybill: 522533
+Lipa na M-Pesa Buy Goods Till: 1483256
 </p>
 
 <p class="text-zinc-300">
-Account No:
+Store No:
 <strong class="text-white">
-8012296
+1518815
 </strong>
 </p>
 
@@ -3097,7 +3097,7 @@ const robotHelpTopics=[
  {id:'data',title:'Download my account data',keywords:'data download export json personal records privacy',answer:'Open Profile, find My Data & Account Records and tap Download My Account Data. The file can contain personal and financial information. Keep it private; passwords and login tokens are not included.'},
  {id:'growth',title:'Business Growth Fund',keywords:'growth hub savings goal business fund savings',answer:'Open the menu and choose Business Growth Fund. It is a savings-goal tracker for planning only. Amounts entered there are manual and do not move money or change your Zulvix-KE wallet balance.'},
  {id:'loan',title:'Loan application & repayments',keywords:'loan apply offer approve reject guarantor id repayment due date',answer:'Open Loan in the bottom navigation to apply and track an application. Admin reviews applications and may prepare an offer or reject it. Review the repayment total and due date before accepting. Accepting an offer does not transfer money automatically. Admin records actual disbursement and repayments. A new application is allowed only after the previous loan is fully repaid and settled.'},
- {id:'deposit',title:'Deposit confirmation',keywords:'deposit mpesa paybill payment confirmation code',answer:'Open Wallet or Deposit. Use the Paybill and account details displayed in the app, submit the M-Pesa confirmation code and wait for Admin verification. Do not submit a payment you have not made.'},
+ {id:'deposit',title:'Deposit confirmation',keywords:'deposit mpesa till buy goods payment confirmation code',answer:'Open Wallet or Deposit. Use the Buy Goods Till and Store number displayed in the app, submit the M-Pesa confirmation code and wait for Admin verification. Do not submit a payment you have not made.'},
  {id:'withdraw',title:'Withdrawal request',keywords:'withdraw withdrawal minimum reserve pending paid weekend hours',answer:'Submit a withdrawal request from Wallet and check the current in-app rules before confirming. Requests are subject to account checks and Admin processing. Approved does not mean paid; the status should show Paid only after actual payment is confirmed.'},
  {id:'support',title:'Contact Customer Support',keywords:'support complaint ticket appeal issue help response',answer:'Open Profile and use the support form to describe the issue clearly. After submitting, use My Support Tickets to follow its status and any Customer Care response.'}
 ];
@@ -4041,7 +4041,7 @@ function robotActionLink(destination,label){
 function robotAnswer(topic){
  const answers={
   tap:'<strong class="text-brandGreen">Tapping:</strong><br>Press <strong>TAP ASSET</strong> to complete one tap. You have <strong>6 taps</strong> in each session. After the sixth successful tap, the <strong>12-hour countdown</strong> starts automatically. If the countdown is active, wait until it finishes before tapping again.'+robotActionLink('tap','Open TAP ASSET here'),
-  deposit:'<strong class="text-brandGreen">Deposit:</strong><br>Open Wallet and submit your deposit request. Paybill: <strong>522533</strong>. Account number: <strong>8012296</strong>. Enter the amount and M-Pesa phone number, submit your M-Pesa confirmation code, and wait for Admin verification. Only submit a code for a payment you actually made.'+robotActionLink('deposit','Open Deposit here'),
+  deposit:'<strong class="text-brandGreen">Deposit:</strong><br>Open Wallet and submit your deposit request. Buy Goods Till: <strong>1483256</strong>. Store number: <strong>1518815</strong>. Enter the amount and M-Pesa phone number, submit your M-Pesa confirmation code, and wait for Admin verification. Only submit a code for a payment you actually made.'+robotActionLink('deposit','Open Deposit here'),
   withdraw:'<strong class="text-brandGold">Withdrawal:</strong><br>The minimum withdrawal request is <strong>KSh 200</strong>. Your account must maintain the <strong>KSh 2,000 active balance reserve</strong>. Requests are sent to Admin for processing and are subject to the current withdrawal rules and checks.'+robotActionLink('withdraw','Open Withdraw here'),
   levels:'<strong class="text-brandGold">Asset Tiers:</strong><br>Zulvix-KE has 8 levels. Open Tiers to review available levels, costs and tap rewards. Level activation requests may remain pending until Admin verifies the payment.'+robotActionLink('levels','Open Tiers here'),
   invite:'<strong class="text-brandGreen">Invite & Earn:</strong><br>Open the dashboard referral area, copy your personal invitation link and share it with someone who wants to register. Referral rewards are subject to the qualifying rules shown in your account.'+robotActionLink('invite','Open invitation link here'),
@@ -4490,8 +4490,8 @@ async function recordLoanRepayment(id){
  if(!Number.isFinite(amount)||amount<=0)return showToast('Invalid payment','Enter a payment amount greater than zero.',false);
  if(amount>remaining)return showToast('Payment exceeds balance','The maximum payment for this loan is KSh '+remaining.toLocaleString()+'. No receipt was issued and no balance was changed.',false);
  const reference=document.getElementById('lref-'+id).value.trim();
- if(!reference)return showToast('M-Pesa code required','Enter the M-Pesa transaction code after confirming the payment to Paybill 522533, account 8012296.',false);
- if(!confirm('Confirm that KSh '+amount.toLocaleString()+' has been received through Paybill 522533, account 8012296, and that the M-Pesa transaction code is correct? A numbered receipt will be generated after recording.'))return;
+ if(!reference)return showToast('M-Pesa code required','Enter the M-Pesa transaction code after confirming the payment to Buy Goods Till 1483256, Store number 1518815.',false);
+ if(!confirm('Confirm that KSh '+amount.toLocaleString()+' has been received through Buy Goods Till 1483256, Store number 1518815, and that the M-Pesa transaction code is correct? A numbered receipt will be generated after recording.'))return;
  const body={amount,payment_method:'mpesa',payment_reference:reference,payment_date:document.getElementById('ldp-'+id).value||null,notes:document.getElementById('ln-'+id).value.trim()};
  try{
   const d=await api('/api/admin/loans/'+encodeURIComponent(id)+'/repayments',{method:'POST',body:JSON.stringify(body)});
