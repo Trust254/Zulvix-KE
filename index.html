@@ -3087,7 +3087,7 @@ async function submitMemberVerification(){
 const robotHelpTopics=[
  {id:'login',title:'Login & password',keywords:'login sign in password forgot recovery account access',answer:'Use your registered mobile number and password. If you forget your password, choose the recovery option on the sign-in screen and follow the available verification steps. Never share your password, PIN or one-time code.'},
  {id:'security',title:'Account security',keywords:'security authenticator change password otp protect',answer:'Open Profile for account security options. Use a strong, unique password and keep verification codes private. Changing your password may sign out existing sessions, so be ready to sign in again.'},
- {id:'receipt',title:'Receipts & repayment history',keywords:'receipt loan repayment payment proof history',answer:'Open Loan or Wallet and refresh your records. A loan repayment receipt appears after the payment has actually been confirmed and recorded by Admin. Loan repayments are recorded separately from wallet transfers.'},
+ {id:'receipt',title:'Loan repayment & receipts',keywords:'receipt loan repayment payment proof history STK push mpesa pay',answer:'Open Loan Centre and find your active loan. Enter the amount you want to repay and your Kenyan M-Pesa phone number, then tap Send M-Pesa STK Prompt. Complete the Safaricom prompt. After the verified callback, the repayment is recorded automatically and a numbered receipt appears in Payment History. Loan repayments are separate from wallet transfers. If the prompt is pending, do not pay again.'},
  {id:'statement',title:'Print or save a statement',keywords:'statement print save pdf wallet transaction history',answer:'Open Wallet and choose Print / Save Statement. On Android, use the print screen and select Save as PDF if available. The statement is a platform activity record, not a bank statement.'},
  {id:'notifications',title:'Notifications',keywords:'notification unread read broadcast alerts',answer:'Open Notifications from the app navigation to review account messages. You can switch between All and Unread, refresh the list and mark messages as read.'},
  {id:'data',title:'Download my account data',keywords:'data download export json personal records privacy',answer:'Open Profile, find My Data & Account Records and tap Download My Account Data. The file can contain personal and financial information. Keep it private; passwords and login tokens are not included.'},
@@ -3752,6 +3752,78 @@ function renderLoanProgress(l){
   return '<div class="flex gap-2 items-start"><div class="mt-0.5 w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] '+(done?'bg-brandGreen text-black':active?'bg-brandGold text-black':'bg-zinc-800 text-zinc-500')+'">'+(done?'<i class="fa-solid fa-check"></i>':String(index+1))+'</div><div class="min-w-0 flex-1 pb-2 border-b border-zinc-800/70"><p class="text-[11px] font-bold '+(done||active?'text-white':'text-zinc-500')+'">'+stage.label+(active?' • Current stage':'')+'</p><p class="text-[10px] text-zinc-400">'+detail+'</p>'+(stage.date?'<p class="text-[9px] text-zinc-500 mt-0.5">'+loanText(loanStageDate(stage.date))+'</p>':'')+'</div></div>';
  }).join('')+'</div>';
 }
+
+function renderLoanRepaymentBox(loan,remaining){
+ const id=loanText(loan.id);
+ const phone=loanText(appState.user&&appState.user.mobile||"");
+ return '<div class="rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-2">'+
+  '<p class="text-[10px] font-bold text-brandGold">Pay loan with M-Pesa STK Push</p>'+
+  '<p class="text-[9px] text-zinc-300">Enter the amount you want to repay and your M-Pesa number. Safaricom will send a secure payment prompt. Your loan balance and receipt update automatically after payment confirmation.</p>'+
+  '<label class="block text-[9px] text-zinc-400">Repayment amount (KSh)</label>'+
+  '<input id="lr-amount-'+id+'" type="number" inputmode="numeric" min="1" max="'+remaining+'" step="1" value="'+remaining+'" class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">'+
+  '<label class="block text-[9px] text-zinc-400">M-Pesa phone number</label>'+
+  '<input id="lr-phone-'+id+'" type="tel" inputmode="tel" value="'+phone+'" placeholder="07XXXXXXXX" class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">'+
+  '<button id="lr-button-'+id+'" type="button" onclick="startLoanRepayment(\''+id+'\')" class="w-full rounded-lg bg-brandGreen px-3 py-2 text-xs font-black text-black">Send M-Pesa STK Prompt</button>'+
+  '<p id="lr-status-'+id+'" class="hidden text-[10px] text-zinc-300" aria-live="polite"></p>'+
+  '</div>';
+}
+async function startLoanRepayment(loanId){
+ const amountInput=document.getElementById('lr-amount-'+loanId);
+ const phoneInput=document.getElementById('lr-phone-'+loanId);
+ const button=document.getElementById('lr-button-'+loanId);
+ const status=document.getElementById('lr-status-'+loanId);
+ const amount=Number(amountInput&&amountInput.value);
+ const phone=String(phoneInput&&phoneInput.value||'').trim();
+ if(!Number.isSafeInteger(amount)||amount<1){showToast('Invalid repayment','Enter a whole-number amount of at least KSh 1.',false);return;}
+ if(!phone){showToast('M-Pesa number required','Enter the Kenyan phone number that should receive the STK prompt.',false);return;}
+ if(button){button.disabled=true;button.textContent='Sending STK Prompt...';}
+ if(status){status.classList.remove('hidden');status.textContent='Requesting a secure Safaricom payment prompt. Your TAP ASSET dashboard remains available.';}
+ try{
+  const d=await api('/api/loans/'+encodeURIComponent(loanId)+'/repayments/stk',{method:'POST',body:JSON.stringify({amount,paymentPhone:phone})});
+  const repayment=d.repayment||{};
+  if(!repayment.id)throw new Error('The payment server did not return a repayment reference.');
+  if(button)button.textContent='STK Prompt Sent';
+  if(status)status.textContent=(d.message||'Check your phone and complete the Safaricom prompt.')+' Do not submit another repayment while this one is pending.';
+  watchLoanRepayment(repayment.id,loanId);
+ }catch(e){
+  if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
+  if(status){status.classList.remove('hidden');status.textContent=e.message;}
+  showToast('Repayment prompt not started',e.message,false);
+ }
+}
+async function watchLoanRepayment(paymentId,loanId){
+ const button=document.getElementById('lr-button-'+loanId);
+ const status=document.getElementById('lr-status-'+loanId);
+ const started=Date.now();
+ while(Date.now()-started<180000){
+  await new Promise(resolve=>setTimeout(resolve,2000));
+  try{
+   const d=await api('/api/loans/repayments/'+encodeURIComponent(paymentId)+'/status');
+   const payment=d.repayment||{};
+   if(payment.loan_repayment_status==='recorded'){
+    if(status)status.textContent='Payment confirmed. Your loan repayment has been recorded and your receipt is available in Payment History.';
+    showToast('Loan repayment confirmed','Safaricom confirmed your payment. Your loan balance has been updated.');
+    await loadMyLoans();
+    return;
+   }
+   if(payment.loan_repayment_status==='payment_failed'||payment.payment_status==='failed'||payment.payment_status==='initiation_failed'){
+    if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
+    if(status)status.textContent='The M-Pesa payment was cancelled or failed. No repayment was recorded. You may try again.';
+    showToast('Payment not completed','No repayment was recorded. You may try again.',false);
+    return;
+   }
+   if(payment.loan_repayment_status==='review_required'||payment.payment_status==='review_required'){
+    if(status)status.textContent='Safaricom payment needs Support review. Do not pay again. Contact Zulvix-KE Support with your M-Pesa receipt.';
+    showToast('Repayment needs review','Do not pay again. Contact Support with your M-Pesa receipt.',false);
+    return;
+   }
+   if(status)status.textContent='Waiting for Safaricom payment confirmation. Do not pay again while this request is pending.';
+  }catch(e){
+   if(status)status.textContent='Still checking payment status. Keep this screen open if convenient; do not submit another payment.';
+  }
+ }
+ if(status)status.textContent='Safaricom has not returned a final status yet. Do not pay again. Reopen Loan Centre or contact Support before retrying.';
+}
 function loanPaymentHistory(payments,loan){
  if(!payments||!payments.length)return '<p class="text-[10px] text-zinc-500">No itemized payments have been recorded yet.</p>';
  return payments.map(p=>{
@@ -3779,7 +3851,7 @@ async function loadMyLoans(){
    let extra='';
    if(status==='awaiting_level_activation')extra=renderLoanActivation(l);
    if(status==='approved')extra='<div class="mt-2 rounded-lg bg-brandGreen/10 border border-brandGreen/30 p-3 space-y-2"><p class="text-xs font-bold text-brandGreen">Offer ready for your decision</p><p class="text-xs">Approved: KSh '+Number(l.approved_amount||0).toLocaleString()+' • Total repayment: KSh '+total.toLocaleString()+' • Due: '+loanText(l.repayment_due_date||'Not set')+'</p><button onclick="acceptLoanOffer(\''+loanText(l.id)+'\')" class="bg-brandGreen text-black font-bold px-3 py-2 rounded-lg text-xs">Accept Offer</button></div>';
-   const financial=['disbursed','repaying','overdue','settled'].includes(status)?'<div class="mt-2 rounded-lg border border-zinc-700 bg-zinc-950/70 p-3 space-y-2"><div class="grid grid-cols-2 gap-2"><div><p class="text-[9px] text-zinc-500">Approved amount</p><b class="text-xs">KSh '+Number(l.approved_amount||0).toLocaleString()+'</b></div><div><p class="text-[9px] text-zinc-500">Total to repay</p><b class="text-xs">KSh '+total.toLocaleString()+'</b></div><div><p class="text-[9px] text-zinc-500">Recorded paid</p><b class="text-xs text-brandGreen">KSh '+paid.toLocaleString()+'</b></div><div><p class="text-[9px] text-zinc-500">Remaining</p><b class="text-xs text-brandGold">KSh '+remaining.toLocaleString()+'</b></div></div><p class="text-[9px] text-zinc-500">Due date: '+loanText(l.repayment_due_date||'Not set')+'</p><div class="rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-1"><p class="text-[10px] font-bold text-brandGold">M-Pesa loan repayment</p><p class="text-[10px] text-zinc-200">Buy Goods Till: <b class="text-white">1483256</b></p><p class="text-[10px] text-zinc-200">Store number: <b class="text-white">1518815</b></p><p class="text-[9px] text-zinc-400">Pay the amount you intend to repay, then keep your M-Pesa transaction code. Zulvix-KE will update your loan and issue a receipt after the payment is verified and recorded.</p></div>'+(legacy>0?'<p class="text-[9px] text-amber-300">Previously recorded balance: KSh '+legacy.toLocaleString()+' (not itemized in the new receipt history).</p>':'')+'<div class="pt-1"><p class="text-[10px] font-bold text-white">Payment history</p>'+loanPaymentHistory(payments,l)+'</div></div>':'';
+   const financial=['disbursed','repaying','overdue','settled'].includes(status)?'<div class="mt-2 rounded-lg border border-zinc-700 bg-zinc-950/70 p-3 space-y-2"><div class="grid grid-cols-2 gap-2"><div><p class="text-[9px] text-zinc-500">Approved amount</p><b class="text-xs">KSh '+Number(l.approved_amount||0).toLocaleString()+'</b></div><div><p class="text-[9px] text-zinc-500">Total to repay</p><b class="text-xs">KSh '+total.toLocaleString()+'</b></div><div><p class="text-[9px] text-zinc-500">Recorded paid</p><b class="text-xs text-brandGreen">KSh '+paid.toLocaleString()+'</b></div><div><p class="text-[9px] text-zinc-500">Remaining</p><b class="text-xs text-brandGold">KSh '+remaining.toLocaleString()+'</b></div></div><p class="text-[9px] text-zinc-500">Due date: '+loanText(l.repayment_due_date||'Not set')+'</p>'+renderLoanRepaymentBox(l,remaining)+''+(legacy>0?'<p class="text-[9px] text-amber-300">Previously recorded balance: KSh '+legacy.toLocaleString()+' (not itemized in the new receipt history).</p>':'')+'<div class="pt-1"><p class="text-[10px] font-bold text-white">Payment history</p>'+loanPaymentHistory(payments,l)+'</div></div>':'';
    return '<div class="border border-zinc-700 bg-zinc-900/50 p-3 rounded-xl space-y-1"><div class="flex justify-between gap-2"><b class="text-sm">Loan application</b><span class="text-[10px] uppercase font-bold text-brandGold">'+loanText(status.replace(/_/g,' '))+'</span></div><p class="text-[10px] text-zinc-400">Requested: KSh '+Number(l.requested_amount||0).toLocaleString()+' • Approved: KSh '+Number(l.approved_amount||0).toLocaleString()+'</p><p class="text-[10px] text-zinc-500">Application ID: '+loanText(String(l.id||'').slice(0,8))+' • Requested period: '+Number(l.requested_period_days||0)+' days</p>'+extra+financial+renderLoanProgress(l)+'</div>';
   }).join('')||'<p class="text-xs text-zinc-500">No applications yet.</p>';
  }catch(e){host.textContent=e.message;}
@@ -3958,7 +4030,7 @@ function robotAnswer(topic){
   levels:'<strong class="text-brandGold">Asset Tiers:</strong><br>Zulvix-KE has 8 levels. Open Tiers to review available levels, costs and tap rewards. Paid levels 2–8 use the M-Pesa STK prompt. Enter your phone number, complete the Safaricom prompt and wait for the callback. Once payment is confirmed, the level unlocks automatically and the dashboard credit is applied. No manual confirmation code or Admin approval is needed for level activation. If payment is pending, do not pay again.'+robotActionLink('levels','Open Tiers here'),
   invite:'<strong class="text-brandGreen">Invite & Earn:</strong><br>Open the dashboard referral area, copy your personal invitation link and share it with someone who wants to register. Referral rewards are subject to the qualifying rules shown in your account.'+robotActionLink('invite','Open invitation link here'),
   support:'<strong class="text-brandGreen">Customer Support:</strong><br>Open your Profile support area, describe the issue and submit a support ticket. You can return to My Support Tickets to follow its status.'+robotActionLink('support','Open Support here'),
-  loan:'<strong class="text-brandGreen">Loan Center:</strong><br>Open Loan to apply and track your application. If a qualifying level is required, choose Level 2–8, enter your M-Pesa number and tap Send M-Pesa STK Prompt. Complete the Safaricom prompt. When Safaricom confirms payment, the level activates automatically and dashboard credit is applied; Admin approval is not required for level activation. Admin still reviews the loan application separately. Review any repayment terms carefully; loan approval and disbursement are separate steps.'+robotActionLink('loan','Open Loan Center here')
+  loan:'<strong class="text-brandGreen">Loan Center:</strong><br>Open Loan to apply and track your application. If a qualifying level is required, choose Level 2–8, enter your M-Pesa number and tap Send M-Pesa STK Prompt. Complete the Safaricom prompt. When Safaricom confirms payment, the level activates automatically and dashboard credit is applied; Admin approval is not required for level activation. To repay an active loan, enter the repayment amount and M-Pesa number in Loan Centre, then tap Send M-Pesa STK Prompt. The verified callback records the repayment and issues a receipt automatically. This repayment does not deduct from your Zulvix wallet or interrupt TAP ASSET. Admin still reviews the loan application separately. Loan approval and disbursement are separate steps.'+robotActionLink('loan','Open Loan Center here')
  };
  const labels={tap:'How tapping works',deposit:'How to deposit',withdraw:'How to withdraw',levels:'How tiers work',invite:'Invitation & bonus',support:'Customer Support',loan:'Loan applications and repayments'};
  robotAddMessage('<strong>'+labels[topic]+'</strong>',true);
