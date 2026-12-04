@@ -3425,6 +3425,8 @@ function openUpgradeModal(id,loanApplicationId=null){
  const status=document.getElementById('upgradePaymentStatus');
  if(status)status.textContent='You will receive an M-Pesa prompt. Enter your M-Pesa PIN to activate this level automatically.';
 
+ const actionButton=document.querySelector('#upgradeModal button[onclick="confirmUpgradeSubmission()"]');
+ if(actionButton){actionButton.disabled=false;actionButton.textContent='Send M-Pesa STK Prompt';}
  document
   .getElementById('upgradeModal')
   .classList.remove('hidden');
@@ -3504,7 +3506,7 @@ async function watchLevelActivation(activationId,loanApplicationId,level){
     if(status)status.textContent=activation.activation_status==='payment_failed'
      ?'The STK payment was not completed. You can try again.'
      :'Payment was received or checked, but this activation needs Support review. Do not pay again.';
-    if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
+    if(activation.activation_status==='payment_failed'&&button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
     if(activation.activation_status==='payment_failed')showToast('M-Pesa Payment Not Completed','The payment was cancelled or failed. No level was activated.',false);
     else showToast('Activation Needs Review','Do not make another payment. Please contact Zulvix-KE Support with your payment receipt.',false);
     return;
