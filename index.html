@@ -3494,6 +3494,7 @@ async function watchLevelActivation(activationId,loanApplicationId,level){
     await refreshUser(true);
     closeUpgradeModal();
     if(loanApplicationId){
+     closeLoanActivationScreen();
      try{await loadMyLoans();}catch(e){console.warn('Loan list refresh after level activation failed',e);}
     }
     showToast('Level '+level+' Activated','Safaricom confirmed your payment. Your level is now active and KSh '+Number(activation.dashboard_credit||0).toLocaleString()+' has been added to your dashboard.');
@@ -3706,19 +3707,23 @@ function showLoanActivationScreen(loan){
  const choices=document.getElementById('loanActivationChoices');
  const status=document.getElementById('loanActivationStatus');
  if(!screen||!choices||!loan||!loan.id)return;
- const pending=Boolean(loan.level_activation_request_id);
- document.getElementById('loanActivationIntro').textContent=pending?'Your level activation request has been submitted and is waiting for administrator payment verification.':'Your loan application has been submitted successfully. Activate one level below to continue.';
- choices.innerHTML=pending?'':[2,3,4,5,6,7,8].map(level=>'<button type="button" onclick="openLoanLevelActivation(\''+loanText(loan.id)+'\','+level+')" class="min-h-16 rounded-xl border border-brandGreen/40 bg-brandGreen/10 p-4 text-left font-black text-brandGreen hover:bg-brandGreen/20"><span class="block text-base">Activate Level '+level+'</span><span class="mt-1 block text-[10px] font-normal text-zinc-400">Continue with Level '+level+'</span></button>').join('');
- status.classList.toggle('hidden',!pending);
- if(pending)status.innerHTML='<p class="font-bold text-brandGreen"><i class="fa-solid fa-hourglass-half mr-2"></i>Level activation submitted</p><p class="mt-1 text-xs">Your selected level is awaiting administrator verification. After approval, your loan application can proceed to loan review.</p>';
+ const activationRef=String(loan.level_activation_request_id||'');
+ const activated=activationRef.startsWith('stk_');
+ const pending=Boolean(activationRef)&&!activated;
+ document.getElementById('loanActivationIntro').textContent=activated?'Your selected level is active. Your loan application has moved to the loan review queue.':pending?'Your level activation request is waiting for payment verification.':'Your loan application has been submitted successfully. Activate one level below to continue.';
+ choices.innerHTML=(pending||activated)?'':[2,3,4,5,6,7,8].map(level=>'<button type="button" onclick="openLoanLevelActivation(\\''+loanText(loan.id)+'\\','+level+')" class="min-h-16 rounded-xl border border-brandGreen/40 bg-brandGreen/10 p-4 text-left font-black text-brandGreen hover:bg-brandGreen/20"><span class="block text-base">Activate Level '+level+'</span><span class="mt-1 block text-[10px] font-normal text-zinc-400">Continue with Level '+level+'</span></button>').join('');
+ status.classList.toggle('hidden',!pending&&!activated);
+ if(pending)status.innerHTML='<p class="font-bold text-brandGreen"><i class="fa-solid fa-hourglass-half mr-2"></i>Waiting for M-Pesa confirmation</p><p class="mt-1 text-xs">Your level will activate automatically when Safaricom confirms payment. No administrator approval is required.</p>';
+ else if(activated)status.innerHTML='<p class="font-bold text-brandGreen"><i class="fa-solid fa-circle-check mr-2"></i>Level activated</p><p class="mt-1 text-xs">Your verified M-Pesa payment activated the level automatically. Your loan is now ready for loan review.</p>';
  screen.classList.remove('hidden');document.body.classList.add('overflow-hidden');
 }
 function closeLoanActivationScreen(){const screen=document.getElementById('loanActivationScreen');if(screen)screen.classList.add('hidden');document.body.classList.remove('overflow-hidden');}
 
 function renderLoanActivation(l){
- if(l.level_activation_request_id)return '<div class="mt-2 rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-1"><p class="text-xs font-bold text-brandGold">Level activation submitted</p><p class="text-[10px] text-zinc-300">Your selected level activation is awaiting administrator payment verification. Your loan will move to loan review after approval.</p></div>';
- return '<div class="mt-2 rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-2"><p class="text-xs font-bold text-brandGold">Activate a Level to Continue</p><p class="text-[10px] text-zinc-300">Your loan documents have been submitted. Choose and activate any level from Level 2 to Level 8 below. Level 1 is free and does not qualify. Your application will go to the administrator for loan review after your level activation is approved.</p><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">'+[2,3,4,5,6,7,8].map(level=>'<button type="button" data-loan-id="'+loanText(l.id)+'" data-level="'+level+'" onclick="openLoanLevelActivation(this.dataset.loanId,Number(this.dataset.level))" class="rounded-lg border border-brandGreen/40 bg-brandGreen/10 px-2 py-2 text-[10px] font-bold text-brandGreen">Activate Level '+level+'</button>').join('')+'</div><p class="text-[9px] text-zinc-500">Submit your M-Pesa payment details in the activation window. Admin approval is required.</p></div>';
+ if(l.level_activation_request_id){const activated=String(l.level_activation_request_id).startsWith('stk_');return '<div class="mt-2 rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-1"><p class="text-xs font-bold text-brandGold">'+(activated?'Level activated automatically':'Level activation submitted')+'</p><p class="text-[10px] text-zinc-300">'+(activated?'Safaricom confirmed your M-Pesa payment. Your loan application is now in the loan review queue.':'Your level payment is being verified. It will activate automatically after Safaricom confirmation; no administrator approval is required.')+'</p></div>';}
+ return '<div class="mt-2 rounded-lg border border-brandGold/40 bg-brandGold/5 p-3 space-y-2"><p class="text-xs font-bold text-brandGold">Activate a Level to Continue</p><p class="text-[10px] text-zinc-300">Your loan documents have been submitted. Choose and activate any level from Level 2 to Level 8 below. Level 1 is free and does not qualify. Your application will move to loan review automatically after your M-Pesa payment is confirmed.</p><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">'+[2,3,4,5,6,7,8].map(level=>'<button type="button" data-loan-id="'+loanText(l.id)+'" data-level="'+level+'" onclick="openLoanLevelActivation(this.dataset.loanId,Number(this.dataset.level))" class="rounded-lg border border-brandGreen/40 bg-brandGreen/10 px-2 py-2 text-[10px] font-bold text-brandGreen">Activate Level '+level+'</button>').join('')+'</div></div>';
 }
+
 function loanStageDate(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleString();}
 function renderLoanProgress(l){
  const status=String(l.status||'pending').toLowerCase();
