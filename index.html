@@ -211,6 +211,54 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
 }
 </style>
 
+<style id="zulvix-v3-design">
+:root{color-scheme:light;--z-blue:#2563eb;--z-line:#e5eaf3;--z-bg:#f4f7fc}
+html,body{background:#f4f7fc!important;color:#172033!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+body{background:linear-gradient(180deg,#f8faff 0%,#eef3fb 100%)!important}
+header{background:rgba(255,255,255,.96)!important;color:#172033!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 5px 22px rgba(30,64,175,.06);backdrop-filter:blur(16px)}
+header h1,.text-brandGreen,.text-brandGold{color:#2563eb!important}
+header p{color:#64748b!important}
+header button{background:#f1f5fb!important;color:#2563eb!important;border:1px solid #e1e8f4!important}
+main{max-width:1240px!important;color:#172033}
+.bg-brandCard{background:#fff!important}
+.bg-brandDark{background:#f4f7fc!important}
+.bg-zinc-900{background:#f3f6fb!important}
+.bg-zinc-800{background:#eaf0f8!important}
+.text-white{color:#172033!important}
+.text-zinc-300{color:#475569!important}.text-zinc-400,.text-zinc-500{color:#64748b!important}
+.border-zinc-800,.border-zinc-700{border-color:#e2e8f0!important}
+.bg-brandGreen{background:#2563eb!important}.bg-brandGold{background:#dbeafe!important}
+.border-brandGreen,.border-brandGold{border-color:#bfdbfe!important}
+[class*="bg-brandGreen/"],[class*="bg-brandGold/"]{background:rgba(37,99,235,.09)!important}
+[class*="border-brandGreen"],[class*="border-brandGold"]{border-color:#d6e4fa!important}
+button{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}button:active{transform:scale(.98)}
+main .rounded-2xl,main .rounded-xl{border-radius:20px!important}
+#tab-dashboard>div:first-child{background:linear-gradient(135deg,#fff 0%,#edf4ff 100%)!important;border:1px solid #dbe7fb!important}
+#dashBalance,#walletTotalBalance{color:#1d4ed8!important}
+nav.fixed.bottom-0{background:rgba(255,255,255,.97)!important;border-top:1px solid #e2e8f0!important;box-shadow:0 -8px 28px rgba(30,64,175,.08);backdrop-filter:blur(18px)}
+nav.fixed.bottom-0 button{color:#64748b!important}
+#topMenuPanel:not(.hidden){background:#f4f7fc!important}
+#topMenuPanel>div:first-child,#topMenuPanel>div:nth-child(2){background:#fff!important;border-color:#e2e8f0!important}
+#topMenuPanel button{color:#172033!important}
+#notificationToast{background:#fff!important;border-color:#bfdbfe!important;color:#172033!important;box-shadow:0 18px 50px rgba(15,23,42,.16)}
+#notificationToast h5{color:#172033!important}
+#robotAssistButton{background:linear-gradient(145deg,#dbeafe,#2563eb)!important;color:#fff!important;border:4px solid #fff;box-shadow:0 12px 32px rgba(37,99,235,.28)!important}
+#robotAssistButton i{font-size:0!important}
+#robotAssistButton:before{content:"";width:27px;height:24px;background:linear-gradient(145deg,#fff,#dbeafe);border:2px solid #2563eb;border-radius:10px;position:absolute;top:11px;left:11px;box-shadow:0 4px 0 #93c5fd}
+#robotAssistButton:after{content:"••";letter-spacing:3px;font-size:12px;font-weight:900;color:#2563eb;position:absolute;top:14px;left:17px}
+#robotAssistModal>div{background:#fff!important;border:1px solid #dbeafe!important;border-radius:26px!important;box-shadow:0 24px 80px rgba(15,23,42,.25)!important}
+#robotAssistModal>div>div:first-child{background:#f2f7ff;border-color:#e2e8f0!important}
+#robotAssistModal #robotMessages>div{background:#f2f7ff!important;border:1px solid #dbeafe!important;color:#334155!important;border-radius:18px!important}
+#robotAssistModal .bg-zinc-900{background:#eff6ff!important;border-color:#dbeafe!important}
+#robotAssistModal button{border-radius:13px}.fa-robot{color:#2563eb!important}
+input,select,textarea{background:#f8fafc!important;color:#172033!important;border-color:#dbe3ef!important;border-radius:12px!important}
+input::placeholder,textarea::placeholder{color:#94a3b8!important}
+#authWrapper{background:#eef4ff!important}
+#authWrapper>div{background:#fff!important;border:1px solid #dbeafe!important;box-shadow:0 24px 70px rgba(30,64,175,.12)!important}
+#authWrapper h1{color:#1d4ed8!important}
+@media(min-width:768px){#tab-dashboard:not(.hidden){gap:22px}#tab-dashboard>div:first-child{grid-column:1/-1;padding:26px!important}#tab-dashboard>div:first-child #dashBalance{font-size:32px}}
+@media(max-width:767px){main.flex-grow.max-w-lg{padding:14px 14px calc(104px + env(safe-area-inset-bottom))!important}header{padding:12px 14px!important}#robotAssistButton{right:14px;bottom:calc(76px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-brandGreen selection:text-black">
@@ -1243,7 +1291,7 @@ class="p-4 max-h-72 overflow-y-auto space-y-3">
 
 <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-300">
 
-Hello! 🤖 I'm Robot Assist.
+Hello, Zulvix Assistant. How can I help you?
 
 I can help you understand:
 
