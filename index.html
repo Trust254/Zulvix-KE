@@ -3087,9 +3087,9 @@ function robotShowHelpTopic(id){
  const item=robotHelpTopics.find(topic=>topic.id===id);
  if(!item)return;
  robotAddMessage(item.title,true);
- const actions={loan:'loan',deposit:'deposit',withdraw:'withdraw',support:'support',growth:'wallet',statement:'wallet',receipt:'loan',levels:'levels',invite:'invite',tap:'tap',notifications:'profile',login:'profile',security:'profile',data:'profile'};
+ const actions={loan:'loan',deposit:'deposit',withdraw:'withdraw',support:'support',growth:'growth',statement:'wallet',receipt:'loan',levels:'levels',invite:'invite',tap:'tap',notifications:'profile',login:'profile',security:'profile',data:'profile'};
  const action=actions[id];
- robotAddMessage(item.answer+(action?robotActionLink(action,({tap:'Open TAP ASSET here',deposit:'Open Deposit here',withdraw:'Open Withdraw here',levels:'Open Tiers here',invite:'Open invitation link here',support:'Open Support here',loan:'Open Loan Center here',wallet:'Open Wallet here',profile:'Open Profile here'})[action]):''));
+ robotAddMessage(item.answer+(action?robotActionLink(action,({tap:'Open TAP ASSET here',deposit:'Open Deposit here',withdraw:'Open Withdraw here',levels:'Open Tiers here',invite:'Open invitation link here',support:'Open Support here',loan:'Open Loan Center here',wallet:'Open Wallet here',profile:'Open Profile here',growth:'Open Business Growth Fund here'})[action]):''));
 }
 
 /* =========================================================
@@ -4001,7 +4001,8 @@ function robotNavigate(destination){
   support:()=>{switchTab('profile');const el=document.getElementById('mySupportTicketsList');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},
   loan:()=>switchTab('loans'),
   wallet:()=>switchTab('wallet'),
-  profile:()=>switchTab('profile')
+  profile:()=>switchTab('profile'),
+  growth:()=>{switchTab('dashboard');const el=document.getElementById('growthHubSection');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}
  };
  if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in to open this section.',false);
  if(!actions[destination])return showToast('Section unavailable','Please use the app navigation to open this feature.',false);
