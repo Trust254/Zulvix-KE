@@ -4008,7 +4008,7 @@ function robotNavigate(destination){
  actions[destination]();
 }
 function robotActionLink(destination,label){
- return '<button type="button" onclick="robotNavigate(\\''+destination+'\\')" class="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 font-bold text-black shadow hover:bg-emerald-400"><i class="fa-solid fa-arrow-right"></i>'+label+'</button>';
+ return "<button type=\"button\" onclick=\"robotNavigate('"+destination+"')\" class=\"mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 font-bold text-black shadow hover:bg-emerald-400\"><i class=\"fa-solid fa-arrow-right\"></i>"+label+"</button>";
 }
 function robotAnswer(topic){
  const answers={
