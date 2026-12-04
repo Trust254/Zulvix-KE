@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07110c"><title>Zulvix-KE | Loan Management Centre</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{color-scheme:dark}body{background:#07110c;color:#f4f7f5;font-family:system-ui,-apple-system,sans-serif}
+.card{background:#101b15;border:1px solid #26362c;border-radius:16px}
+.field{width:100%;background:#080f0b;border:1px solid #34463a;border-radius:9px;padding:10px;color:#fff;font-size:13px}
+.btn{border-radius:9px;padding:10px 12px;font-size:12px;font-weight:750}
+.green{background:#00e887;color:#03140b}.muted{background:#26342b;color:#fff}.red{background:#542326;color:#ffd9d9}.gold{background:#e9bd32;color:#171200}
+.small{font-size:11px;color:#9caea2}.pill{font-size:10px;border:1px solid #405347;border-radius:999px;padding:3px 8px;color:#c9d7ce}
+section[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-20 border-b border-emerald-900/60 bg-[#07110c]/95 backdrop-blur">
+ <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+  <div><p class="text-[10px] tracking-[.2em] uppercase text-emerald-400 font-bold">Zulvix-KE • Administration</p><h1 class="font-black text-lg">Loan Management Centre</h1></div>
+  <button id="logoutBtn" class="btn muted hidden" onclick="logout()">Sign out</button>
+ </div>
+</header>
+<main class="max-w-6xl mx-auto p-4 pb-12">
+ <section id="loginView" class="max-w-md mx-auto mt-10 card p-5 space-y-4">
+  <div><h2 class="font-bold text-xl">Administrator access</h2><p class="small mt-1">Use your existing Zulvix-KE administrator account. No separate borrower account is created.</p></div>
+  <label class="block text-xs text-slate-300">Administrator email<input id="email" type="email" autocomplete="username" class="field mt-1"></label>
+  <label class="block text-xs text-slate-300">Administrator password<input id="password" type="password" autocomplete="current-password" class="field mt-1"></label>
+  <button class="btn green w-full" onclick="login()">Sign in securely</button><p id="loginMessage" class="small" role="status"></p>
+ </section>
+ <section id="appView" hidden class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-xl">Loan operations</h2><p class="small">Connected to the existing Zulvix-KE loan records and protected admin endpoints.</p></div><button class="btn muted" onclick="loadLoans()">↻ Refresh records</button></div>
+  <div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+  <div class="card p-3 flex flex-col md:flex-row gap-2">
+   <input id="search" class="field flex-1" placeholder="Search borrower, mobile or loan ID" oninput="renderLoans()">
+   <select id="statusFilter" class="field md:max-w-52" onchange="renderLoans()"><option value="all">All loan statuses</option><option>pending</option><option>awaiting_level_activation</option><option>approved</option><option>accepted</option><option>disbursed</option><option>repaying</option><option>overdue</option><option>settled</option><option>rejected</option></select>
+  </div>
+  <div id="loanList" class="space-y-3"><div class="card p-4 small">Loading loan records…</div></div>
+ </section>
+</main>
+<script>
+const API='https://zulvix-ke-backend.onrender.com';
+const ADMIN_TOKEN_KEY='zulvix_admin_token';
+let loans=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'KSh '+Number(v||0).toLocaleString('en-KE',{maximumFractionDigits:2});
+async function request(path,options={}){
+ const adminPath=path.startsWith('/api/admin/');
+ const token=adminPath?localStorage.getItem(ADMIN_TOKEN_KEY):null;
+ const headers={'Content-Type':'application/json',...(options.headers||{})};
+ if(token)headers.Authorization='Bearer '+token;
+ const response=await fetch(API+path,{...options,headers});
+ const data=await response.json().catch(()=>({message:'Invalid server response.'}));
+ if(!response.ok)throw new Error(data.message||'Request failed ('+response.status+').');
+ return data;
+}
+function showApp(on){$('loginView').hidden=on;$('appView').hidden=!on;$('logoutBtn').classList.toggle('hidden',!on);}
+function logout(){localStorage.removeItem(ADMIN_TOKEN_KEY);loans=[];showApp(false);$('password').value='';$('loginMessage').textContent='Signed out.';}
+async function login(){
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password){$('loginMessage').textContent='Enter your administrator email and password.';return;}
+ $('loginMessage').textContent='Checking administrator access…';
+ try{const d=await request('/api/admin/login',{method:'POST',body:JSON.stringify({email,password})});if(!d.token)throw new Error('The server did not return an administrator session.');localStorage.setItem(ADMIN_TOKEN_KEY,d.token);$('password').value='';showApp(true);await loadLoans();}
+ catch(e){$('loginMessage').textContent=e.message;}
+}
+async function loadLoans(){
+ $('loanList').innerHTML='<div class="card p-4 small">Loading existing loan records…</div>';
+ try{const d=await request('/api/admin/loans');loans=Array.isArray(d.loans)?d.loans:[];renderStats();renderLoans();}
+ catch(e){if(/authentication|required|expired|invalid/i.test(e.message)){localStorage.removeItem(ADMIN_TOKEN_KEY);showApp(false);$('loginMessage').textContent='Your administrator session expired. Please sign in again.';}$('loanList').innerHTML='<div class="card p-4 text-sm text-red-300">'+esc(e.message)+'</div>';}
+}
+function renderStats(){
+ const total=loans.length,open=loans.filter(x=>['pending','awaiting_level_activation','approved','accepted','disbursed','repaying','overdue'].includes(x.status)).length;
+ const outstanding=loans.reduce((s,x)=>s+Math.max(0,Number(x.total_repayment||0)-Number(x.repaid_amount||0)),0);
+ const overdue=loans.filter(x=>x.status==='overdue').length;
+ $('stats').innerHTML=[['All records',total],['Open loans',open],['Outstanding',money(outstanding)],['Overdue cases',overdue]].map(([a,b])=>'<div class="card p-3"><p class="small">'+a+'</p><p class="font-black text-lg mt-1">'+b+'</p></div>').join('');
+}
+function photo(url,label){return url?'<a class="block" target="_blank" rel="noopener" href="'+esc(url)+'"><img class="w-full h-24 object-cover rounded-lg border border-slate-700" src="'+esc(url)+'" alt="'+esc(label)+'"><span class="small">'+esc(label)+' ↗</span></a>':'<span class="small">'+esc(label)+': unavailable</span>';}
+function renderLoans(){
+ const q=$('search').value.trim().toLowerCase(),filter=$('statusFilter').value;
+ const list=loans.filter(l=>{
+  const u=l.user||{},hay=[u.name,u.mobile,u.phone,l.applicant_mobile,l.id,l.status].join(' ').toLowerCase();
+  return (filter==='all'||l.status===filter)&&(!q||hay.includes(q));
+ });
+ if(!list.length){$('loanList').innerHTML='<div class="card p-5 text-center small">No matching loan records.</div>';return;}
+ $('loanList').innerHTML=list.map(card).join('');
+}
+function card(l){
+ const u=l.user||{},paid=Number(l.repaid_amount||0),total=Number(l.total_repayment||0),balance=Math.max(0,total-paid),id=esc(l.id);
+ const gs=[1,2].map(slot=>{const g=(l.guarantor_confirmations||[]).find(x=>Number(x.guarantor_slot)===slot)||{};return '<div class="rounded-xl border border-slate-700 p-3 space-y-1"><div class="flex justify-between"><b class="text-xs">Guarantor '+slot+'</b><span class="pill">'+esc(g.status||'not recorded')+'</span></div><p class="small">'+esc(slot===1?l.guarantor1_name:l.guarantor2_name)+' • '+esc(slot===1?l.guarantor1_mobile:l.guarantor2_mobile)+'</p>'+(l.guarantor_confirmation_required&&['pending','awaiting_level_activation'].includes(l.status)?'<div class="space-y-1"><input class="field" id="gname-'+id+'-'+slot+'" placeholder="Guarantor name" value="'+esc((slot===1?l.guarantor1_name:l.guarantor2_name)||'')+'"><input class="field" id="gmobile-'+id+'-'+slot+'" placeholder="Mobile number" value="'+esc((slot===1?l.guarantor1_mobile:l.guarantor2_mobile)||'')+'"><button class="btn gold w-full" onclick="resendGuarantor(\''+id+'\','+slot+')">Resend / replace request by SMS</button>'+(g.status!=='confirmed'?'<button class="btn muted w-full" onclick="manualGuarantor(\''+id+'\','+slot+')">Record independently verified consent</button>':'')+'</div>':'')+'</div>';}).join('');
+ const action=l.status==='pending'?'<div class="border-t border-slate-700 pt-3 space-y-2"><b class="text-xs">Review application</b><div class="grid sm:grid-cols-3 gap-2"><input class="field" id="amount-'+id+'" type="number" min="1" max="'+Number(l.requested_amount||0)+'" placeholder="Approved amount" value="'+Number(l.requested_amount||0)+'"><input class="field" id="total-'+id+'" type="number" min="1" placeholder="Total repayment"><input class="field" id="due-'+id+'" type="date"></div><input class="field" id="note-'+id+'" placeholder="Admin note (optional)"><div class="grid grid-cols-2 gap-2"><button class="btn green" onclick="review(\''+id+'\',\'approved\')">Prepare loan offer</button><button class="btn red" onclick="review(\''+id+'\',\'rejected\')">Reject application</button></div></div>':l.status==='accepted'?'<div class="border-t border-slate-700 pt-3 space-y-2"><p class="small">Confirm only after the external loan disbursement has actually been sent.</p><input class="field" id="ref-'+id+'" placeholder="Disbursement reference (optional)"><button class="btn green w-full" onclick="disburse(\''+id+'\')">Confirm disbursement recorded</button></div>':['disbursed','repaying','overdue'].includes(l.status)?'<div class="border-t border-slate-700 pt-3 space-y-2"><b class="text-xs">Outstanding: '+money(balance)+'</b><input class="field" id="pay-'+id+'" type="number" min="0.01" max="'+balance+'" step="0.01" placeholder="Payment amount"><select class="field" id="method-'+id+'"><option value="mpesa">M-Pesa</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select><input class="field" id="payref-'+id+'" maxlength="120" placeholder="M-Pesa transaction reference / receipt reference"><input class="field" id="paydate-'+id+'" type="date"><textarea class="field" id="paynote-'+id+'" maxlength="500" placeholder="Notes (optional)"></textarea><button class="btn gold w-full" onclick="recordPayment(\''+id+'\')">Record confirmed payment & issue receipt</button><p class="small">Manual recording only. Do not record a payment until funds are confirmed received. Borrower STK repayments remain processed by the existing system.</p></div>':'';
+ const overdue=l.status==='overdue'?'<div class="border-t border-red-900 pt-3 space-y-2"><b class="text-xs text-red-300">Overdue follow-up</b><textarea class="field" id="overdue-'+id+'" maxlength="1000" placeholder="Record contact attempt, borrower response or resolution plan">'+esc(l.overdue_resolution_note||'')+'</textarea><button class="btn red w-full" onclick="saveOverdue(\''+id+'\')">Save follow-up note</button><p class="small">'+(l.overdue_reviewed_at?'Last reviewed '+esc(l.overdue_reviewed_at)+' by '+esc(l.overdue_reviewed_by||'Admin'):'Not yet reviewed')+'</p></div>':'';
+ const payments=(l.repayments||[]).map(p=>'<div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 py-2 text-xs"><span>'+esc(p.receipt_number||'Payment')+' • '+esc(p.payment_method||'')+' • '+esc(p.payment_reference||'')+'</span><b>'+money(p.amount)+'</b></div>').join('')||'<p class="small">No recorded loan repayments.</p>';
+ const schedule=(l.installments||[]).map(x=>'<div class="text-[10px] text-slate-300">'+esc(x.due_date)+' • '+money(x.amount)+' • paid '+money(x.paid_amount)+' • '+esc(x.status)+'</div>').join('');
+ const reminders=(l.reminder_logs||[]).map(x=>'<div class="text-[10px] text-slate-400">'+esc(x.reminder_kind)+' / '+esc(x.channel)+' / '+esc(x.delivery_status)+' / '+esc(x.due_date)+'</div>').join('');
+ return '<article class="card p-4 space-y-3"><div class="flex flex-wrap justify-between gap-2"><div><b>'+esc(u.name||'Borrower')+'</b><p class="small">'+esc(u.mobile||u.phone||l.applicant_mobile||'')+'</p><p class="small break-all">Loan ID: '+id+'</p></div><span class="pill">'+esc(l.status)+'</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs"><div><p class="small">Requested</p><b>'+money(l.requested_amount)+'</b></div><div><p class="small">Approved</p><b>'+money(l.approved_amount)+'</b></div><div><p class="small">Total repayment</p><b>'+money(total)+'</b></div><div><p class="small">Outstanding</p><b class="text-amber-300">'+money(balance)+'</b></div></div><div class="grid sm:grid-cols-2 gap-2 text-xs"><p><span class="small">Due date:</span> '+esc(l.repayment_due_date||'Not set')+'</p><p><span class="small">Requested term:</span> '+esc(l.requested_period_days||'—')+' days</p><p><span class="small">Applicant:</span> '+esc(l.applicant_mobile||'—')+'</p><p><span class="small">Purpose:</span> '+esc(l.purpose||'—')+'</p></div><div class="grid grid-cols-3 gap-2">'+photo(l.identity_photos?.id_front,'ID front')+photo(l.identity_photos?.id_back,'ID back')+photo(l.identity_photos?.face_photo,'Selfie')+'</div><div class="grid md:grid-cols-2 gap-2">'+gs+'</div>'+action+overdue+'<details class="border-t border-slate-700 pt-3"><summary class="text-xs font-bold cursor-pointer">Repayment history ('+(l.repayments||[]).length+')</summary>'+payments+'</details><details><summary class="text-xs font-bold cursor-pointer">Installments & reminders</summary>'+schedule+reminders+'</details></article>';
+}
+async function review(id,decision){
+ let body={decision};
+ if(decision==='approved'){
+  body.approved_amount=Number($('amount-'+id).value);body.total_repayment=Number($('total-'+id).value);body.repayment_due_date=$('due-'+id).value;body.admin_note=$('note-'+id).value.trim();
+  if(!body.approved_amount||!body.total_repayment||!body.repayment_due_date){alert('Enter approved amount, total repayment and due date.');return;}
+ }else{body.rejection_reason=(prompt('Reason for rejecting this application:')||'').trim();if(!body.rejection_reason)return;}
+ if(!confirm(decision==='approved'?'Prepare this loan offer for the borrower to review and accept?':'Reject this loan application?'))return;
+ try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/review',{method:'PATCH',body:JSON.stringify(body)});alert(d.message||'Saved.');await loadLoans();}catch(e){alert(e.message);}
+}
+async function disburse(id){if(!confirm('Confirm the loan funds have already been sent externally? This records disbursement and does not move wallet money.'))return;try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/disburse',{method:'POST',body:JSON.stringify({reference:$('ref-'+id).value.trim()})});alert(d.message);await loadLoans();}catch(e){alert(e.message);}}
+async function recordPayment(id){
+ const amount=Number($('pay-'+id).value),reference=$('payref-'+id).value.trim();
+ if(!amount||amount<=0||!reference){alert('Enter a valid amount and payment reference.');return;}
+ if(!confirm('Have you independently confirmed receipt of this payment? Only continue if funds have actually been received.'))return;
+ const body={amount,payment_method:$('method-'+id).value,payment_reference:reference,payment_date:$('paydate-'+id).value||null,notes:$('paynote-'+id).value.trim()};
+ try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/repayments',{method:'POST',body:JSON.stringify(body)});alert(d.message||'Payment recorded. Receipt '+(d.payment?.receipt_number||''));await loadLoans();}catch(e){alert(e.message);}
+}
+async function saveOverdue(id){const note=$('overdue-'+id).value.trim();if(!note){alert('Enter a follow-up note.');return;}try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/overdue-review',{method:'PATCH',body:JSON.stringify({note})});alert(d.message);await loadLoans();}catch(e){alert(e.message);}}
+async function manualGuarantor(id,slot){const note=(prompt('Only after speaking directly with this guarantor and receiving clear consent, record how you verified it (minimum 20 characters):')||'').trim();if(note.length<20){alert('A verification note of at least 20 characters is required.');return;}if(!confirm('Confirm that you personally verified this guarantor\'s consent?'))return;try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/guarantors/'+slot+'/verify-manual',{method:'POST',body:JSON.stringify({note})});alert(d.message);await loadLoans();}catch(e){alert(e.message);}}
+async function resendGuarantor(id,slot){const name=$('gname-'+id+'-'+slot).value.trim(),mobile=$('gmobile-'+id+'-'+slot).value.trim();if(!name||!mobile){alert('Enter the guarantor name and mobile number.');return;}if(!confirm('Send a new confirmation link by SMS to '+mobile+'?'))return;try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/guarantors/'+slot+'/resend',{method:'POST',body:JSON.stringify({name,mobile})});alert(d.message);await loadLoans();}catch(e){alert(e.message);}}
+async function start(){const token=localStorage.getItem(ADMIN_TOKEN_KEY);if(!token)return;try{await request('/api/admin/dashboard');showApp(true);await loadLoans();}catch{localStorage.removeItem(ADMIN_TOKEN_KEY);showApp(false);}}
+start();
+</script>
+</body></html>
