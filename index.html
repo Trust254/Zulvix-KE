@@ -599,6 +599,19 @@ class="text-xl font-black text-white">
  <div class="flex justify-between items-center gap-2"><div><h3 class="text-sm font-bold text-white">Activity Timeline</h3><p class="text-[10px] text-zinc-500">Your latest account updates in one place</p></div><button onclick="loadUserNotifications()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
  <div id="memberActivityTimelineList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your activity.</p></div>
 </div>
+
+<div id="dailyGiftCard" class="bg-brandCard border border-brandGold/40 rounded-xl p-4 space-y-3">
+ <div class="flex items-center justify-between gap-2"><div><p class="text-[10px] uppercase tracking-wider text-brandGold font-bold">Daily member reward</p><h3 class="text-sm font-black">Safaricom Airtime Scratch Card</h3><p class="text-[10px] text-zinc-400">Three gifts are allocated automatically each day to eligible active members. Resets at midnight Kenya time.</p></div><span class="text-2xl">🎁</span></div>
+ <p id="dailyGiftStatus" class="text-xs text-zinc-300">Check whether today's gift is available for your account.</p>
+ <button id="dailyGiftCheckButton" onclick="loadDailyVoucherReward()" class="w-full rounded-lg bg-brandGold text-black font-bold py-2.5 text-xs">Check today's gift</button>
+ <div id="dailyGiftScratchArea" class="hidden rounded-xl border border-dashed border-brandGold/60 bg-zinc-950 p-3 space-y-2">
+  <p class="text-[10px] text-brandGold font-bold uppercase">Your scratch card</p>
+  <p id="dailyGiftAmount" class="text-sm font-bold text-white"></p>
+  <button id="dailyGiftRevealButton" onclick="revealDailyVoucher()" class="w-full rounded-lg bg-brandGreen text-black font-black py-3 text-xs">Scratch to reveal airtime PIN</button>
+  <div id="dailyGiftPinArea" class="hidden space-y-2"><p class="text-[10px] text-zinc-400">Your Safaricom airtime PIN</p><p id="dailyGiftPin" class="text-xl tracking-widest font-black text-brandGold break-all select-all"></p><p class="text-[10px] text-zinc-300">Dial <b>*141*PIN#</b> from your Safaricom line. This voucher is locked to your account and cannot be allocated again.</p></div>
+ </div>
+</div>
+
 <div class="bg-brandCard border border-zinc-800 rounded-xl p-3 space-y-3">
  <div class="flex justify-between items-start gap-2">
   <div><div class="flex items-center gap-2"><h3 class="text-sm font-bold text-white">Notification Centre</h3><span id="notificationUnreadBadge" class="hidden rounded-full bg-brandGreen px-2 py-0.5 text-[9px] font-black text-black">0 unread</span></div><p class="text-[10px] text-zinc-500">Official account updates and announcements</p></div>
@@ -1705,6 +1718,7 @@ Payouts
 <button onclick="switchAdminTab('complaints')" id="adm-tab-complaints" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">
 Support
 </button>
+<button onclick="switchAdminTab('vouchers')" id="adm-tab-vouchers" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Daily Vouchers</button>
 <button onclick="switchAdminTab('broadcast')" id="adm-tab-broadcast" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">
 Broadcast
 </button>
@@ -1828,6 +1842,18 @@ class="space-y-2 max-h-60 overflow-y-auto">
  <div id="adminSystemHealthResults" class="space-y-2"><p class="text-xs text-zinc-500">Select System Health to run checks.</p></div>
  <p id="adminSystemHealthCheckedAt" class="text-[9px] text-zinc-500"></p>
 </div>
+
+<div id="adm-section-vouchers" class="hidden space-y-3">
+ <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">Daily Airtime Voucher Manager</h4><button onclick="loadAdminVouchers()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+ <p class="text-[10px] text-zinc-400">Add Safaricom airtime voucher PINs here. The system allocates a maximum of three vouchers per day automatically. PINs are masked in inventory and only shown to the winning member after scratching.</p>
+ <div class="grid grid-cols-2 gap-2"><input id="voucherAmountInput" type="number" min="1" max="10000" step="1" placeholder="Amount (KSh)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs"><input id="voucherPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Safaricom voucher PIN" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs"></div>
+ <button onclick="addAdminVoucher()" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg text-xs">Add voucher to inventory</button>
+ <p id="voucherAdminMessage" class="text-[10px] text-zinc-400"></p>
+ <div id="voucherAdminStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+ <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 space-y-2"><div class="flex justify-between"><b class="text-xs">Today's winners</b><span id="voucherCycleCount" class="text-[10px] text-brandGold">0 / 3 allocated</span></div><div id="voucherWinnersList" class="space-y-2"><p class="text-[10px] text-zinc-500">Refresh to load today's winners.</p></div></div>
+ <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3 space-y-2"><b class="text-xs">Voucher inventory</b><div id="voucherInventoryList" class="space-y-2"><p class="text-[10px] text-zinc-500">Refresh to load voucher inventory.</p></div></div>
+</div>
+
 <div id="adm-section-broadcast" class="hidden space-y-2">
 <h4 class="text-xs font-bold uppercase">Broadcast Centre</h4>
 <p class="text-[10px] text-zinc-400">Send an in-app announcement to all registered users.</p>
@@ -2246,6 +2272,87 @@ async function api(path,options={}){
 
 }
 
+
+
+/* =========================================================
+   DAILY AIRTIME SCRATCH CARD
+========================================================= */
+let dailyVoucherAwardId = null;
+async function loadDailyVoucherReward(){
+ const status=document.getElementById('dailyGiftStatus');
+ const check=document.getElementById('dailyGiftCheckButton');
+ const scratch=document.getElementById('dailyGiftScratchArea');
+ if(!appState.isLoggedIn){status.textContent='Sign in to check your daily gift.';return;}
+ check.disabled=true;check.textContent='Checking...';status.textContent='Checking today’s reward allocation...';
+ try{
+  const data=await api('/api/rewards/daily');
+  dailyVoucherAwardId=data.award?.id||null;
+  if(data.award){
+   document.getElementById('dailyGiftAmount').textContent='You have won KSh '+Number(data.award.amount_kes||0).toLocaleString('en-KE')+' airtime.';
+   scratch.classList.remove('hidden');
+   document.getElementById('dailyGiftPinArea').classList.add('hidden');
+   document.getElementById('dailyGiftRevealButton').classList.remove('hidden');
+   document.getElementById('dailyGiftRevealButton').disabled=false;
+   status.textContent='Congratulations! Your daily gift is reserved for you. Scratch to reveal your PIN.';
+   check.classList.add('hidden');
+  }else{
+   scratch.classList.add('hidden');
+   status.textContent=data.message||'No gift is available right now.';
+   check.textContent='Check again';
+   check.classList.remove('hidden');
+  }
+ }catch(error){status.textContent=error.message||'Could not check your daily gift.';check.textContent='Try again';}
+ finally{check.disabled=false;}
+}
+async function revealDailyVoucher(){
+ if(!dailyVoucherAwardId)return;
+ const button=document.getElementById('dailyGiftRevealButton');
+ button.disabled=true;button.textContent='Revealing...';
+ try{
+  const data=await api('/api/rewards/daily/reveal',{method:'POST',body:JSON.stringify({award_id:dailyVoucherAwardId})});
+  document.getElementById('dailyGiftPin').textContent=data.pin;
+  document.getElementById('dailyGiftPinArea').classList.remove('hidden');
+  document.getElementById('dailyGiftAmount').textContent='KSh '+Number(data.amount_kes||0).toLocaleString('en-KE')+' Safaricom airtime';
+  button.textContent='PIN revealed';
+  button.classList.add('hidden');
+ }catch(error){button.disabled=false;button.textContent='Try scratching again';showToast('Scratch card',error.message||'Could not reveal the PIN.',false);}
+}
+
+/* =========================================================
+   ADMIN DAILY VOUCHER INVENTORY
+========================================================= */
+function voucherAdminMoney(v){return 'KSh '+Number(v||0).toLocaleString('en-KE');}
+async function loadAdminVouchers(){
+ const list=document.getElementById('voucherInventoryList');
+ if(!list)return;
+ list.innerHTML='<p class="text-[10px] text-zinc-400">Loading voucher inventory...</p>';
+ try{
+  const data=await api('/api/admin/vouchers');
+  const counts=data.counts||{};
+  document.getElementById('voucherAdminStats').innerHTML=[
+   ['Available',counts.available||0],['Assigned',counts.assigned||0],['Revealed',counts.revealed||0],['Void',counts.void||0]
+  ].map(([label,value])=>'<div class="rounded-lg bg-zinc-950 p-2"><p class="text-[9px] text-zinc-400">'+label+'</p><b class="text-lg text-brandGreen">'+value+'</b></div>').join('');
+  document.getElementById('voucherCycleCount').textContent=Number(data.assigned_today||0)+' / 3 allocated • '+data.cycle_date;
+  const winners=document.getElementById('voucherWinnersList');
+  winners.innerHTML=data.winners?.length?data.winners.map(w=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>Winner '+w.slot+': '+escapeVoucherText(w.member_name)+'</b><p class="text-zinc-500">'+escapeVoucherText(w.mobile)+' • '+escapeVoucherText(w.status)+'</p></div><span class="text-brandGold">'+(w.revealed_at?'Scratched':'Waiting')+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No winners allocated today yet.</p>';
+  list.innerHTML=data.inventory?.length?data.inventory.map(v=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>'+voucherAdminMoney(v.amount_kes)+'</b><p class="text-zinc-500">PIN '+v.pin_masked+' • '+escapeVoucherText(v.created_at||'')+'</p></div><span class="'+(v.status==='available'?'text-emerald-400':v.status==='revealed'?'text-brandGold':'text-zinc-400')+'">'+escapeVoucherText(v.status)+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No vouchers have been added.</p>';
+ }catch(error){list.innerHTML='<p class="text-[10px] text-red-400">'+escapeVoucherText(error.message)+'</p>';}
+}
+function escapeVoucherText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function addAdminVoucher(){
+ const amount=Number(document.getElementById('voucherAmountInput').value);
+ const pin=document.getElementById('voucherPinInput').value.trim();
+ const message=document.getElementById('voucherAdminMessage');
+ if(!Number.isInteger(amount)||amount<1||!/^\d{8,32}$/.test(pin.replace(/\s+/g,''))){message.textContent='Enter a whole KSh amount and a valid numeric Safaricom voucher PIN.';return;}
+ message.textContent='Adding voucher securely...';
+ try{
+  await api('/api/admin/vouchers',{method:'POST',body:JSON.stringify({amount_kes:amount,pin})});
+  document.getElementById('voucherAmountInput').value='';
+  document.getElementById('voucherPinInput').value='';
+  message.textContent='Voucher added successfully. It is available for a future daily reward.';
+  await loadAdminVouchers();
+ }catch(error){message.textContent=error.message||'Could not add voucher.';}
+}
 
 /* =========================================================
    GROWTH HUB - SAVINGS GOALS (MANUAL TRACKING ONLY)
@@ -4298,7 +4405,7 @@ async function revokeMemberVerification(id){
 }
 
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -4327,6 +4434,7 @@ function switchAdminTab(tab){
  if(tab==='audit') loadAdminAuditLogs();
  if(tab==='security') loadAdminSecurityEvents();
  if(tab==='health') loadAdminSystemHealth();
+ if(tab==='vouchers') loadAdminVouchers();
 }
 
 
