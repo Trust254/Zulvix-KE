@@ -1,7 +1,7 @@
 # Zulvix-KE public website — pre-launch checklist
 
 ## Draft implementation
-- Public page: `public/index.html`
+- Public page: `welcome.html` (root-level URL: `/welcome.html`)
 - Branch: `feature/public-website-trust-centre`
 - This page is deliberately separate from the existing member application at `/index.html`.
 - No existing wallet, payment, TAP ASSET, loan, authentication, database, or Render configuration was changed.
