@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Zulvix-KE Loan Management Centre",
+  "short_name": "Zulvix Loans",
+  "description": "Private administrator app for Zulvix-KE loan management.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07110d",
+  "theme_color": "#07110d",
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
