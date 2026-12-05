@@ -10,7 +10,7 @@
 The following items must be verified and supplied by the business owner. Do not publish invented details.
 
 1. Business name supplied by owner: **Zulvix-KE**. Confirm whether this is the registered legal entity name and add verified registration details, where applicable.
-2. Official email supplied by owner: **zulvixkeentrepreneur@gmail.com**. Business address and customer-support phone remain unconfirmed; do not invent or publish placeholders as verified details.
+2. Customer-support email supplied by owner: **zulvixkesupport@gmail.com**. Business address and support phone are pending; do not invent either detail or present a placeholder as verified contact information.
 3. Approved privacy notice and data-protection contact details.
 4. Current terms of service and membership terms.
 5. Exact level prices, benefits, eligibility rules, tap limits, reward calculations and withdrawal rules, cross-checked against production code.
