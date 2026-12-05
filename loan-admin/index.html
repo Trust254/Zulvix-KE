@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07110d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zulvix Loans"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
 <meta name="robots" content="noindex,nofollow">
 <title>Zulvix-KE | Loan Management Centre</title>
 <style>
@@ -12,7 +14,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><div class="mark">Z</div><div><h1>ZULVIX-KE</h1><div class="tiny">LOAN MANAGEMENT CENTRE · ADMIN ONLY</div></div></div><div class="row" style="flex:0 0 auto"><span id="adminLabel" class="tiny"></span><button id="logout" class="ghost hidden">Sign out</button></div></header>
+<header class="top"><div class="brand"><div class="mark">Z</div><div><h1>ZULVIX-KE</h1><div class="tiny">LOAN MANAGEMENT CENTRE · ADMIN ONLY</div></div></div><div class="row" style="flex:0 0 auto"><span id="adminLabel" class="tiny"></span><button id="installApp" class="gold hidden">Install app</button><button id="logout" class="ghost hidden">Sign out</button></div></header>
 <section id="login" class="panel login"><h2>Administrator sign in</h2><p class="muted">Use your existing Zulvix-KE administrator credentials. No new password is created here.</p><form id="loginForm"><div class="field"><label for="email">Admin email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" style="width:100%">Sign in securely</button></form><div id="loginMsg" class="tiny error"></div></section>
 <main id="app" class="hidden">
 <div class="grid" id="metrics"></div>
@@ -60,6 +62,12 @@ async function resendG(id,slot){const name=$('gname-'+id+'-'+slot).value.trim(),
 async function manualG(id,slot){const note=prompt('Record how you directly contacted the guarantor and received explicit consent (minimum 20 characters):');if(!note||note.trim().length<20)return alert('A detailed verification note is required.');if(!confirm('Confirm you personally verified the guarantor’s explicit consent?'))return;try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/guarantors/'+slot+'/verify-manual',{method:'POST',body:JSON.stringify({note:note.trim()})});notice(d.message);await load()}catch(e){notice(e.message,true)}}
 async function saveOverdue(id){const note=$('over-'+id).value.trim();if(!note)return alert('Enter a follow-up note.');try{const d=await request('/api/admin/loans/'+encodeURIComponent(id)+'/overdue-review',{method:'PATCH',body:JSON.stringify({note})});notice(d.message);await load()}catch(e){notice(e.message,true)}}
 function csv(){const rows=[['Loan ID','Borrower','Mobile','Status','Requested','Approved','Total repayment','Repaid','Outstanding','Due date','Created']];visible().forEach(l=>rows.push([l.id,l.user?.name||'',l.user?.mobile||l.applicant_mobile||'',l.status,l.requested_amount,l.approved_amount,l.total_repayment,l.repaid_amount,remaining(l),l.repayment_due_date,l.created_at]));const data=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='zulvix-loan-report.csv';a.click();URL.revokeObjectURL(a.href)}
-$('loginForm').addEventListener('submit',login);$('logout').onclick=()=>{localStorage.removeItem(TOKEN);showLogin()};$('refresh').onclick=load;$('export').onclick=csv;$('search').oninput=render;$('sort').onchange=render;$('tabs').onclick=e=>{let b=e.target.closest('button[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()};$('closeModal').onclick=()=>$('modal').close();boot();
+$('loginForm').addEventListener('submit',login);$('logout').onclick=()=>{localStorage.removeItem(TOKEN);showLogin()};$('refresh').onclick=load;$('export').onclick=csv;$('search').oninput=render;$('sort').onchange=render;$('tabs').onclick=e=>{let b=e.target.closest('button[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()};$('closeModal').onclick=()=>$('modal').close();
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installApp').classList.remove('hidden')});
+$('installApp').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').classList.add('hidden')};
+window.addEventListener('appinstalled',()=>{$('installApp').classList.add('hidden');notice('Zulvix Loan Management Centre installed on this device.')});
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})}
+boot();
 </script>
 </body></html>
