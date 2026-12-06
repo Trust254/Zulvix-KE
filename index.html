@@ -3247,6 +3247,7 @@ async function loadWeeklySpinState(){
  try{
   const data=await api('/api/weekly-spin/state');
   const draw=data.draw||{};
+  await loadUserNotifications();
   if(!draw.eligible){
    status.textContent='Weekly Spin & Win is available to active Level 2–8 members. Your current account level does not qualify.';
   }else if(draw.status==='no_eligible'){
