@@ -1739,7 +1739,7 @@ Broadcast
 
 <div id="adm-section-users">
 
-<div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase">Registered Users</h4><button onclick="loadAdminData(false)" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+<div class="flex items-center justify-between gap-2 flex-wrap"><h4 class="text-xs font-bold uppercase">Registered Users</h4><div class="flex gap-2"><button onclick="remindInactiveUsers()" class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-lg px-2 py-1.5">Remind Inactive Users</button><button onclick="loadAdminData(false)" class="text-[10px] text-brandGreen font-bold">Refresh</button></div></div><p class="text-[9px] text-zinc-500">Reminder targets members who have not signed in for 5 days or more. Sent to their in-app inbox.</p><p id="inactiveReminderResult" class="text-[10px] text-zinc-400"></p>
 <div class="grid grid-cols-4 gap-2 text-center">
   <div class="bg-zinc-900 rounded-lg p-2"><b id="adminMemberTotal" class="text-sm text-white">0</b><p class="text-[9px] text-zinc-400">Visible</p></div>
   <div class="bg-zinc-900 rounded-lg p-2"><b id="adminMemberActive" class="text-sm text-emerald-400">0</b><p class="text-[9px] text-zinc-400">Active</p></div>
@@ -4334,6 +4334,23 @@ async function setAdminUserStatus(id,status){
   showToast('Account updated',d.message||'Account status updated. Financial records remain unchanged.');
  }catch(e){showToast('Account update failed',e.message,false);}
 }
+async function remindInactiveUsers(){
+ const result=document.getElementById('inactiveReminderResult');
+ if(!confirm('Send an in-app activity reminder to all members inactive for 5 days or more? This will not block, suspend or change any account.'))return;
+ const button=document.querySelector('#adm-section-users button[onclick="remindInactiveUsers()"]');
+ if(button){button.disabled=true;button.textContent='Sending reminders...';}
+ if(result)result.textContent='Checking inactive members...';
+ try{
+  const d=await api('/api/admin/users/remind-inactive',{method:'POST',body:JSON.stringify({})});
+  const count=Number(d.recipient_count||0);
+  if(result)result.textContent=count+' inactive member(s) notified in their Zulvix-KE inbox.';
+  showToast('Reminders sent',d.message||('Notified '+count+' inactive members.'));
+ }catch(e){
+  if(result)result.textContent='Reminder failed: '+(e.message||'Please try again.');
+  showToast('Reminder failed',e.message||'Could not notify inactive users.',false);
+ }finally{if(button){button.disabled=false;button.textContent='Remind Inactive Users';}}
+}
+
 async function sendAdminBroadcast(){
  const title=document.getElementById('broadcastTitle').value.trim();
  const message=document.getElementById('broadcastMessage').value.trim();
