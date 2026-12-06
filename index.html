@@ -1253,7 +1253,7 @@ class="fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-gradient-to-tr fro
 id="robotAssistModal"
 class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
 
-<div class="bg-brandCard border border-brandGreen/40 rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+<div class="bg-brandCard border border-brandGreen/40 rounded-2xl max-w-lg w-full max-h-[88dvh] shadow-2xl overflow-hidden flex flex-col">
 
 <div class="flex items-center justify-between p-4 border-b border-zinc-800">
 
@@ -1293,7 +1293,7 @@ class="text-zinc-400 hover:text-white">
 
 <div
 id="robotMessages"
-class="p-4 max-h-72 overflow-y-auto space-y-3">
+class="p-4 flex-1 min-h-0 max-h-[42dvh] overflow-y-auto space-y-3">
 
 <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-300">
 
@@ -3285,13 +3285,32 @@ const robotHelpTopics=[
  {id:'deposit',title:'Deposit confirmation',keywords:'deposit mpesa till buy goods payment confirmation code',answer:'Open Wallet or Deposit, enter the amount and your M-Pesa phone number, then tap the STK Push payment button. Complete the Safaricom prompt on your phone and wait for the payment status to update. Wallet deposits remain subject to the platform verification process before your wallet is credited. Do not start another payment while the first one is pending.'},
  {id:'withdraw',title:'Withdrawal request',keywords:'withdraw withdrawal minimum reserve pending paid weekend hours',answer:'Submit a withdrawal request from Wallet and check the current in-app rules before confirming. Requests are subject to account checks and Admin processing. Approved does not mean paid; the status should show Paid only after actual payment is confirmed.'},
  {id:'support',title:'Contact Customer Support',keywords:'support complaint ticket appeal issue help response',answer:'Open Profile and use the support form to describe the issue clearly. After submitting, use My Support Tickets to follow its status and any Customer Care response.'}
+
+ {id:'dailygift',title:'Daily Gifts & scratch cards',keywords:'daily gift airtime scratch card voucher pin safaricom claim redeem gift reward',answer:'Open Daily Gift on your dashboard and tap Check today’s gift. If a scratch card is allocated to your account, follow the on-screen steps to reveal the voucher PIN. The PIN is a Safaricom airtime voucher; redeem it using the instructions shown on the card (the documented USSD format is *141*PIN#). A gift is not guaranteed to every member every day. Never share an unrevealed PIN or post it publicly.'},
+ {id:'winners',title:'Today’s voucher winners',keywords:'winner winners today three names phone number masked rotating daily gifts',answer:'The Today’s Voucher Winners panel shows the three confirmed winners for the current Kenya day. It rotates through Winner 1, Winner 2 and Winner 3. Phone numbers are partially hidden for privacy. The panel appears after all three winners have been confirmed; it refreshes to show the new day’s winners.'},
+ {id:'taps',title:'Tap limit & 12-hour reset',keywords:'tap asset six 6 taps limit exhausted countdown reset wait',answer:'The dashboard allows up to 6 taps in a session. After the available taps are used, the 12-hour countdown begins. Wait until the countdown finishes and the account refreshes before tapping again. A tap must be accepted by the platform to count.'},
+ {id:'tieractivation',title:'Level activation & payment status',keywords:'level tier upgrade activation payment mpesa stk prompt callback pending',answer:'Open Tiers and review the level price and terms before choosing an upgrade. Paid levels use an M-Pesa STK prompt. Enter the correct Kenyan M-Pesa number and complete the Safaricom prompt. The level activates after the payment confirmation callback. If confirmation is pending or needs review, do not pay again; contact Support with the M-Pesa receipt.'},
+ {id:'loansteps',title:'Loan eligibility & application steps',keywords:'loan eligibility apply guarantor id front back selfie application status documents',answer:'Open Loan from the bottom navigation to view the Loan Centre and start an application if the option is available to your account. Complete every requested field and upload the requested identity documents and guarantor details. Submit the application and track its status in Loan Centre. Submitting an application does not mean it is approved or that money has been disbursed. Review any offer and repayment terms before accepting.'},
+ {id:'loanrepay',title:'Loan repayment & payment receipt',keywords:'loan repay repayment pay back mpesa receipt transaction due date',answer:'Open Loan Centre and select your active loan. Use the repayment section, enter the amount and Kenyan M-Pesa number, then send the STK prompt and complete it on your phone. Wait for the verified payment callback. The repayment should then appear in Payment History with its receipt. Do not repeat a payment while it is pending; contact Support with the M-Pesa receipt if it does not update.'},
+ {id:'referrals',title:'Referral link & referral rewards',keywords:'referral invite link share friend bonus reward referred member',answer:'Open the referral area on your dashboard, copy your personal invitation link and share it with someone who wants to join. Referral rewards depend on the qualifying conditions shown in the platform. Check your own referral activity and reward status in the dashboard; do not assume a reward is due until the qualifying activity is recorded.'},
+ {id:'profileverify',title:'Profile & member verification',keywords:'profile verification verified badge blue tick identity verify status documents',answer:'Open Profile to review your account details and available verification options. If member verification is available, submit the requested information and wait for the review result. A submitted request is not the same as an approved verification badge. Keep identity documents private and upload them only through the official Zulvix-KE screen.'},
+ {id:'activity',title:'Activity history & account records',keywords:'activity timeline history transaction records statement download data wallet',answer:'Use the relevant Wallet, Profile and account-record sections to review available transactions and account information. The statement tool can print or save a PDF activity statement. Downloaded account data may contain personal and financial information, so keep the file secure.'},
+ {id:'growthfund',title:'Business Growth Fund savings tracker',keywords:'business growth fund savings goal tracker target deposits transfer wallet',answer:'Business Growth Fund is a savings-goal planning tracker. It helps you record progress toward a goal; it does not transfer money, withdraw funds or change your Zulvix-KE wallet balance. Keep actual money movements inside the official wallet and payment features.'},
+ {id:'withdrawhours',title:'Withdrawal processing times',keywords:'withdrawal when paid weekend monday friday hours 8 16 reserve minimum',answer:'Withdrawal requests are subject to account checks and administrator processing. The platform policy states that processing is scheduled Monday to Friday, 08:00–16:00 Kenya time, with no weekend processing. Approved does not mean paid: a request should show Paid only after the actual payment is confirmed. Check the current in-app rules and your request status.'},
+ {id:'inactive',title:'Keeping your account active',keywords:'inactive activity login five 5 days suspension account status',answer:'Sign in and use your Zulvix-KE account regularly. If you receive an inactivity reminder, follow the instructions in the notice and contact Support if you believe it was sent in error. An inactivity reminder itself does not mean your account has already been suspended. Check official account notices for the current status and applicable rules.'},
+ {id:'notificationshelp',title:'Notification bell & unread messages',keywords:'bell notification unread messages announcement broadcast read archive refresh',answer:'Tap the notification bell in the top header to open Notification Centre. The badge shows the number of unread messages. Use All, Unread or Archive to filter messages, tap a message to mark it as read, and use Refresh to check for updates.'}
 ];
 function searchRobotHelp(){
  const input=document.getElementById('robotHelpSearch'),host=document.getElementById('robotHelpResults');
  if(!input||!host)return;
  const q=input.value.trim().toLowerCase();
  if(!q){host.innerHTML='<p class="text-[10px] text-zinc-500">Search a topic to find step-by-step guidance.</p>';return;}
- const matches=robotHelpTopics.filter(item=>(item.title+' '+item.keywords+' '+item.answer).toLowerCase().includes(q)).slice(0,6);
+ const terms=q.split(/\\s+/).filter(Boolean);
+ const matches=robotHelpTopics.map(item=>{
+  const hay=(item.title+' '+item.keywords+' '+item.answer).toLowerCase();
+  const score=terms.reduce((n,term)=>n+(hay.includes(term)?1:0),0);
+  return {item,score};
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.item);
  host.innerHTML=matches.length?matches.map(item=>'<button type="button" onclick="robotShowHelpTopic(\''+item.id+'\')" class="w-full text-left rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-[10px] text-white hover:border-brandGreen">'+item.title+' <i class="fa-solid fa-chevron-right float-right text-brandGreen"></i></button>').join(''):'<p class="text-[10px] text-zinc-500">No exact match. Try another word or contact Customer Support using My Support Tickets.</p>';
 }
 function robotShowHelpTopic(id){
