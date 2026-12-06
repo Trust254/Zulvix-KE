@@ -2371,6 +2371,7 @@ async function loadDailyVoucherWinners(){
   },4500);
  }catch(error){console.warn('Daily voucher winners temporarily unavailable:',error.message);}
 }
+loadDailyVoucherWinners();
 if(!dailyVoucherWinnerRefreshTimer){
  dailyVoucherWinnerRefreshTimer=setInterval(loadDailyVoucherWinners,60000);
 }
