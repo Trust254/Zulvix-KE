@@ -517,6 +517,7 @@ class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text
  <div class="p-2 space-y-1">
   <p class="px-3 pt-2 pb-1 text-[9px] font-bold tracking-widest uppercase text-zinc-500">Account</p>
   <button onclick="openMenuSection('memberActivityTimeline')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-brandGreen/10 border border-brandGreen/20"><span class="w-9 h-9 rounded-xl bg-brandGreen/15 text-brandGreen grid place-items-center"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="flex-1"><span class="block font-bold">Activity Timeline</span><span class="block text-[10px] text-zinc-400">Recent account activity and updates</span></span><i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i></button>
+  <button onclick="openMenuSection('weeklySpinSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-3 text-sm text-white hover:bg-brandGreen/10 border border-brandGold/30"><span class="w-9 h-9 rounded-xl bg-brandGold/15 text-brandGold grid place-items-center"><i class="fa-solid fa-dharmachakra"></i></span><span class="flex-1"><span class="block font-bold">Weekly Spin &amp; Win</span><span class="block text-[10px] text-zinc-400">Weekly member prize draw</span></span><i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i></button>
   <button onclick="openMenuSection('loanCenterSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGreen grid place-items-center"><i class="fa-solid fa-hand-holding-dollar"></i></span><span class="font-semibold">Loan Center</span><i class="fa-solid fa-chevron-right ml-auto text-[10px] text-zinc-500"></i></button>
   <button onclick="openMenuSection('achievementsSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGold grid place-items-center"><i class="fa-solid fa-trophy"></i></span><span class="font-semibold">Achievements</span><i class="fa-solid fa-chevron-right ml-auto text-[10px] text-zinc-500"></i></button>
   <button onclick="openMenuSection('growthHubSection')" class="w-full flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-sm text-white hover:bg-zinc-800"><span class="w-9 h-9 rounded-xl bg-zinc-800 text-brandGreen grid place-items-center"><i class="fa-solid fa-chart-line"></i></span><span class="font-semibold">Business Growth Fund</span><i class="fa-solid fa-chevron-right ml-auto text-[10px] text-zinc-500"></i></button>
@@ -814,6 +815,36 @@ Tiers (8)
  <div id="myLoansList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your loan applications.</p></div>
 </div>
 </section>
+
+<section id="weeklySpinSection" class="hidden space-y-4">
+ <div class="bg-brandCard border border-brandGold/30 rounded-2xl p-5 space-y-3">
+  <div class="flex items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-widest text-brandGold font-bold">Member Rewards</p><h2 class="text-xl font-black text-white">Weekly Spin &amp; Win</h2></div><span class="text-2xl text-brandGold"><i class="fa-solid fa-dharmachakra"></i></span></div>
+  <p class="text-xs text-zinc-300">One eligible member is selected automatically each week. The selected winner gets one spin, with the prize credited directly to their Zulvix-KE wallet.</p>
+  <div class="grid grid-cols-4 gap-2 text-center">
+   <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-2"><b class="text-brandGreen">KSh 50</b></div>
+   <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-2"><b class="text-brandGreen">KSh 100</b></div>
+   <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-2"><b class="text-brandGreen">KSh 200</b></div>
+   <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-2"><b class="text-brandGreen">KSh 500</b></div>
+  </div>
+  <div id="weeklySpinStatus" class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-300">Checking this week's draw…</div>
+  <div id="weeklySpinWheelWrap" class="hidden flex flex-col items-center gap-4 py-3">
+   <div class="relative w-64 h-64 max-w-full">
+    <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-brandGold text-3xl"><i class="fa-solid fa-caret-down"></i></div>
+    <div id="weeklySpinWheel" class="w-full h-full rounded-full border-4 border-brandGold shadow-[0_0_24px_rgba(243,198,20,.2)]" style="background:conic-gradient(#00ff88 0deg 90deg,#f3c614 90deg 180deg,#0f766e 180deg 270deg,#a16207 270deg 360deg);transition:transform 4s cubic-bezier(.12,.75,.12,1);">
+     <div class="w-full h-full rounded-full flex items-center justify-center"><div class="w-20 h-20 rounded-full bg-brandDark border-4 border-brandGold flex items-center justify-center text-center text-[10px] font-black text-white">ZULVIX<br>SPIN</div></div>
+    </div>
+   </div>
+   <button id="weeklySpinButton" onclick="spinWeeklyWheel()" class="w-full max-w-xs bg-gradient-to-r from-brandGold to-yellow-400 text-black font-black py-3 rounded-xl shadow-lg">SPIN NOW</button>
+  </div>
+  <div id="weeklySpinResult" class="hidden rounded-xl border border-brandGreen/40 bg-brandGreen/10 p-4 text-center">
+   <p class="text-xs text-brandGreen font-bold">CONGRATULATIONS</p><p id="weeklySpinPrize" class="text-2xl font-black text-white mt-1"></p><p class="text-[11px] text-zinc-300 mt-1">Your prize has been credited to your Zulvix-KE wallet.</p>
+   <button onclick="switchTab('wallet')" class="mt-3 bg-brandGreen text-black font-bold px-4 py-2 rounded-lg text-xs">View Wallet</button>
+  </div>
+  <p class="text-[10px] text-zinc-500">Eligibility: active Levels 2–8 members only. Level 1 members are not eligible. One selected winner and one spin per weekly draw. Prize outcomes are confirmed by Zulvix-KE's server.</p>
+ </div>
+</section>
+
+
 
 
 <!-- LEVELS -->
@@ -3154,7 +3185,7 @@ function handleLogout(){setTopMenuVisible(false);
 function toggleTopMenu(){const panel=document.getElementById('topMenuPanel'),button=document.getElementById('topMenuButton');if(!panel||!button)return;const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));}
 function setTopMenuVisible(visible){const button=document.getElementById('topMenuButton');if(button)button.classList.toggle('hidden',!visible);if(!visible){const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');}}
 let memberActivityTimelineHideTimer=null;
-function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['memberActivityTimeline','achievementsSection','growthHubSection','aboutPolicies'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(memberActivityTimelineHideTimer){window.clearTimeout(memberActivityTimelineHideTimer);memberActivityTimelineHideTimer=null;}if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['memberActivityTimeline','achievementsSection','growthHubSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);if(id==='memberActivityTimeline'){memberActivityTimelineHideTimer=window.setTimeout(()=>{target.classList.add('hidden');memberActivityTimelineHideTimer=null;},15000);}}
+function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['memberActivityTimeline','achievementsSection','growthHubSection','aboutPolicies','weeklySpinSection'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(memberActivityTimelineHideTimer){window.clearTimeout(memberActivityTimelineHideTimer);memberActivityTimelineHideTimer=null;}if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['memberActivityTimeline','achievementsSection','growthHubSection','weeklySpinSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);if(id==='weeklySpinSection')loadWeeklySpinState();if(id==='memberActivityTimeline'){memberActivityTimelineHideTimer=window.setTimeout(()=>{target.classList.add('hidden');memberActivityTimelineHideTimer=null;},15000);}}
 function switchTab(id){
 if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();}
 if(id==='dashboard'&&appState.isLoggedIn)loadGrowthSavingsGoals();
@@ -3200,6 +3231,58 @@ if((id==='loans'||id==='wallet')&&appState.isLoggedIn&&!loanReceiptPollTimer){
 
 }
 
+
+async function loadWeeklySpinState(){
+ const status=document.getElementById('weeklySpinStatus');
+ const wheel=document.getElementById('weeklySpinWheelWrap');
+ const result=document.getElementById('weeklySpinResult');
+ const button=document.getElementById('weeklySpinButton');
+ if(!status||!wheel||!result)return;
+ wheel.classList.add('hidden');result.classList.add('hidden');
+ status.textContent='Checking this week’s draw…';
+ try{
+  const data=await api('/api/weekly-spin/state');
+  const draw=data.draw||{};
+  if(!draw.eligible){
+   status.textContent='Weekly Spin & Win is available to active Level 2–8 members. Your current account level does not qualify.';
+  }else if(draw.status==='no_eligible'){
+   status.textContent='There are no eligible members available for this week’s draw. Please check again next week.';
+  }else if(draw.is_winner&&draw.status==='winner_selected'){
+   status.textContent='You have been selected as this week’s winner. You have one spin. Good luck!';
+   wheel.classList.remove('hidden');button.disabled=false;button.textContent='SPIN NOW';
+  }else if(draw.is_winner&&draw.status==='completed'){
+   status.textContent='You have already completed this week’s spin.';
+   result.classList.remove('hidden');document.getElementById('weeklySpinPrize').textContent='KSh '+Number(draw.prize_amount||0).toLocaleString();
+  }else{
+   status.textContent=draw.status==='completed'?'This week’s winner has already spun. Thank you for being part of Zulvix-KE.':'Your account is eligible, but another member has been selected as this week’s winner. Watch for next week’s draw.';
+  }
+ }catch(error){status.textContent=error.message||'Could not load the weekly draw. Please refresh and try again.';}
+}
+async function spinWeeklyWheel(){
+ const button=document.getElementById('weeklySpinButton');
+ const wheel=document.getElementById('weeklySpinWheel');
+ const status=document.getElementById('weeklySpinStatus');
+ if(!button||button.disabled)return;
+ button.disabled=true;button.textContent='SPINNING…';
+ try{
+  const data=await api('/api/weekly-spin/spin',{method:'POST',body:JSON.stringify({})});
+  const prize=Number(data.result?.prize_amount||0);
+  const angles={50:45,100:135,200:225,500:315};
+  wheel.style.transform='rotate('+(1440+angles[prize])+'deg)';
+  status.textContent='Your spin is complete. Confirming your wallet update…';
+  if(data.user)applyUser(data.user,false);
+  window.setTimeout(()=>{
+   document.getElementById('weeklySpinWheelWrap').classList.add('hidden');
+   document.getElementById('weeklySpinResult').classList.remove('hidden');
+   document.getElementById('weeklySpinPrize').textContent='KSh '+prize.toLocaleString();
+   status.textContent='Prize credited successfully. Your wallet balance has been updated.';
+   loadUserNotifications();
+  },4100);
+ }catch(error){
+  button.disabled=false;button.textContent='TRY AGAIN';
+  status.textContent=error.message||'The spin could not be completed. Please contact support if your wallet was affected.';
+ }
+}
 
 async function loadMyProfilePhoto(){
  const image=document.getElementById('profilePhotoImage');
