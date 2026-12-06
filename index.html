@@ -830,8 +830,12 @@ Tiers (8)
   <div id="weeklySpinWheelWrap" class="hidden flex flex-col items-center gap-4 py-3">
    <div class="relative w-64 h-64 max-w-full">
     <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-brandGold text-3xl"><i class="fa-solid fa-caret-down"></i></div>
-    <div id="weeklySpinWheel" class="w-full h-full rounded-full border-4 border-brandGold shadow-[0_0_24px_rgba(243,198,20,.2)]" style="background:conic-gradient(#00ff88 0deg 90deg,#f3c614 90deg 180deg,#0f766e 180deg 270deg,#a16207 270deg 360deg);transition:transform 4s cubic-bezier(.12,.75,.12,1);">
-     <div class="w-full h-full rounded-full flex items-center justify-center"><div class="w-20 h-20 rounded-full bg-brandDark border-4 border-brandGold flex items-center justify-center text-center text-[10px] font-black text-white">ZULVIX<br>SPIN</div></div>
+    <div id="weeklySpinWheel" class="relative w-full h-full rounded-full border-4 border-brandGold shadow-[0_0_24px_rgba(243,198,20,.2)]" style="background:conic-gradient(#00ff88 0deg 90deg,#f3c614 90deg 180deg,#0f766e 180deg 270deg,#a16207 270deg 360deg);transition:transform 4s cubic-bezier(.12,.75,.12,1);">
+     <span class="absolute top-7 left-1/2 -translate-x-1/2 text-[11px] font-black text-black">KSh 50</span>
+     <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[11px] font-black text-black">KSh 100</span>
+     <span class="absolute bottom-7 left-1/2 -translate-x-1/2 text-[11px] font-black text-white">KSh 200</span>
+     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-black text-white">KSh 500</span>
+     <div class="absolute inset-0 flex items-center justify-center"><div class="w-20 h-20 rounded-full bg-brandDark border-4 border-brandGold flex items-center justify-center text-center text-[10px] font-black text-white">ZULVIX<br>SPIN</div></div>
     </div>
    </div>
    <button id="weeklySpinButton" onclick="spinWeeklyWheel()" class="w-full max-w-xs bg-gradient-to-r from-brandGold to-yellow-400 text-black font-black py-3 rounded-xl shadow-lg">SPIN NOW</button>
