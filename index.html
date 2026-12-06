@@ -3305,7 +3305,7 @@ function searchRobotHelp(){
  if(!input||!host)return;
  const q=input.value.trim().toLowerCase();
  if(!q){host.innerHTML='<p class="text-[10px] text-zinc-500">Search a topic to find step-by-step guidance.</p>';return;}
- const terms=q.split(/\\s+/).filter(Boolean);
+ const terms=q.split(/\s+/).filter(Boolean);
  const matches=robotHelpTopics.map(item=>{
   const hay=(item.title+' '+item.keywords+' '+item.answer).toLowerCase();
   const score=terms.reduce((n,term)=>n+(hay.includes(term)?1:0),0);
