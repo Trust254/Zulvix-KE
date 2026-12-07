@@ -611,6 +611,7 @@ class="text-xl font-black text-white">
  <div id="dailyGiftScratchArea" class="hidden rounded-xl border border-dashed border-brandGold/60 bg-zinc-950 p-3 space-y-2">
   <p class="text-[10px] text-brandGold font-bold uppercase">Your scratch card</p>
   <p id="dailyGiftAmount" class="text-sm font-bold text-white"></p>
+  <p id="dailyGiftCountdown" class="text-[11px] font-bold text-brandGold" aria-live="polite"></p>
   <button id="dailyGiftRevealButton" onclick="revealDailyVoucher()" class="w-full rounded-lg bg-brandGreen text-black font-black py-3 text-xs">Scratch to reveal airtime PIN</button>
   <div id="dailyGiftPinArea" class="hidden space-y-2"><p class="text-[10px] text-zinc-400">Your Safaricom airtime PIN</p><p id="dailyGiftPin" class="text-xl tracking-widest font-black text-brandGold break-all select-all"></p><p class="text-[10px] text-zinc-300">Dial <b>*141*PIN#</b> from your Safaricom line. This voucher is locked to your account and cannot be allocated again.</p></div>
  </div>
@@ -2335,6 +2336,27 @@ async function api(path,options={}){
    DAILY AIRTIME SCRATCH CARD
 ========================================================= */
 let dailyVoucherAwardId = null;
+let dailyVoucherExpiryTimer = null;
+function startDailyVoucherCountdown(expiresAt){
+ if(dailyVoucherExpiryTimer) clearInterval(dailyVoucherExpiryTimer);
+ const timer=document.getElementById('dailyGiftCountdown');
+ const expiry=expiresAt?new Date(expiresAt).getTime():0;
+ if(!expiry||!Number.isFinite(expiry)){timer.textContent='';return;}
+ const tick=()=>{
+  const remaining=Math.max(0,expiry-Date.now());
+  const seconds=Math.ceil(remaining/1000);
+  timer.textContent=remaining>0?'Time to scratch: '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Reservation expired — voucher released.';
+  if(remaining<=0){
+   clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;
+   dailyVoucherAwardId=null;
+   document.getElementById('dailyGiftScratchArea').classList.add('hidden');
+   document.getElementById('dailyGiftCheckButton').classList.add('hidden');
+   document.getElementById('dailyGiftStatus').textContent='Your two-minute reservation expired. The voucher is being returned to the available pool for the next eligible member.';
+  }
+ };
+ tick();
+ if(Date.now()<expiry) dailyVoucherExpiryTimer=setInterval(tick,1000);
+}
 async function loadDailyVoucherReward(){
  loadDailyVoucherWinners();
  const status=document.getElementById('dailyGiftStatus');
@@ -2351,13 +2373,19 @@ async function loadDailyVoucherReward(){
    document.getElementById('dailyGiftPinArea').classList.add('hidden');
    document.getElementById('dailyGiftRevealButton').classList.remove('hidden');
    document.getElementById('dailyGiftRevealButton').disabled=false;
-   status.textContent='Congratulations! Your daily gift is reserved for you. Scratch to reveal your PIN.';
+   status.textContent='Congratulations! Your daily gift is reserved for you. Scratch within two minutes to reveal your PIN.';
+   startDailyVoucherCountdown(data.award.expires_at);
    check.classList.add('hidden');
   }else{
+   if(dailyVoucherExpiryTimer){clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;}
    scratch.classList.add('hidden');
    status.textContent=data.message||'No gift is available right now.';
-   check.textContent='Check again';
-   check.classList.remove('hidden');
+   if(data.result==='reservation_expired'){
+    check.classList.add('hidden');
+   }else{
+    check.textContent='Check again';
+    check.classList.remove('hidden');
+   }
   }
  }catch(error){status.textContent=error.message||'Could not check your daily gift.';check.textContent='Try again';}
  finally{check.disabled=false;}
@@ -2370,6 +2398,8 @@ async function revealDailyVoucher(){
   const data=await api('/api/rewards/daily/reveal',{method:'POST',body:JSON.stringify({award_id:dailyVoucherAwardId})});
   document.getElementById('dailyGiftPin').textContent=data.pin;
   document.getElementById('dailyGiftPinArea').classList.remove('hidden');
+  document.getElementById('dailyGiftCountdown').textContent='';
+  if(dailyVoucherExpiryTimer){clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;}
   document.getElementById('dailyGiftAmount').textContent='KSh '+Number(data.amount_kes||0).toLocaleString('en-KE')+' Safaricom airtime';
   button.textContent='PIN revealed';
   button.classList.add('hidden');
