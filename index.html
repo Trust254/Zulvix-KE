@@ -2431,7 +2431,7 @@ async function loadDailyVoucherWinners(){
  if(!card)return;
  try{
   const data=await api('/api/rewards/daily/winners');
-  if(!data.complete||!Array.isArray(data.winners)||data.winners.length!==3){
+  if(!Array.isArray(data.winners)||data.winners.length===0){
    card.classList.add('hidden');dailyVoucherWinners=[];
    if(dailyVoucherWinnerTimer){clearInterval(dailyVoucherWinnerTimer);dailyVoucherWinnerTimer=null;}
    return;
