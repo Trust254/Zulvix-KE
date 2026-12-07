@@ -2465,9 +2465,10 @@ async function loadAdminVouchers(){
   document.getElementById('voucherAdminStats').innerHTML=[
    ['Available',counts.available||0],['Assigned',counts.assigned||0],['Revealed',counts.revealed||0],['Void',counts.void||0]
   ].map(([label,value])=>'<div class="rounded-lg bg-zinc-950 p-2"><p class="text-[9px] text-zinc-400">'+label+'</p><b class="text-lg text-brandGreen">'+value+'</b></div>').join('');
-  document.getElementById('voucherCycleCount').textContent=Number(data.assigned_today||0)+' / 3 allocated • '+data.cycle_date;
+  const activeWinners=(Array.isArray(data.winners)?data.winners:[]).filter(w=>w.status==='assigned'||w.status==='revealed');
+  document.getElementById('voucherCycleCount').textContent=Number(data.assigned_today??activeWinners.length)+' / 3 allocated • '+data.cycle_date;
   const winners=document.getElementById('voucherWinnersList');
-  winners.innerHTML=data.winners?.length?data.winners.map(w=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>Winner '+w.slot+': '+escapeVoucherText(w.member_name)+'</b><p class="text-zinc-500">'+escapeVoucherText(w.mobile)+' • '+escapeVoucherText(w.status)+'</p></div><span class="text-brandGold">'+(w.revealed_at?'Scratched':'Waiting')+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No winners allocated today yet.</p>';
+  winners.innerHTML=activeWinners.length?activeWinners.map(w=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>Winner '+w.slot+': '+escapeVoucherText(w.member_name)+'</b><p class="text-zinc-500">'+escapeVoucherText(w.mobile)+' • '+escapeVoucherText(w.status)+'</p></div><span class="text-brandGold">'+(w.status==='revealed'?'Scratched':'Waiting to scratch')+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No active voucher reservations today.</p>';
   list.innerHTML=data.inventory?.length?data.inventory.map(v=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>'+voucherAdminMoney(v.amount_kes)+'</b><p class="text-zinc-500">PIN '+v.pin_masked+' • '+escapeVoucherText(v.created_at||'')+'</p></div><span class="'+(v.status==='available'?'text-emerald-400':v.status==='revealed'?'text-brandGold':'text-zinc-400')+'">'+escapeVoucherText(v.status)+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No vouchers have been added.</p>';
  }catch(error){list.innerHTML='<p class="text-[10px] text-red-400">'+escapeVoucherText(error.message)+'</p>';}
 }
