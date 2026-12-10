@@ -3905,6 +3905,41 @@ function closeDepositModal(){
 }
 
 
+async function waitForDepositConfirmation(depositId, amount, startingBalance){
+ if(!depositId)return;
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ for(let attempt=0;attempt<60;attempt++){
+  try{
+   const status=await api('/api/deposits/'+encodeURIComponent(depositId)+'/status');
+   if(status.payment_verified===true){
+    const latest=await api('/api/me');
+    const current=Number(latest.user?.balance||0);
+    if(current>=startingBalance+amount){
+     applyUser(latest.user,false);
+     try{await refreshWalletHistory();}catch(_){}
+     showToast('Deposit Confirmed','Your KSh '+amount.toLocaleString()+' M-Pesa deposit has been credited. Current wallet balance: KSh '+current.toLocaleString()+'.');
+     return;
+    }
+   }
+   if(status.payment_status==='failed'||status.status==='failed'){
+    await refreshUser(true,false);
+    showToast('Deposit Not Completed','Safaricom did not complete this payment. Your wallet has not been credited.',false);
+    return;
+   }
+   if(status.payment_status==='review_required'){
+    await refreshUser(true,false);
+    showToast('Payment Received — Review Needed','Safaricom confirmed the payment, but automatic wallet credit needs Support review. Do not pay again.',false);
+    return;
+   }
+  }catch(error){
+   // A temporary network error should not interrupt confirmation polling.
+  }
+  await delay(3000);
+ }
+ await refreshUser(true,false);
+ showToast('Payment Still Processing','Your M-Pesa payment is still awaiting confirmation. Your wallet will update when Safaricom confirms it. Please do not pay again.',false);
+}
+
 async function submitDeposit(){
 
  const amt=Number(document.getElementById('depositAmountInput').value);
@@ -3917,6 +3952,7 @@ async function submitDeposit(){
   return showToast('Payment Phone Required','Enter the Kenyan M-Pesa number that should receive the prompt.',false);
  }
 
+ const balanceBefore=Number(appState.balance)||0;
  const button=document.querySelector('#depositModal button[onclick="submitDeposit()"]');
  if(button){button.disabled=true;button.textContent='Sending STK Prompt...';}
 
@@ -3927,7 +3963,8 @@ async function submitDeposit(){
   });
   closeDepositModal();
   document.getElementById('depositAmountInput').value='';
-  showToast('M-Pesa Prompt Sent',result.message||'Check your phone and enter your M-Pesa PIN. Your deposit will remain pending until payment confirmation and admin review.');
+  showToast('M-Pesa Prompt Sent','Complete the prompt on your phone. Zulvix-KE will refresh your exact wallet balance automatically after Safaricom confirms and credits the payment.');
+  waitForDepositConfirmation(result.deposit?.id,amt,balanceBefore);
  }catch(e){
   showToast('STK Push Error',e.message,false);
  }finally{
