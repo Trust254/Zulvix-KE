@@ -2404,7 +2404,7 @@ async function revealDailyVoucher(){
   button.classList.add('hidden');
   loadDailyVoucherWinners();
  }catch(error){
-  const expired=error&&Number(error.status)===409&&/expired/i.test(String(error.message||''));
+  const expired=error&&/expired/i.test(String(error.message||''));
   if(expired){
    dailyVoucherAwardId=null;
    if(dailyVoucherExpiryTimer){clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;}
