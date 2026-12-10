@@ -2350,8 +2350,11 @@ function startDailyVoucherCountdown(expiresAt){
    clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;
    dailyVoucherAwardId=null;
    document.getElementById('dailyGiftScratchArea').classList.add('hidden');
-   document.getElementById('dailyGiftCheckButton').classList.add('hidden');
-   document.getElementById('dailyGiftStatus').textContent='Your two-minute reservation expired. The voucher is being returned to the available pool for the next eligible member.';
+   const check=document.getElementById('dailyGiftCheckButton');
+   check.textContent='Check again';
+   check.disabled=false;
+   check.classList.remove('hidden');
+   document.getElementById('dailyGiftStatus').textContent='Your two-minute reservation expired and the voucher was released. Tap Check again to claim if another gift is available.';
   }
  };
  tick();
@@ -2380,14 +2383,10 @@ async function loadDailyVoucherReward(){
    if(dailyVoucherExpiryTimer){clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;}
    scratch.classList.add('hidden');
    status.textContent=data.message||'No gift is available right now.';
-   if(data.result==='reservation_expired'){
-    check.classList.add('hidden');
-   }else{
-    check.textContent='Check again';
-    check.classList.remove('hidden');
-   }
+   check.textContent='Check again';
+   check.classList.remove('hidden');
   }
- }catch(error){status.textContent=error.message||'Could not check your daily gift.';check.textContent='Try again';}
+ }catch(error){status.textContent=error.message||'Could not check your daily gift.';check.textContent='Try again';check.classList.remove('hidden');}
  finally{check.disabled=false;}
 }
 async function revealDailyVoucher(){
@@ -2404,7 +2403,20 @@ async function revealDailyVoucher(){
   button.textContent='PIN revealed';
   button.classList.add('hidden');
   loadDailyVoucherWinners();
- }catch(error){button.disabled=false;button.textContent='Try scratching again';showToast('Scratch card',error.message||'Could not reveal the PIN.',false);}
+ }catch(error){
+  const expired=error&&Number(error.status)===409&&/expired/i.test(String(error.message||''));
+  if(expired){
+   dailyVoucherAwardId=null;
+   if(dailyVoucherExpiryTimer){clearInterval(dailyVoucherExpiryTimer);dailyVoucherExpiryTimer=null;}
+   document.getElementById('dailyGiftScratchArea').classList.add('hidden');
+   const check=document.getElementById('dailyGiftCheckButton');
+   check.textContent='Check again';check.disabled=false;check.classList.remove('hidden');
+   document.getElementById('dailyGiftStatus').textContent='Your reservation expired and the voucher was released. Tap Check again to try for an available gift.';
+  }else{
+   button.disabled=false;button.textContent='Try scratching again';
+   showToast('Scratch card',error.message||'Could not reveal the PIN.',false);
+  }
+ }
 }
 
 /* =========================================================
