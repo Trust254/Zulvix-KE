@@ -2371,12 +2371,12 @@ async function loadDailyVoucherReward(){
   const data=await api('/api/rewards/daily');
   dailyVoucherAwardId=data.award?.id||null;
   if(data.award){
-   document.getElementById('dailyGiftAmount').textContent='You have won KSh '+Number(data.award.amount_kes||0).toLocaleString('en-KE')+' airtime.';
+   document.getElementById('dailyGiftAmount').textContent='Reserved scratch card: KSh '+Number(data.award.amount_kes||0).toLocaleString('en-KE')+' airtime.';
    scratch.classList.remove('hidden');
    document.getElementById('dailyGiftPinArea').classList.add('hidden');
    document.getElementById('dailyGiftRevealButton').classList.remove('hidden');
    document.getElementById('dailyGiftRevealButton').disabled=false;
-   status.textContent='Congratulations! Your daily gift is reserved for you. Scratch within two minutes to reveal your PIN.';
+   status.textContent='Your scratch card is reserved — you are not a confirmed winner yet. Scratch within two minutes to reveal your PIN and confirm your win.';
    startDailyVoucherCountdown(data.award.expires_at);
    check.classList.add('hidden');
   }else{
@@ -2480,7 +2480,7 @@ async function loadAdminVouchers(){
   const activeWinners=(Array.isArray(data.winners)?data.winners:[]).filter(w=>w.status==='assigned'||w.status==='revealed');
   document.getElementById('voucherCycleCount').textContent=Number(data.assigned_today??activeWinners.length)+' / 3 allocated • '+data.cycle_date;
   const winners=document.getElementById('voucherWinnersList');
-  winners.innerHTML=activeWinners.length?activeWinners.map(w=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>Winner '+w.slot+': '+escapeVoucherText(w.member_name)+'</b><p class="text-zinc-500">'+escapeVoucherText(w.mobile)+' • '+escapeVoucherText(w.status)+'</p></div><span class="text-brandGold">'+(w.status==='revealed'?'Scratched':'Waiting to scratch')+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No active voucher reservations today.</p>';
+  winners.innerHTML=activeWinners.length?activeWinners.map(w=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>'+(w.status==='revealed'?'Confirmed winner ':'Reserved card ')+w.slot+': '+escapeVoucherText(w.member_name)+'</b><p class="text-zinc-500">'+escapeVoucherText(w.mobile)+' • '+escapeVoucherText(w.status)+'</p></div><span class="text-brandGold">'+(w.status==='revealed'?'Confirmed after scratch':'Reserved — not yet a winner')+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No active voucher reservations today.</p>';
   list.innerHTML=data.inventory?.length?data.inventory.map(v=>'<div class="flex items-center justify-between gap-2 border-b border-zinc-800 py-2 text-[10px]"><div><b>'+voucherAdminMoney(v.amount_kes)+'</b><p class="text-zinc-500">PIN '+v.pin_masked+' • '+escapeVoucherText(v.created_at||'')+'</p></div><span class="'+(v.status==='available'?'text-emerald-400':v.status==='revealed'?'text-brandGold':'text-zinc-400')+'">'+escapeVoucherText(v.status)+'</span></div>').join(''):'<p class="text-[10px] text-zinc-500">No vouchers have been added.</p>';
  }catch(error){list.innerHTML='<p class="text-[10px] text-red-400">'+escapeVoucherText(error.message)+'</p>';}
 }
