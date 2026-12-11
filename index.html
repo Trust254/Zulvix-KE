@@ -2488,10 +2488,10 @@ function escapeVoucherText(value){return String(value??'').replace(/[&<>"']/g,ch
 async function removeUsedVoucher(voucherId){
  if(!voucherId||!confirm('Remove this voucher PIN from live inventory? Available PINs will be permanently deleted. Used PINs will be redacted while winner history is preserved.'))return;
  const message=document.getElementById('voucherAdminMessage');
- if(message)message.textContent='Removing used PIN securely...';
+ if(message)message.textContent='Removing voucher PIN securely...';
  try{
   const result=await api('/api/admin/vouchers/'+encodeURIComponent(voucherId),{method:'DELETE'});
-  if(message)message.textContent=result.message||'Used PIN removed.';
+  if(message)message.textContent=result.message||'Voucher PIN removed.';
   await loadAdminVouchers();
  }catch(error){
   if(message)message.textContent=error.message||'Could not remove this PIN.';
