@@ -5518,7 +5518,7 @@ function renderAdminData(){
 
 
     <p>Payment method: <strong class="uppercase text-white">${esc(String(r.payment_method||'mpesa').replace(/_/g,' '))}</strong></p>
-    <p>Destination details: <strong class="text-zinc-200 break-words">${esc(r.payout_details?.destination||r.payment_phone||r.payoutMobile||r.mobile||u?.phone||'—')}</strong></p>
+    <p>Destination details: <strong class="text-zinc-200 break-words">${esc(r.payment_method==='western_union'?'Western Union cash pickup':(r.payout_details?.destination||r.payment_phone||r.payoutMobile||r.mobile||u?.phone||'—'))}</strong></p>
     ${r.payout_details?.receiver_name?'<p>Western Union receiver: <strong>'+esc(r.payout_details.receiver_name)+'</strong></p>':''}
     ${r.payout_details?.receiver_country?'<p>Receiver country: <strong>'+esc(r.payout_details.receiver_country)+'</strong></p>':''}
     ${r.payout_details?.receiver_phone?'<p>Receiver phone: <strong>'+esc(r.payout_details.receiver_phone)+'</strong></p>':''}
