@@ -5525,8 +5525,8 @@ function renderAdminData(){
     ${r.payment_reference?'<p>Payment reference: <strong class="text-brandGreen">'+esc(r.payment_reference)+'</strong></p>':''}
     <p class="font-bold uppercase text-[10px] ${String(r.status).toLowerCase()==='approved'?'text-brandGold':'text-cyan-300'}">Status: ${esc(r.status||'pending')}</p>
     ${String(r.status).toLowerCase()==='pending'
-      ? '<button onclick="approveWithdrawal(\\''+esc(r.id)+'\\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
-      : '<button onclick="markWithdrawalPaid(\\''+esc(r.id)+'\\')" class="w-full bg-brandGreen text-black font-bold py-1.5 rounded-lg">Confirm Payment Sent</button>'}
+      ? '<button onclick="approveWithdrawal(\''+esc(r.id)+'\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
+      : '<button onclick="markWithdrawalPaid(\''+esc(r.id)+'\')" class="w-full bg-brandGreen text-black font-bold py-1.5 rounded-lg">Confirm Payment Sent</button>'}
 
    </div>`;
 
