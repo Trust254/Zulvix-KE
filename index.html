@@ -1666,27 +1666,24 @@ Request Withdrawal
 </div>
 
 
-<input
-type="number"
-id="withdrawAmountInput"
-placeholder="Withdrawal Amount (Min 200 Ksh)"
-class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
-
-
-<input
-type="text"
-id="withdrawPhoneInput"
-placeholder="Destination Phone Number"
-class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
-
-
-<button
-onclick="submitWithdrawal()"
-class="w-full bg-brandGold text-black font-bold py-2.5 rounded-xl">
-
-Submit Withdrawal Request
-
-</button>
+<input type="number" id="withdrawAmountInput" min="200" placeholder="Withdrawal Amount (Min 200 Ksh)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+<div class="grid grid-cols-2 gap-2" id="withdrawMethodChoices">
+ <label class="cursor-pointer rounded-xl border border-emerald-500/50 bg-emerald-500/10 p-2 flex items-center gap-2"><input type="radio" name="withdrawMethod" value="mpesa" checked onchange="updateWithdrawalFields()" class="accent-emerald-500"><span class="w-9 h-9 rounded-lg bg-[#00A859] text-white font-black flex items-center justify-center text-xs">M</span><span class="text-xs font-bold text-[#00A859]">M-PESA</span></label>
+ <label class="cursor-pointer rounded-xl border border-red-500/50 bg-red-500/10 p-2 flex items-center gap-2"><input type="radio" name="withdrawMethod" value="airtel_money" onchange="updateWithdrawalFields()" class="accent-red-500"><span class="w-9 h-9 rounded-lg bg-[#FF0000] text-white font-black flex items-center justify-center text-xs">A</span><span class="text-xs font-bold text-[#FF4B55]">Airtel Money</span></label>
+ <label class="cursor-pointer rounded-xl border border-blue-500/50 bg-blue-500/10 p-2 flex items-center gap-2"><input type="radio" name="withdrawMethod" value="paypal" onchange="updateWithdrawalFields()" class="accent-blue-500"><span class="w-9 h-9 rounded-lg bg-[#003087] text-white font-black flex items-center justify-center text-xs">P</span><span class="text-xs font-bold text-[#4A9BFF]">PayPal</span></label>
+ <label class="cursor-pointer rounded-xl border border-yellow-400/50 bg-yellow-400/10 p-2 flex items-center gap-2"><input type="radio" name="withdrawMethod" value="western_union" onchange="updateWithdrawalFields()" class="accent-yellow-400"><span class="w-9 h-9 rounded-lg bg-[#FFDD00] text-black font-black flex items-center justify-center text-[10px]">WU</span><span class="text-xs font-bold text-[#FFDD00]">Western Union</span></label>
+</div>
+<div class="rounded-lg border border-zinc-800 bg-zinc-900/70 p-2 text-[10px] text-zinc-400">Choose the service you want to receive money through. Your request is reviewed and paid manually by Zulvix-KE Admin.</div>
+<div id="withdrawDestinationGroup" class="space-y-1">
+ <label id="withdrawDestinationLabel" for="withdrawDestinationInput" class="block text-xs text-zinc-400">M-Pesa phone number</label>
+ <input type="tel" id="withdrawDestinationInput" placeholder="07XXXXXXXX" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+</div>
+<div id="withdrawWesternUnionFields" class="hidden space-y-2">
+ <input type="text" id="withdrawReceiverName" placeholder="Receiver's full legal name" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+ <input type="text" id="withdrawReceiverCountry" placeholder="Receiver's country" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+ <input type="tel" id="withdrawReceiverPhone" placeholder="Receiver's phone (optional)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+</div>
+<button onclick="submitWithdrawal()" class="w-full bg-brandGold text-black font-bold py-2.5 rounded-xl">Submit Withdrawal Request</button>
 
 </div>
 
@@ -3992,117 +3989,33 @@ async function submitDeposit(){
    WITHDRAWAL
 ========================================================= */
 
+function selectedWithdrawalMethod(){const selected=document.querySelector('input[name="withdrawMethod"]:checked');return selected?selected.value:'mpesa';}
+function updateWithdrawalFields(){
+ const method=selectedWithdrawalMethod(),label=document.getElementById('withdrawDestinationLabel'),input=document.getElementById('withdrawDestinationInput'),wu=document.getElementById('withdrawWesternUnionFields'),group=document.getElementById('withdrawDestinationGroup');
+ if(!label||!input||!wu||!group)return;
+ wu.classList.toggle('hidden',method!=='western_union');group.classList.toggle('hidden',method==='western_union');
+ const config={mpesa:{label:'M-Pesa phone number',placeholder:'07XXXXXXXX',type:'tel'},airtel_money:{label:'Airtel Money phone number',placeholder:'07XXXXXXXX',type:'tel'},paypal:{label:'PayPal account email',placeholder:'name@example.com',type:'email'}};
+ const c=config[method]||config.mpesa;label.textContent=c.label;input.placeholder=c.placeholder;input.type=c.type;
+}
 function openWithdrawModal(){
-document
-  .getElementById(
-   'withdrawPhoneInput'
-  )
-  .value=
-   appState.currentUser.phone||'';
-
- document
-  .getElementById(
-   'withdrawModal'
-  )
-  .classList.remove('hidden');
-
+ const input=document.getElementById('withdrawDestinationInput');if(input)input.value=appState.currentUser.phone||'';
+ const mpesa=document.querySelector('input[name="withdrawMethod"][value="mpesa"]');if(mpesa)mpesa.checked=true;
+ updateWithdrawalFields();document.getElementById('withdrawModal').classList.remove('hidden');
 }
-
-
-function closeWithdrawModal(){
-document
-  .getElementById(
-   'withdrawModal'
-  )
-  .classList.add('hidden');
-
-}
-
-
+function closeWithdrawModal(){document.getElementById('withdrawModal').classList.add('hidden');}
 async function submitWithdrawal(){
-
- const amt=
-  Number(
-   document
-    .getElementById(
-     'withdrawAmountInput'
-    ).value
-  );
-
- const p=
-  document
-   .getElementById(
-    'withdrawPhoneInput'
-   )
-   .value.trim();
-
- if(!Number.isFinite(amt)||amt<200){
-
-  return showToast(
-   'Invalid Withdrawal',
-   'Minimum withdrawal is Ksh 200.',
-   false
-  );
-
- }
-
- if(!p){
-
-  return showToast(
-   'Phone Required',
-   'Enter the destination M-Pesa phone number.',
-   false
-  );
-
- }
-
+ const amt=Number(document.getElementById('withdrawAmountInput').value),method=selectedWithdrawalMethod(),destination=(document.getElementById('withdrawDestinationInput').value||'').trim();
+ const receiverName=(document.getElementById('withdrawReceiverName').value||'').trim(),receiverCountry=(document.getElementById('withdrawReceiverCountry').value||'').trim(),receiverPhone=(document.getElementById('withdrawReceiverPhone').value||'').trim();
+ if(!Number.isFinite(amt)||amt<200)return showToast('Invalid Withdrawal','Minimum withdrawal is Ksh 200.',false);
+ if(method==='western_union'&&(!receiverName||!receiverCountry))return showToast('Receiver Details Required','Enter the receiver’s full legal name and country for Western Union.',false);
+ if(method!=='western_union'&&!destination)return showToast('Destination Required',method==='paypal'?'Enter the PayPal email address.':'Enter the destination mobile number.',false);
+ if(method==='paypal'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination))return showToast('Invalid PayPal Email','Enter a valid PayPal account email address.',false);
  try{
-
-  const d=
-   await api(
-    '/api/withdrawals',
-    {
-     method:'POST',
-     body:JSON.stringify({
-      amount:amt,
-      paymentPhone:p
-     })
-    }
-   );
-
-  closeWithdrawModal();
-
-  document
-   .getElementById(
-    'withdrawAmountInput'
-   )
-   .value='';
-
-  document
-   .getElementById(
-    'withdrawPhoneInput'
-   )
-   .value='';
-
-  await refreshUser(true);
-
-  showToast(
-   'Withdrawal Pending',
-   d.message
-  );
-
- }catch(e){
-
-  showToast(
-   'Withdrawal Error',
-   e.message,
-   false
-  );
-
- }
-
+  const d=await api('/api/withdrawals',{method:'POST',body:JSON.stringify({amount:amt,paymentMethod:method,paymentDestination:destination,paymentPhone:method==='mpesa'?destination:undefined,receiverName,receiverCountry,receiverPhone})});
+  closeWithdrawModal();['withdrawAmountInput','withdrawDestinationInput','withdrawReceiverName','withdrawReceiverCountry','withdrawReceiverPhone'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  await refreshUser(true);showToast('Withdrawal Pending',d.message);
+ }catch(e){showToast('Withdrawal Error',e.message,false);}
 }
-
 
 /* =========================================================
    SUPPORT
@@ -5207,10 +5120,11 @@ async function approveWithdrawal(id){
  }catch(e){showToast('Approval Error',e.message,false);}
 }
 async function markWithdrawalPaid(id){
+ const reference=(prompt('Enter the payment transaction reference / receipt number before confirming payment:')||'').trim();
+ if(!reference)return showToast('Reference Required','Enter the real payment reference to mark this withdrawal as paid.',false);
  try{
-  const d=await api('/api/admin/withdrawals/'+encodeURIComponent(id)+'/paid',{method:'POST'});
-  await loadAdminData(false);
-  showToast('Payment Recorded',d.message||'Withdrawal marked paid.');
+  const d=await api('/api/admin/withdrawals/'+encodeURIComponent(id)+'/paid',{method:'POST',body:JSON.stringify({paymentReference:reference})});
+  await loadAdminData(false);showToast('Payment Recorded',d.message||'Withdrawal marked paid.');
  }catch(e){showToast('Payment Error',e.message,false);}
 }
 
@@ -5603,26 +5517,16 @@ function renderAdminData(){
     </p>
 
 
-    <p>
-
-     Destination phone:
-
-     <strong>
-      ${esc(
-       r.payment_phone||
-       r.mobile||
-       u?.phone||
-       '—'
-      )}
-     </strong>
-
-    </p>
-
-
+    <p>Payment method: <strong class="uppercase text-white">${esc(String(r.payment_method||'mpesa').replace(/_/g,' '))}</strong></p>
+    <p>Destination details: <strong class="text-zinc-200 break-words">${esc(r.payout_details?.destination||r.payment_phone||r.payoutMobile||r.mobile||u?.phone||'—')}</strong></p>
+    ${r.payout_details?.receiver_name?'<p>Western Union receiver: <strong>'+esc(r.payout_details.receiver_name)+'</strong></p>':''}
+    ${r.payout_details?.receiver_country?'<p>Receiver country: <strong>'+esc(r.payout_details.receiver_country)+'</strong></p>':''}
+    ${r.payout_details?.receiver_phone?'<p>Receiver phone: <strong>'+esc(r.payout_details.receiver_phone)+'</strong></p>':''}
+    ${r.payment_reference?'<p>Payment reference: <strong class="text-brandGreen">'+esc(r.payment_reference)+'</strong></p>':''}
     <p class="font-bold uppercase text-[10px] ${String(r.status).toLowerCase()==='approved'?'text-brandGold':'text-cyan-300'}">Status: ${esc(r.status||'pending')}</p>
     ${String(r.status).toLowerCase()==='pending'
-      ? '<button onclick="approveWithdrawal(\''+esc(r.id)+'\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
-      : '<button onclick="markWithdrawalPaid(\''+esc(r.id)+'\')" class="w-full bg-brandGreen text-black font-bold py-1.5 rounded-lg">Confirm M-Pesa Paid</button>'}
+      ? '<button onclick="approveWithdrawal(\\''+esc(r.id)+'\\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
+      : '<button onclick="markWithdrawalPaid(\\''+esc(r.id)+'\\')" class="w-full bg-brandGreen text-black font-bold py-1.5 rounded-lg">Confirm Payment Sent</button>'}
 
    </div>`;
 
