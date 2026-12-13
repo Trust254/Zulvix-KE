@@ -1,4 +1,4 @@
-const CACHE_NAME = "zulvix-ke-v2";
+const CACHE_NAME = "zulvix-ke-v3-push";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
