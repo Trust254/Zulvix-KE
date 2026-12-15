@@ -3025,6 +3025,7 @@ async function loadMySecurityEvents(){
  try{
   const data=await api('/api/my/security-events');
   const events=data.events||[];
+  const formatTime=value=>{if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):date.toLocaleString();};
   const labels={
    login_success:'Successful sign-in',
    login_failed:'Unsuccessful sign-in',
