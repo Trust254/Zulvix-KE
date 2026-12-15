@@ -1783,6 +1783,7 @@ Broadcast
 <button onclick="switchAdminTab('audit')" id="adm-tab-audit" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Audit</button>
 <button onclick="switchAdminTab('security')" id="adm-tab-security" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Security</button>
 <button onclick="switchAdminTab('health')" id="adm-tab-health" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">System Health</button>
+<button onclick="switchAdminTab('reports')" id="adm-tab-reports" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Reports</button>
 </div>
 
 
@@ -1809,6 +1810,16 @@ Broadcast
 
 </div>
 
+
+<div id="adm-section-reports" class="hidden space-y-3">
+ <div class="flex items-center justify-between gap-2"><div><h4 class="text-xs font-bold uppercase">Transaction Reports</h4><p class="text-[10px] text-zinc-400">Read-only summaries from the records currently loaded by the admin dashboard.</p></div><button onclick="loadAdminData(false);renderAdminReports()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
+ <div id="adminReportSummary" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2"><b class="text-xs">Deposits</b><p id="adminReportDepositMeta" class="text-[10px] text-zinc-400">Loading records…</p><button onclick="exportAdminReport('deposits')" class="w-full rounded-lg bg-brandGreen px-3 py-2 text-xs font-bold text-black">Export deposits CSV</button></div>
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2"><b class="text-xs">Withdrawals</b><p id="adminReportWithdrawalMeta" class="text-[10px] text-zinc-400">Loading records…</p><button onclick="exportAdminReport('withdrawals')" class="w-full rounded-lg bg-brandGold px-3 py-2 text-xs font-bold text-black">Export withdrawals CSV</button></div>
+ </div>
+ <p class="text-[10px] text-zinc-500">CSV files contain recorded transaction details only. Exporting does not approve, reject, pay, credit, or alter any transaction.</p>
+</div>
 
 <div id="adm-section-levels" class="hidden">
 
@@ -4689,7 +4700,7 @@ async function revokeMemberVerification(id){
 }
 
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers','reports'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -4719,6 +4730,7 @@ function switchAdminTab(tab){
  if(tab==='security') loadAdminSecurityEvents();
  if(tab==='health') loadAdminSystemHealth();
  if(tab==='vouchers') loadAdminVouchers();
+ if(tab==='reports') renderAdminReports();
 }
 
 
@@ -4961,8 +4973,9 @@ async function loadAdminData(showErrors=true){
    [];
 
   appState.depositRequests=
-   d.pendingDeposits||
+   d.deposits||
    d.depositRequests||
+   d.pendingDeposits||
    [];
 
   appState.withdrawRequests=
@@ -5266,6 +5279,39 @@ function renderAdminUsers(){
    <div class="flex justify-between gap-2 items-start"><div class="min-w-0"><p class="font-bold text-white">${esc(u.name||u.full_name)}</p><span class="text-[10px] text-zinc-400">${esc(u.phone||u.mobile)} • Level ${u.currentLevelId||u.active_level||1}</span><p class="text-[10px] text-zinc-500">Last active: ${u.last_active_at?esc(new Date(u.last_active_at).toLocaleString()):'Not recorded yet'}</p></div>
    <div class="text-right shrink-0"><span class="text-brandGold font-bold">Ksh ${Number(u.balance||0).toLocaleString()}</span><p class="text-[10px] font-bold uppercase ${archived?'text-zinc-400':inactive(u)?'text-amber-300':status(u)==='active'?'text-emerald-400':'text-red-400'}">${archived?'archived':inactive(u)&&status(u)==='active'?'inactive • review':esc(status(u))}</p></div></div>${buttons}</div>`;
  }).join(''):'<p class="text-xs text-zinc-500 text-center py-3">No members match this search or filter.</p>';
+}
+function adminReportAmount(row){return Number(row.amount??row.amount_kes??row.requested_amount??row.withdrawal_amount??0)||0;}
+function renderAdminReports(){
+ const deposits=Array.isArray(appState.depositRequests)?appState.depositRequests:[];
+ const withdrawals=Array.isArray(appState.withdrawRequests)?appState.withdrawRequests:[];
+ const countStatus=(rows,statuses)=>rows.filter(x=>statuses.includes(String(x.status||'pending').toLowerCase())).length;
+ const total=rows=>rows.reduce((sum,row)=>sum+adminReportAmount(row),0);
+ const cards=[
+  ['Members',Array.isArray(appState.usersDb)?appState.usersDb.length:0,'text-white'],
+  ['Deposit records',deposits.length,'text-brandGreen'],
+  ['Withdrawal records',withdrawals.length,'text-brandGold'],
+  ['Open support',Array.isArray(appState.complaints)?appState.complaints.filter(x=>!['resolved','closed'].includes(String(x.status||'open').toLowerCase())).length:0,'text-white']
+ ];
+ const host=document.getElementById('adminReportSummary');
+ if(host)host.innerHTML=cards.map(([label,value,color])=>'<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3"><p class="text-[10px] text-zinc-400">'+label+'</p><b class="text-xl '+color+'">'+Number(value).toLocaleString()+'</b></div>').join('');
+ const dm=document.getElementById('adminReportDepositMeta'),wm=document.getElementById('adminReportWithdrawalMeta');
+ if(dm)dm.textContent=deposits.length+' records • KSh '+total(deposits).toLocaleString()+' recorded • '+countStatus(deposits,['pending'])+' pending';
+ if(wm)wm.textContent=withdrawals.length+' records • KSh '+total(withdrawals).toLocaleString()+' recorded • '+countStatus(withdrawals,['pending','approved'])+' awaiting payment';
+}
+function exportAdminReport(kind){
+ const rows=kind==='deposits'?appState.depositRequests:kind==='withdrawals'?appState.withdrawRequests:null;
+ if(!rows)return showToast('Report unavailable','Choose a valid report type.',false);
+ if(!rows.length)return showToast('No records','There are no '+kind+' records to export.',false);
+ const fields=kind==='deposits'
+  ?['id','user_id','user_name','mobile','amount','amount_kes','status','mpesa_code','reference','created_at','updated_at']
+  :['id','user_id','user_name','mobile','amount','amount_kes','status','destination','payment_method','payment_reference','created_at','updated_at','paid_at'];
+ const csvCell=value=>{const raw=value===null||value===undefined?'':String(value);return '"'+raw.replace(/"/g,'""')+'"';};
+ const csv=[fields.join(','),...rows.map(row=>fields.map(key=>csvCell(row[key])).join(','))].join('\r\n');
+ const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='zulvix-'+kind+'-report-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ showToast('Report exported',rows.length+' '+kind+' records exported. No platform records were changed.');
 }
 function renderAdminData(){
 
