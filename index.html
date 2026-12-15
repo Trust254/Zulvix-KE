@@ -3144,9 +3144,26 @@ async function updatePushButtonStatus(){
  }
  button.disabled=false;
  try{
+  const registration=await navigator.serviceWorker.ready;
+  const browserSubscription=await registration.pushManager.getSubscription();
   const status=await api('/api/push/status');
-  button.textContent=status.enabled?'Phone notifications are enabled ✓':'Enable phone notifications';
- }catch(e){button.textContent='Enable phone notifications';}
+  if(browserSubscription&&status.enabled){
+   button.textContent='Phone notifications are enabled ✓';
+   button.title='This device is registered for Zulvix-KE push alerts.';
+  }else if(browserSubscription&&!status.enabled){
+   button.textContent='Repair phone notifications';
+   button.title='This phone has a browser subscription that is not registered with your Zulvix-KE account.';
+  }else if(!browserSubscription&&status.enabled){
+   button.textContent='Re-enable notifications on this phone';
+   button.title='The server has a saved subscription, but this browser no longer has it. Tap to reconnect this device.';
+  }else{
+   button.textContent='Enable phone notifications';
+   button.title='Allow push alerts on this phone, including when Zulvix-KE is not open.';
+  }
+ }catch(e){
+  button.textContent='Enable / repair phone notifications';
+  button.disabled=false;
+ }
 }
 async function enablePushNotifications(){
  const button=document.getElementById('enablePushButton');
