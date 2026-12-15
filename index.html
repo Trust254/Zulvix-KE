@@ -1911,7 +1911,7 @@ class="space-y-2 max-h-60 overflow-y-auto">
 </div>
 
 <div id="adm-section-vouchers" class="hidden space-y-3">
- <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">Daily Airtime Voucher Manager</h4><button onclick="loadAdminVouchers()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
+ <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">Daily Airtime Voucher Manager</h4><div class="flex items-center gap-3"><button type="button" onclick="resetOldDailyVouchers()" class="text-[10px] text-red-300 font-bold">Reset old unused PINs</button><button onclick="loadAdminVouchers()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div></div>
  <p class="text-[10px] text-zinc-400">Admins can view the full PIN for every available voucher and remove an incorrect PIN immediately. Reserved and already-used PINs stay protected.</p>
  <div class="grid grid-cols-2 gap-2"><input id="voucherAmountInput" type="number" min="1" max="10000" step="1" placeholder="Amount (KSh)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs"><input id="voucherPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Safaricom voucher PIN" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs"></div>
  <button onclick="addAdminVoucher()" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg text-xs">Add voucher to inventory</button>
@@ -2484,7 +2484,7 @@ async function loadAdminVouchers(){
   const data=await api('/api/admin/vouchers');
   const counts=data.counts||{};
   document.getElementById('voucherAdminStats').innerHTML=[
-   ['Available',counts.available||0],['Assigned',counts.assigned||0],['Revealed',counts.revealed||0],['Redeemed',counts.redeemed||0],['Void',counts.void||0]
+   ["Added today",counts.added_today||0],['Assigned',counts.assigned||0],['Revealed',counts.revealed||0],['Redeemed',counts.redeemed||0],['Voided',counts.void||0]
   ].map(([label,value])=>'<div class="rounded-lg bg-zinc-950 p-2"><p class="text-[9px] text-zinc-400">'+label+'</p><b class="text-lg text-brandGreen">'+value+'</b></div>').join('');
   const activeWinners=(Array.isArray(data.winners)?data.winners:[]).filter(w=>w.status==='assigned'||w.status==='revealed');
   document.getElementById('voucherCycleCount').textContent=Number(data.assigned_today??activeWinners.length)+' / 3 allocated • '+data.cycle_date;
@@ -2509,6 +2509,19 @@ async function removeUsedVoucher(voucherId){
   if(message)message.textContent=error.message||'Could not remove this PIN.';
  }
 }
+async function resetOldDailyVouchers(){
+ if(!confirm('Move only unused PINs from previous Kenya days to the void archive? Today’s PINs, reserved cards, revealed PINs, redeemed records and winner history will be preserved.'))return;
+ const message=document.getElementById('voucherAdminMessage');
+ if(message)message.textContent='Safely resetting previous-day unused PINs...';
+ try{
+  const result=await api('/api/admin/vouchers/reset-old',{method:'POST'});
+  if(message)message.textContent=result.message||'Daily inventory reset completed.';
+  await loadAdminVouchers();
+ }catch(error){
+  if(message)message.textContent=error.message||'Could not reset old unused PINs.';
+ }
+}
+
 async function addAdminVoucher(){
  const amount=Number(document.getElementById('voucherAmountInput').value);
  const pin=document.getElementById('voucherPinInput').value.trim();
