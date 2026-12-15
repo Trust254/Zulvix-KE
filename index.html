@@ -1087,16 +1087,26 @@ Invite & Earn
 
 
 <p class="text-xs text-zinc-400">
-
-Invite a new member using your personal link and receive a
-
-<strong class="text-brandGold">
-2% bonus
-</strong>
-
-for each successful invite.
-
+ Invite a new member using your personal link. Earn
+ <strong class="text-brandGold">KSh 200 once</strong>
+ when they activate either Level 2 or Level 3. This is a limited-time reward.
 </p>
+
+<div class="grid grid-cols-3 gap-2" aria-live="polite">
+ <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-center">
+  <span class="block text-[9px] text-zinc-500 uppercase tracking-wide">Invites</span>
+  <strong id="referralTotalCount" class="block text-lg font-black text-white">—</strong>
+ </div>
+ <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-center">
+  <span class="block text-[9px] text-zinc-500 uppercase tracking-wide">Pending</span>
+  <strong id="referralPendingCount" class="block text-lg font-black text-brandGold">—</strong>
+ </div>
+ <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-center">
+  <span class="block text-[9px] text-zinc-500 uppercase tracking-wide">Earned</span>
+  <strong id="referralEarnedTotal" class="block text-lg font-black text-brandGreen">KSh 0</strong>
+ </div>
+</div>
+<p id="referralSummaryStatus" class="text-[10px] text-zinc-500" aria-live="polite">Your verified referral rewards will appear here.</p>
 
 
 <div class="flex gap-2">
@@ -1109,8 +1119,9 @@ class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 te
 placeholder="Your invitation link">
 
 <button
+type="button" aria-label="Copy invitation link"
 onclick="copyReferralLink()"
-class="bg-brandGreen text-black font-bold px-3 rounded-xl text-xs">
+class="min-w-11 min-h-11 bg-brandGreen text-black font-bold px-3 rounded-xl text-xs">
 
 <i class="fa-solid fa-copy"></i>
 
@@ -2670,6 +2681,28 @@ function updateReferralLink(){
 }
 
 
+async function loadMyReferrals(){
+ if(!appState.isLoggedIn)return;
+ const status=document.getElementById('referralSummaryStatus');
+ try{
+  updateReferralLink();
+  const data=await api('/api/my/referrals');
+  const summary=data.summary||{};
+  const code=String(data.referralCode||'').replace(/[^0-9]/g,'');
+  if(code&&appState.currentUser)appState.currentUser.referralCode=code;
+  const total=document.getElementById('referralTotalCount');
+  const pending=document.getElementById('referralPendingCount');
+  const earned=document.getElementById('referralEarnedTotal');
+  if(total)total.textContent=String(Number(summary.total||0));
+  if(pending)pending.textContent=String(Number(summary.pending||0));
+  if(earned)earned.textContent='KSh '+Number(summary.totalEarned||0).toLocaleString();
+  if(status)status.textContent=Number(summary.credited||0)+' reward(s) credited. KSh 200 is paid once after Level 2 or Level 3 activation.';
+  updateReferralLink();
+ }catch(error){
+  if(status)status.textContent='Referral summary is temporarily unavailable. Your invitation link is still available.';
+ }
+}
+
 async function copyReferralLink(){
 
  const link=getReferralLink();
@@ -2825,6 +2858,7 @@ function applyUser(u,loadAds=true){
  openLoanDirectLink();
 
  updateReferralLink();
+ loadMyReferrals();
 
  checkCountdownTimer();
  activatePendingBeforeTapAd();
