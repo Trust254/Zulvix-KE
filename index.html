@@ -2708,6 +2708,7 @@ async function loadMyReferrals(){
 
 async function copyReferralLink(){
 
+ await loadMyReferrals();
  const link=getReferralLink();
 
  if(!link){
