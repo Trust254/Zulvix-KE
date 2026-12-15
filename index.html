@@ -1197,6 +1197,14 @@ Send Complaint Request
    <button onclick="enableGoogleAuthenticator()" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg text-xs">Verify Code & Enable</button>
   </div>
  </div>
+<div class="border-t border-zinc-700 pt-3 mt-2 space-y-2">
+  <div class="flex items-center justify-between gap-2">
+   <h5 class="text-xs font-bold text-white"><i class="fa-solid fa-clock-rotate-left text-brandGreen mr-1"></i>Recent Sign-in Activity</h5>
+   <button type="button" onclick="loadMySecurityEvents()" class="text-[10px] font-bold text-brandGreen">Refresh</button>
+  </div>
+  <p class="text-[9px] text-zinc-500">Recent successful and unsuccessful sign-in attempts for this account. Network identifiers are stored as protected hashes; raw IP addresses are not shown.</p>
+  <div id="securityEventsList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your recent security activity.</p></div>
+ </div>
 </div><button onclick="document.getElementById('aboutPolicies').scrollIntoView({behavior:'smooth'})" class="w-full bg-zinc-800 text-brandGreen font-bold py-2.5 rounded-xl text-xs">About Us & Policies</button>
 
 <button
@@ -3009,6 +3017,32 @@ async function handleLogin(){
 
 let authenticatorResetToken='';
 async function loadAuthenticatorStatus(){try{const d=await api('/api/authenticator/status');const el=document.getElementById('authenticatorStatus');if(el)el.textContent=d.enabled?'Google Authenticator is enabled for password recovery.':'Not enabled. Set it up to recover your password without SMS.';}catch(e){}}
+
+async function loadMySecurityEvents(){
+ const host=document.getElementById('securityEventsList');
+ if(!host||!appState.isLoggedIn)return;
+ host.innerHTML='<p class="text-[10px] text-zinc-500">Loading recent sign-in activity...</p>';
+ try{
+  const data=await api('/api/my/security-events');
+  const events=data.events||[];
+  const labels={
+   login_success:'Successful sign-in',
+   login_failed:'Unsuccessful sign-in',
+   login_rate_limited:'Sign-in temporarily paused',
+   login_blocked:'Blocked account sign-in'
+  };
+  host.innerHTML=events.length?events.map(event=>{
+   const type=String(event.eventType||'').toLowerCase();
+   const successful=type==='login_success';
+   const label=labels[type]||'Account security event';
+   const time=formatTime(event.createdAt)||'Time unavailable';
+   const device=String(event.userAgent||'').slice(0,110);
+   return '<div class="rounded-lg border border-zinc-800 bg-zinc-900 p-2 space-y-1"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-bold '+(successful?'text-brandGreen':'text-amber-300')+'">'+esc(label)+'</p><p class="text-[9px] text-zinc-500">'+esc(time)+' · '+esc(event.mobileHint||'Masked account')+'</p></div><i class="fa-solid '+(successful?'fa-check-circle':'fa-shield-halved')+' '+(successful?'text-brandGreen':'text-amber-300')+' text-xs"></i></div>'+(device?'<p class="text-[9px] text-zinc-500 break-words">'+esc(device)+'</p>':'')+'</div>';
+  }).join(''):'<p class="text-[10px] text-zinc-500">No recorded sign-in events yet. New activity will appear here.</p>';
+ }catch(error){
+  host.innerHTML='<p class="text-[10px] text-red-300">Could not load security activity. Please refresh and try again.</p>';
+ }
+}
 async function changeAccountPassword(){
  const current=document.getElementById('securityCurrentPassword')?.value||'';
  const next=document.getElementById('securityNewPassword')?.value||'';
@@ -3402,7 +3436,7 @@ function setTopMenuVisible(visible){const button=document.getElementById('topMen
 let memberActivityTimelineHideTimer=null;
 function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['memberActivityTimeline','achievementsSection','growthHubSection','aboutPolicies','weeklySpinSection'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(memberActivityTimelineHideTimer){window.clearTimeout(memberActivityTimelineHideTimer);memberActivityTimelineHideTimer=null;}if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['memberActivityTimeline','achievementsSection','growthHubSection','weeklySpinSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);if(id==='weeklySpinSection')loadWeeklySpinState();if(id==='memberActivityTimeline'){memberActivityTimelineHideTimer=window.setTimeout(()=>{target.classList.add('hidden');memberActivityTimelineHideTimer=null;},15000);}}
 function switchTab(id){
-if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();}
+if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();loadMySecurityEvents();}
 if(id==='dashboard'&&appState.isLoggedIn){loadGrowthSavingsGoals();loadMyReferrals();}
 if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
 if(id==='wallet'&&appState.isLoggedIn)loadWalletLoanHistory();
