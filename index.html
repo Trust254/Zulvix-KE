@@ -4960,10 +4960,11 @@ async function loadAdminSecurityEvents(){
   if(!events.length){host.innerHTML='<p class="text-xs text-zinc-500 text-center py-4">No repeated failed sign-in activity is currently recorded.</p>';}
   else host.innerHTML=events.map(x=>{
    const count=Number(x.failed_attempts||0);
-   const status=x.temporarily_blocked?'Temporary sign-in pause active':'Repeated failures — monitoring';
-   return '<article class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-1"><div class="flex justify-between items-start gap-2"><b class="text-xs text-white">'+esc(x.mobile_hint||'Hidden number')+'</b><span class="text-[9px] '+(x.temporarily_blocked?'text-amber-300':'text-brandGreen')+' text-right">'+esc(status)+'</span></div><p class="text-[10px] text-zinc-300">Failed attempts: <b>'+count+'</b> / 5</p><p class="text-[9px] text-zinc-500">First: '+esc(x.first_failed_at?new Date(x.first_failed_at).toLocaleString():'Unavailable')+'</p><p class="text-[9px] text-zinc-500">Latest: '+esc(x.last_failed_at?new Date(x.last_failed_at).toLocaleString():'Unavailable')+'</p><p class="text-[9px] text-zinc-500">Window remaining: '+Math.ceil(Number(x.window_seconds_remaining||0)/60)+' min</p></article>';
-  }).join('');
-  if(stamp)stamp.textContent='Checked: '+(d.checked_at?new Date(d.checked_at).toLocaleString():'Time unavailable')+' • Temporary, in-memory records only.';
+   const status=x.persistent?(x.temporarily_blocked?'Persistent rate-limit event':(x.event_type==='login_blocked'?'Blocked account sign-in':'Persistent failed sign-in')):(x.temporarily_blocked?'Temporary sign-in pause active':'Repeated failures — monitoring');
+    const windowLabel=x.persistent?'Stored security record':('Window remaining: '+Math.ceil(Number(x.window_seconds_remaining||0)/60)+' min');
+    return '<article class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-1"><div class="flex justify-between items-start gap-2"><b class="text-xs text-white">'+esc(x.mobile_hint||'Hidden number')+'</b><span class="text-[9px] '+(x.temporarily_blocked?'text-amber-300':'text-brandGreen')+' text-right">'+esc(status)+'</span></div><p class="text-[10px] text-zinc-300">Failed attempts: <b>'+count+'</b> / 5</p><p class="text-[9px] text-zinc-500">First: '+esc(x.first_failed_at?new Date(x.first_failed_at).toLocaleString():'Unavailable')+'</p><p class="text-[9px] text-zinc-500">Latest: '+esc(x.last_failed_at?new Date(x.last_failed_at).toLocaleString():'Unavailable')+'</p><p class="text-[9px] text-zinc-500">'+esc(windowLabel)+'</p></article>';
+   }).join('');
+  if(stamp)stamp.textContent='Checked: '+(d.checked_at?new Date(d.checked_at).toLocaleString():'Time unavailable')+' • '+esc(d.retention||'Persistent security records are available.');
  }catch(e){
   host.innerHTML='<p class="text-xs text-red-300">Could not load security activity. '+esc(e.message||'Please retry.')+'</p>';
   if(summary)summary.innerHTML='';
