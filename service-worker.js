@@ -24,8 +24,8 @@ self.addEventListener("push", event => {
   const title = String(payload.title || "Zulvix-KE").slice(0, 120);
   const options = {
     body: String(payload.body || "You have a new account update.").slice(0, 240),
-    icon: "./icon-512-1.png",
-    badge: "./icon-512-1.png",
+    icon: "./christmas-icon.svg",
+    badge: "./christmas-icon.svg",
     tag: String(payload.tag || "zulvix-notification").slice(0, 100),
     renotify: false,
     requireInteraction: true,
