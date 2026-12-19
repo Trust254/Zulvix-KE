@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="./icon-512-1.png">
+<link rel="icon" href="./christmas-icon.svg">
 <meta name="google-site-verification" content="bvAT-SpWX7RGs1cOlm-_6L4RhZ-kZFu9LZdKAZIhDJQ" />
 
 <script src="https://cdn.tailwindcss.com"></script>
@@ -246,9 +246,21 @@ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
  #robotMessages{scroll-behavior:auto}
 }
 </style>
+
+<style id="zulvix-christmas-2026">
+/* Seasonal presentation only. Existing account, wallet, loan and payment logic is untouched. */
+.zulvix-xmas-ribbon{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:10px auto 2px;padding:9px 14px;width:calc(100% - 24px);max-width:900px;border:1px solid rgba(243,198,20,.38);border-radius:14px;background:linear-gradient(100deg,rgba(0,255,136,.10),rgba(243,198,20,.10),rgba(0,255,136,.08));color:#f3c614;text-align:center;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 5px 22px rgba(0,0,0,.18)}
+.zulvix-xmas-ribbon .xmas-gift{filter:drop-shadow(0 0 5px rgba(243,198,20,.35));font-size:19px}
+.zulvix-xmas-sparkle{color:#00ff88}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.13;background-image:radial-gradient(circle at 8% 18%,#f3c614 0 1px,transparent 2px),radial-gradient(circle at 92% 26%,#00ff88 0 1px,transparent 2px),radial-gradient(circle at 14% 72%,#f3c614 0 1px,transparent 2px),radial-gradient(circle at 88% 78%,#00ff88 0 1px,transparent 2px);background-size:180px 180px}
+@media(prefers-reduced-motion:no-preference){.zulvix-xmas-ribbon .xmas-spark{animation:zulvixXmasGlow 2.8s ease-in-out infinite alternate}@keyframes zulvixXmasGlow{from{opacity:.55;text-shadow:0 0 2px #f3c614}to{opacity:1;text-shadow:0 0 10px #f3c614}}}
+@media(max-width:480px){.zulvix-xmas-ribbon{font-size:11px;gap:6px;padding:8px 9px}.zulvix-xmas-ribbon .xmas-gift{font-size:16px}}
+</style>
 </head>
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-brandGreen selection:text-black">
+<div class="zulvix-xmas-ribbon" role="note" aria-label="Christmas 2026 festive greeting"><span class="xmas-gift">🎄</span><span class="xmas-spark">✨</span><span>Season's Greetings from Zulvix-KE</span><span class="xmas-spark">✨</span><span class="xmas-gift">🎁</span></div>
+
 
 <!-- =========================================================
      NOTIFICATION
