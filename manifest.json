@@ -1,7 +1,7 @@
 {
   "name": "Zulvix-KE",
   "short_name": "Zulvix-KE",
-  "description": "Zulvix-KE Digital Asset Tap & Earn Platform",
+  "description": "Zulvix-KE Digital Asset Tap & Earn Platform — Christmas 2026 festive edition",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,10 +10,10 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon-512-1.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "./christmas-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
