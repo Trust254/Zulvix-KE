@@ -3498,6 +3498,7 @@ async function loadZulvixEarnState(){
  try{
   const [partnersData,historyData]=await Promise.all([api('/api/earn/partners'),api('/api/earn/history')]);
   const partners=partnersData.partners||[];
+  window.zulvixEarnPartners=partners;
   list.innerHTML=partners.length?partners.map(p=>'<div class="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3"><div class="min-w-0"><p class="font-bold text-white text-sm">'+earnEsc(p.name)+'</p><p class="text-[10px] text-zinc-400">'+earnEsc(p.description||'Partner earning opportunities')+'</p><p class="text-[10px] text-brandGreen mt-1">'+earnEsc((p.categories||[]).join(' • '))+'</p></div><button type="button" class="shrink-0 rounded-lg bg-brandGreen px-3 py-2 text-xs font-black text-black" onclick="launchZulvixPartner(\''+earnEsc(p.id)+'\')">Open offers</button></div>').join(''):'<p class="text-xs text-zinc-400">No partner placements are active yet. Zulvix-KE will list approved partners here after their publisher account and keys are configured.</p>';
   const summary=historyData.summary||{};
   const money=Number(summary.total_credited_kes||0);
