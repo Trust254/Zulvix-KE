@@ -960,19 +960,19 @@ Withdraw
 
 <p>
 <i class="fa-solid fa-triangle-exclamation text-brandGold mr-1"></i>
-Min withdrawal:
+Minimum withdrawal:
 <strong class="text-white">
-Ksh 200
+Ksh 100
 </strong>
 </p>
 
 <p>
 <i class="fa-solid fa-shield text-brandGreen mr-1"></i>
-Active Balance Reserve:
+Account reserve:
 <strong class="text-white">
-Ksh 2,000
+Ksh 0
 </strong>
-must remain in account.
+No minimum wallet reserve is required.
 </p>
 
 <p>
@@ -990,7 +990,7 @@ Ksh 150,000
 
 <div class="grid grid-cols-2 gap-2">
  <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3"><p class="text-[10px] text-zinc-400">Available to Withdraw</p><p id="walletAvailableBalance" class="text-sm font-black text-brandGreen">Ksh 0</p></div>
- <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3"><p class="text-[10px] text-zinc-400">Required Account Reserve</p><p id="walletReservedBalance" class="text-sm font-black text-brandGold">Ksh 0</p></div>
+ <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3"><p class="text-[10px] text-zinc-400">Required Account Reserve</p><p id="walletReservedBalance" class="text-sm font-black text-brandGold">Ksh 0 (none)</p></div>
  <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3"><p class="text-[10px] text-zinc-400">Today's Earnings</p><p id="walletDailyEarnings" class="text-sm font-black text-white">Ksh 0</p></div>
  <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3"><p class="text-[10px] text-zinc-400">Total Deposits</p><p id="walletTotalDeposits" class="text-sm font-black text-white">Ksh 0</p></div>
  <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 col-span-2"><p class="text-[10px] text-zinc-400">Pending Withdrawals / Paid Withdrawals</p><p id="walletWithdrawalTotals" class="text-sm font-black text-white">Ksh 0 / Ksh 0</p></div>
@@ -3675,7 +3675,11 @@ const robotHelpTopics=[
  {id:'adminbroadcast',title:'Admin: send an official broadcast',keywords:'admin broadcast announcement all members title message notification centre inbox publish',answer:'Administrators can open the Broadcast section in Admin Management Control Centre, enter an announcement title and message, and publish it to registered members’ Zulvix-KE notification inboxes. Check the wording and recipient scope before confirming because the broadcast is sent to all registered users.'},
  {id:'memberverification',title:'Member verification review and badge',keywords:'verification request identity document blue badge tick admin approve reject revoke status',answer:'Members can submit a verification request from the verification area in Profile and provide the documents requested by the platform. Administrators review requests in Admin Management Control Centre > Verification and can approve or reject a pending request, or revoke an existing verification where appropriate. Submitting documents does not automatically grant a verified badge.'},
  {id:'loanadmin',title:'Admin: Loan Management Centre',keywords:'admin loan management centre loan applications review offers disbursement repayment overdue guarantor',answer:'Loan administration is handled separately from the member dashboard through the Loan Management Centre. Authorized administrators review applications, supporting information and guarantors, manage offers, record actual disbursements and track repayments or overdue cases. Approval, offer acceptance and actual disbursement are separate stages. Members should use the Loan tab to apply and follow their own loan status.'},
- {id:'growthtracker',title:'Business Growth Fund: how the tracker works',keywords:'growth hub wallet balance savings goal automatic tracking progress no transfer money',answer:'The Business Growth Fund savings-goal tracker reads the current Zulvix-KE wallet balance as a reference for goal progress. It is not a separate savings account and does not reserve, move, withdraw or transfer money. Creating or pausing a goal does not change the wallet balance.'}
+ {id:'growthtracker',title:'Business Growth Fund: how the tracker works',keywords:'growth hub wallet balance savings goal automatic tracking progress no transfer money',answer:'The Business Growth Fund savings-goal tracker reads the current Zulvix-KE wallet balance as a reference for goal progress. It is not a separate savings account and does not reserve, move, withdraw or transfer money. Creating or pausing a goal does not change the wallet balance.'},
+ {id:'welcome',title:'KES 100 new-member welcome bonus',keywords:'welcome bonus signup registration new member one hundred KES100 eligibility withdraw immediately',answer:'Eligible new accounts receive a one-time KES 100 welcome bonus after successful registration. The bonus is credited to the wallet as a separate welcome_bonus transaction. The minimum withdrawal is KES 100 and there is no KES 2,000 wallet reserve. Withdrawal requests still go to Admin for manual processing; payment is not complete until the status is marked Paid after confirmation. Historical welcome bonuses already credited before the change are not reduced.'},
+ {id:'terms',title:'Terms, age and account eligibility',keywords:'terms conditions privacy policy 18 years old age accept legal account rules agreement',answer:'You must be at least 18 years old and legally eligible to use Zulvix-KE. During registration, confirm your age and accept the Terms & Conditions and Privacy Policy. Keep your account information accurate. Do not create fake or duplicate accounts or impersonate another person. You can open the Terms & Conditions and Privacy Policy from the registration screen and the platform policy area.'},
+ {id:'fairuse',title:'Fair use, automation and suspicious activity',keywords:'bots automation scripts emulator fraud abuse fake referrals duplicate accounts security review appeal',answer:'Do not use bots, scripts, emulators or automation to create accounts, complete tasks, manipulate referrals or exploit platform errors. Zulvix-KE may review suspicious task, referral and payment activity. A security flag alone does not prove wrongdoing or automatically cancel a balance. A temporary review may pause affected rewards or withdrawals while an administrator checks the facts. Contact Support to ask for a review or submit an appeal.'},
+ {id:'milestones',title:'Withdrawal milestone programme',keywords:'eight levels milestone withdrawal verified earnings target KES 500 4500 10000 20000 35000 50000 75000 100000',answer:'Zulvix-KE has approved an eight-level withdrawal milestone plan. The planned verified-earnings targets and unlock amounts are: Level 1 KES 500 → KES 100; Level 2 KES 4,500 → KES 500; Level 3 KES 10,000 → KES 800; Level 4 KES 20,000 → KES 1,500; Level 5 KES 35,000 → KES 2,500; Level 6 KES 50,000 → KES 4,000; Level 7 KES 75,000 → KES 6,000; Level 8 KES 100,000 → KES 8,000. Each repeat unlock is intended to require additional qualifying verified earnings. This programme is not yet active in the withdrawal system; do not treat these planned amounts as currently available until the platform announces activation.'}
 
 ];
 function searchRobotHelp(){
@@ -4224,7 +4228,7 @@ function closeWithdrawModal(){document.getElementById('withdrawModal').classList
 async function submitWithdrawal(){
  const amt=Number(document.getElementById('withdrawAmountInput').value),method=selectedWithdrawalMethod(),destination=(document.getElementById('withdrawDestinationInput').value||'').trim();
  const receiverName=(document.getElementById('withdrawReceiverName').value||'').trim(),receiverCountry=(document.getElementById('withdrawReceiverCountry').value||'').trim(),receiverPhone=(document.getElementById('withdrawReceiverPhone').value||'').trim();
- if(!Number.isFinite(amt)||amt<200)return showToast('Invalid Withdrawal','Minimum withdrawal is Ksh 200.',false);
+ if(!Number.isFinite(amt)||amt<100)return showToast('Invalid Withdrawal','Minimum withdrawal is Ksh 100.',false);
  if(method==='western_union'&&(!receiverName||!receiverCountry))return showToast('Receiver Details Required','Enter the receiver’s full legal name and country for Western Union.',false);
  if(method!=='western_union'&&!destination)return showToast('Destination Required',method==='paypal'?'Enter the PayPal email address.':'Enter the destination mobile number.',false);
  if(method==='paypal'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination))return showToast('Invalid PayPal Email','Enter a valid PayPal account email address.',false);
@@ -4586,9 +4590,9 @@ function robotAnswer(topic){
  const answers={
   tap:'<strong class="text-brandGreen">Tapping:</strong><br>Press <strong>TAP ASSET</strong> to complete one tap. You have <strong>6 taps</strong> in each session. After the sixth successful tap, the <strong>12-hour countdown</strong> starts automatically. If the countdown is active, wait until it finishes before tapping again.'+robotActionLink('tap','Open TAP ASSET here'),
   deposit:'<strong class="text-brandGreen">Deposit:</strong><br>Open Wallet, enter the amount and your M-Pesa phone number, then request the STK prompt. Complete the Safaricom prompt and wait for confirmation. Your wallet deposit is credited only after the platform verification process is completed. Do not repeat a payment while it is pending.'+robotActionLink('deposit','Open Deposit here'),
-  withdraw:'<strong class="text-brandGold">Withdrawal:</strong><br>The minimum withdrawal request is <strong>KSh 200</strong>. Your account must maintain the <strong>KSh 2,000 active balance reserve</strong>. Requests are sent to Admin for processing and are subject to the current withdrawal rules and checks.'+robotActionLink('withdraw','Open Withdraw here'),
+  withdraw:'<strong class="text-brandGold">Withdrawal:</strong><br>The minimum withdrawal request is <strong>KSh 100</strong>. There is no required KSh 2,000 wallet reserve. Submit your request from Wallet with correct payout details. Admin processes requests manually; pending or approved does not mean paid. The status changes to Paid only after payment is actually confirmed.'+robotActionLink('withdraw','Open Withdraw here'),
   levels:'<strong class="text-brandGold">Asset Tiers:</strong><br>Zulvix-KE has 8 levels. Open Tiers to review available levels, costs and tap rewards. Paid levels 2–8 use the M-Pesa STK prompt. Enter your phone number, complete the Safaricom prompt and wait for the callback. Once payment is confirmed, the level unlocks automatically and the dashboard credit is applied. No manual confirmation code or Admin approval is needed for level activation. If payment is pending, do not pay again.'+robotActionLink('levels','Open Tiers here'),
-  invite:'<strong class="text-brandGreen">Invite & Earn:</strong><br>Open the dashboard referral area and share your personal link. You receive a <strong>KSh 200 one-time reward</strong> after the invited member activates either Level 2 or Level 3. The invited member also receives the separate KSh 200 welcome bonus at registration. This is a limited-time reward.'+robotActionLink('invite','Open invitation link here'),
+  invite:'<strong class="text-brandGreen">Invite & Earn:</strong><br>Open the dashboard referral area and share your personal link. You receive a <strong>KSh 200 one-time referral reward</strong> after the invited member activates either Level 2 or Level 3. The invited member receives a separate <strong>KSh 100 welcome bonus</strong> after successful registration. These are two different rewards.'+robotActionLink('invite','Open invitation link here'),
   support:'<strong class="text-brandGreen">Customer Support:</strong><br>Open your Profile support area, describe the issue and submit a support ticket. You can return to My Support Tickets to follow its status.'+robotActionLink('support','Open Support here'),
   loan:'<strong class="text-brandGreen">Loan Center:</strong><br>Open Loan to apply and track your application. If a qualifying level is required, choose Level 2–8, enter your M-Pesa number and tap Send M-Pesa STK Prompt. Complete the Safaricom prompt. When Safaricom confirms payment, the level activates automatically and dashboard credit is applied; Admin approval is not required for level activation. To repay an active loan, enter the repayment amount and M-Pesa number in Loan Centre, then tap Send M-Pesa STK Prompt. The verified callback records the repayment and issues a receipt automatically. This repayment does not deduct from your Zulvix wallet or interrupt TAP ASSET. Admin still reviews the loan application separately. Loan approval and disbursement are separate steps.'+robotActionLink('loan','Open Loan Center here')
  };
@@ -5936,8 +5940,8 @@ function updateWalletSummary(){
  const paid=sum(txs.filter(t=>t.type==='withdrawal_paid'||String(t.status||'')==='paid'),t=>Math.abs(Number(t.amount)||0));
  const fmt=n=>'Ksh '+Number(n||0).toLocaleString();
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.innerText=value;};
- set('walletAvailableBalance',fmt(Math.max(0,balance-2000)));
- set('walletReservedBalance',fmt(Math.min(balance,2000)));
+ set('walletAvailableBalance',fmt(balance));
+ set('walletReservedBalance',fmt(0));
  set('walletDailyEarnings',fmt(daily));
  set('walletTotalDeposits',fmt(deposits));
  set('walletWithdrawalTotals',fmt(pending)+' pending • '+fmt(paid)+' paid');
@@ -6013,8 +6017,8 @@ function updateWalletSummary(){
  const paid=sum(txs.filter(t=>t.type==='withdrawal_paid'||String(t.status||'')==='paid'),t=>Math.abs(Number(t.amount)||0));
  const fmt=n=>'Ksh '+Number(n||0).toLocaleString();
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.innerText=value;};
- set('walletAvailableBalance',fmt(Math.max(0,balance-2000)));
- set('walletReservedBalance',fmt(Math.min(balance,2000)));
+ set('walletAvailableBalance',fmt(balance));
+ set('walletReservedBalance',fmt(0));
  set('walletDailyEarnings',fmt(daily));
  set('walletTotalDeposits',fmt(deposits));
  set('walletWithdrawalTotals',fmt(pending)+' pending • '+fmt(paid)+' paid');
