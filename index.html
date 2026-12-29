@@ -441,6 +441,16 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-s
 
 </div>
 
+<div class="rounded-xl border border-zinc-700 bg-zinc-900/70 p-3 space-y-2">
+ <label class="flex items-start gap-2 text-[11px] text-zinc-300">
+  <input id="regAdultConfirm" type="checkbox" class="mt-0.5 accent-emerald-400">
+  <span>I confirm that I am 18 years of age or older and legally eligible to use Zulvix-KE.</span>
+ </label>
+ <label class="flex items-start gap-2 text-[11px] text-zinc-300">
+  <input id="regTermsConfirm" type="checkbox" class="mt-0.5 accent-emerald-400">
+  <span>I have read and agree to the <a href="#legal-terms" class="text-brandGold underline">Terms & Conditions</a> and <a href="#legal-privacy" class="text-brandGold underline">Privacy Policy</a>.</span>
+ </label>
+</div>
 
 <button
 onclick="handleRegister()"
@@ -1581,11 +1591,13 @@ Send M-Pesa STK Prompt
    <p>Users should rely on the information displayed in their own account and on official platform notices. The operator's registered legal name, registration details and business address should be independently verified before making payments.</p>
   </div>
  </details>
- <details class="border-t border-zinc-800 pt-3">
+ <details id="legal-terms" class="border-t border-zinc-800 pt-3">
   <summary class="text-xs font-bold text-white cursor-pointer">Terms & Conditions</summary>
   <div class="text-[11px] text-zinc-300 space-y-2 mt-2">
-   <p>Keep your login details private and provide accurate account and payment information. Do not impersonate another person, submit false payment references, exploit system errors or interfere with another user's account.</p>
-   <p>Requests and transactions may be checked before approval. A submitted request is not proof of payment, and an approved withdrawal is not marked paid until the payment has actually been sent and confirmed.</p>
+   <p>You must be at least 18 years old, have legal capacity to use the service, and provide accurate account information. Do not create fake or duplicate accounts, impersonate another person, or use another person's payment details without permission.</p>
+   <p>Do not use bots, scripts, emulators or other automation to create accounts, complete tasks, manipulate referrals, generate false activity or exploit platform errors. Do not interfere with another user's account or the security of the platform.</p>
+   <p>We may review suspicious activity, task records, referrals and payment details to protect users and the platform. A review may temporarily pause affected rewards or withdrawals while an administrator checks the facts. Restrictions should be proportionate, recorded and open to support review; a security flag alone does not prove wrongdoing or automatically cancel a balance.</p>
+   <p>Requests and transactions may be checked before approval. A submitted request is not proof of payment, and an approved withdrawal is not marked paid until the payment has actually been sent and confirmed. If a request is rejected, the reason and any balance adjustment should be shown in the account history.</p>
    <p>Tier fees, deposits and other charges must be reviewed before submission. No earnings, rewards, investment return or withdrawal timing is guaranteed. Do not pay money you cannot afford to lose, and seek independent advice if you are unsure.</p>
   </div>
  </details>
@@ -1605,7 +1617,7 @@ Send M-Pesa STK Prompt
    <p>Make sure the destination phone number is correct. If a request is rejected, the platform should show the reason and restore any amount reserved for that request.</p>
   </div>
  </details>
- <details class="border-t border-zinc-800 pt-3">
+ <details id="legal-privacy" class="border-t border-zinc-800 pt-3">
   <summary class="text-xs font-bold text-white cursor-pointer">Privacy Policy</summary>
   <div class="text-[11px] text-zinc-300 space-y-2 mt-2">
    <p>The platform may process your name, phone number, login/account details, account activity, wallet transactions, payment references, withdrawal destination and support messages to operate accounts, verify requests, prevent abuse and respond to support issues.</p>
@@ -2944,16 +2956,20 @@ async function handleRegister(){
 
  if(!name||!phone||!pass)return showToast('Registration Error','Please fill in all required fields.',false);
  if(pass.length<8)return showToast('Registration Error','Your password must contain at least 8 characters.',false);
+ const adultConfirmed=document.getElementById('regAdultConfirm')?.checked===true;
+ const acceptedTerms=document.getElementById('regTermsConfirm')?.checked===true;
+ if(!adultConfirmed)return showToast('Registration Error','You must confirm that you are at least 18 years old.',false);
+ if(!acceptedTerms)return showToast('Registration Error','Please read and accept the Terms & Conditions and Privacy Policy.',false);
 
  try{
   const referralCode=getIncomingReferralCode();
-  const payload={name,phone,password:pass};
+  const payload={name,phone,password:pass,adultConfirmed,acceptedTerms,termsVersion:'zulvix-terms-2026-12-29'};
   if(referralCode){payload.referralCode=referralCode;payload.referral_code=referralCode;}
   const result=await api('/api/auth/register',{method:'POST',body:JSON.stringify(payload)});
   localStorage.setItem(USER_TOKEN_KEY,result.token);
   applyUser(result.user);
   await loadUserNotifications();
-  showToast('Registration successful',`Welcome, ${result.user.name}. KSh 200 welcome bonus has been added to your account.`);
+  showToast('Registration successful',`Welcome, ${result.user.name}. KSh 100 welcome bonus has been added to your account.`);
  }catch(e){
   showToast('Registration not completed',e.message||'Please try again.',false);
  }
