@@ -5979,7 +5979,7 @@ function updateWalletSummary(){
 
 async function requestVerifiedMilestone(){
  try{
-  const d=await api('/api/my/verified-earnings/claim',{method:'POST',body:{}});
+  const d=await api('/api/my/verified-earnings/claim',{method:'POST',body:JSON.stringify({})});
   alert(d.message||'Milestone request submitted.');
   await loadVerifiedMilestoneProgress();
  }catch(e){alert(e.message||'Could not submit milestone request.');}
@@ -6008,7 +6008,7 @@ async function submitWithdrawalFeedback(){
  const displayName=document.getElementById('withdrawalFeedbackName')?.value||'';
  const consentToPublish=!!document.getElementById('withdrawalFeedbackConsent')?.checked;
  try{
-  const d=await api('/api/my/withdrawal-feedback',{method:'POST',body:{activityId,feedback,displayName,consentToPublish}});
+  const d=await api('/api/my/withdrawal-feedback',{method:'POST',body:JSON.stringify({activityId,feedback,displayName,consentToPublish})});
   alert(d.message||'Feedback submitted.');document.getElementById('withdrawalFeedbackText').value='';document.getElementById('withdrawalFeedbackConsent').checked=false;
  }catch(e){alert(e.message||'Could not submit feedback.');}
 }
@@ -6021,7 +6021,7 @@ async function loadAdminMilestoneClaims(){
 }
 async function reviewMilestoneClaim(id,decision){
  if(!confirm(decision==='approved'?'Approve this reward and credit the member wallet? This does not send M-Pesa.':'Reject this milestone request?'))return;
- try{const d=await api('/api/admin/milestone-claims/'+encodeURIComponent(id)+'/review',{method:'POST',body:{decision}});alert(d.message||'Review saved.');await loadAdminMilestoneClaims();}
+ try{const d=await api('/api/admin/milestone-claims/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision})});alert(d.message||'Review saved.');await loadAdminMilestoneClaims();}
  catch(e){alert(e.message||'Review failed.');}
 }
 async function loadAdminWithdrawalFeedback(){
@@ -6032,7 +6032,7 @@ async function loadAdminWithdrawalFeedback(){
  }catch(e){box.textContent=e.message||'Could not load feedback.';}
 }
 async function reviewWithdrawalFeedback(id,status){
- try{await api('/api/admin/withdrawal-feedback/'+encodeURIComponent(id),{method:'PATCH',body:{status}});await loadAdminWithdrawalFeedback();}
+ try{await api('/api/admin/withdrawal-feedback/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status})});await loadAdminWithdrawalFeedback();}
  catch(e){alert(e.message||'Could not review feedback.');}
 }
 async function loadVerifiedMilestoneProgress(){
