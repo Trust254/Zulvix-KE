@@ -5991,7 +5991,10 @@ async function loadPublicWithdrawalActivity(){
   const d=await api('/api/rewards/withdrawal-activity');
   const rows=d.activity||[];
   box.innerHTML=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeHtml(x.member_name||'Member')+' • '+escapeHtml(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
-  if(select){select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+rows.filter(x=>appState.currentUser&&String(x.user_id||'')===String(appState.currentUser.id||'')).map(x=>'<option value="'+escapeHtml(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
+  if(select&&appState.isLoggedIn){
+   try{const own=await api('/api/my/paid-withdrawals');select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+(own.withdrawals||[]).map(x=>'<option value="'+escapeHtml(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
+   catch(e){select.innerHTML='<option value="">Could not load your paid withdrawals</option>';}
+  }
  }catch(e){box.textContent='Confirmed activity is temporarily unavailable.';}
  try{
   const d=await api('/api/rewards/withdrawal-feedback');
