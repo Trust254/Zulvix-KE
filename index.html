@@ -661,6 +661,12 @@ class="text-xl font-black text-white">
  <p class="text-[9px] text-zinc-500 text-center">Winners rotate automatically. Phone numbers are partially hidden for privacy.</p>
 </div>
 
+<div id="publicWithdrawalHomeCard" class="bg-brandCard border border-brandGreen/30 rounded-xl p-4 space-y-3">
+ <div class="flex items-center justify-between gap-2"><div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Community payments</p><h3 class="text-sm font-black text-white">Successful Withdrawals</h3><p class="text-[10px] text-zinc-400">Real payments confirmed by Zulvix-KE administrators.</p></div><span class="text-2xl">💸</span></div>
+ <div id="publicWithdrawalActivityHome" class="space-y-2 text-[10px] text-zinc-300">Loading confirmed withdrawals…</div>
+ <p class="text-[9px] text-zinc-500">Recipient mobile numbers are masked. Pending or unconfirmed requests are never displayed as paid.</p>
+</div>
+
 <div id="notificationModal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm items-start justify-center p-3 pt-16" onclick="if(event.target===this)closeNotificationModal()">
  <section class="w-full max-w-lg max-h-[78vh] overflow-hidden rounded-2xl border border-brandGreen/40 bg-brandCard shadow-2xl flex flex-col">
   <div class="flex justify-between items-center gap-3 p-4 border-b border-zinc-800">
@@ -1884,6 +1890,8 @@ Broadcast
 <div class="rounded-xl border border-brandGold/30 bg-zinc-900 p-3 space-y-3 mb-3">
  <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Milestone reward review</h4><button onclick="loadAdminMilestoneClaims()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
  <div id="adminMilestoneClaims" class="space-y-2 text-[10px] text-zinc-400">Load pending milestone claims.</div>
+ <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Published successful withdrawals</h4><button onclick="loadAdminWithdrawalActivity()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
+ <div id="adminPublishedWithdrawals" class="space-y-2 text-[10px] text-zinc-400">Confirmed payments published on the main screen will appear here.</div>
  <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Withdrawal feedback moderation</h4><button onclick="loadAdminWithdrawalFeedback()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
  <div id="adminWithdrawalFeedback" class="space-y-2 text-[10px] text-zinc-400">Load submitted feedback.</div>
 </div>
@@ -3694,6 +3702,9 @@ const robotHelpTopics=[
  {id:'profileverify',title:'Profile & member verification',keywords:'profile verification verified badge blue tick identity verify status documents',answer:'Open Profile to review your account details and available verification options. If member verification is available, submit the requested information and wait for the review result. A submitted request is not the same as an approved verification badge. Keep identity documents private and upload them only through the official Zulvix-KE screen.'},
  {id:'activity',title:'Activity history & account records',keywords:'activity timeline history transaction records statement download data wallet',answer:'Use the relevant Wallet, Profile and account-record sections to review available transactions and account information. The statement tool can print or save a PDF activity statement. Downloaded account data may contain personal and financial information, so keep the file secure.'},
  {id:'growthfund',title:'Business Growth Fund savings tracker',keywords:'business growth fund savings goal tracker target deposits transfer wallet',answer:'Business Growth Fund is a savings-goal planning tracker. It helps you record progress toward a goal; it does not transfer money, withdraw funds or change your Zulvix-KE wallet balance. Keep actual money movements inside the official wallet and payment features.'},
+ {id:'milestonerewards',title:'Verified earnings milestone rewards',keywords:'verified earnings milestones reward joining bonus level 1 2 3 4 5 6 7 supercar private jet reward targets',answer:'Zulvix-KE has a joining bonus of KSh 100 after successful registration. The verified-earnings milestone schedule is: Level 1, KSh 500 qualifying verified earnings for a KSh 100 reward; Level 2, KSh 4,000 for KSh 500; Level 3, KSh 8,000 for KSh 1,000; Level 4, KSh 12,000 for KSh 2,000; Level 5, KSh 20,000 for KSh 5,000; Level 6, KSh 50,000 for KSh 10,000; Level 7 Luxury Supercar, KSh 100,000 for KSh 30,000; Level 8 Private Jet, KSh 250,000 for KSh 70,000. Members can request an eligible milestone from Wallet. An administrator reviews the request. If approved, the reward is credited to the wallet; it is not an automatic M-Pesa payment. A separate withdrawal request is required, and all claims are subject to verification and approval.'},
+ {id:'adminpaidpublish',title:'Admin: confirm a withdrawal and publish it on the main screen',keywords:'admin successful withdrawal details publish main screen public feed payment reference recipient name masked mobile paid confirm payment sent',answer:'In Admin Management Control Centre, open Pending Withdrawal Requests. Approve the request first. After you have actually sent the payment, open the approved request card and enter the real payment transaction reference, the public recipient name and the recipient mobile number. Tap Confirm Paid & Publish Activity. The amount is taken from the withdrawal request, and the mobile number is automatically masked before public display. Only a request confirmed as paid with a real reference appears in the main-screen activity feed. Never mark a payment paid before sending it.'},
+ {id:'publicwithdrawals',title:'Public withdrawal activity and member feedback',keywords:'public main screen withdrawal activity paid feed feedback testimonial moderate admin approve',answer:'The main-screen withdrawal activity displays only withdrawals that an administrator has confirmed as paid after recording the actual payment reference. Recipient mobile numbers are masked. Members can submit feedback only for their own confirmed paid withdrawals and must consent to public display. Feedback remains private until an administrator approves it.'},
  {id:'withdrawhours',title:'Withdrawal processing times',keywords:'withdrawal when paid weekend monday friday hours 8 16 reserve minimum',answer:'Withdrawal requests are subject to account checks and administrator processing. The platform policy states that processing is scheduled Monday to Friday, 08:00–16:00 Kenya time, with no weekend processing. Approved does not mean paid: a request should show Paid only after the actual payment is confirmed. Check the current in-app rules and your request status.'},
  {id:'inactive',title:'Keeping your account active',keywords:'inactive activity login five 5 days suspension account status',answer:'Sign in and use your Zulvix-KE account regularly. If you receive an inactivity reminder, follow the instructions in the notice and contact Support if you believe it was sent in error. An inactivity reminder itself does not mean your account has already been suspended. Check official account notices for the current status and applicable rules.'},
  {id:'notificationshelp',title:'Notification bell & unread messages',keywords:'bell notification unread messages announcement broadcast read archive refresh',answer:'Tap the notification bell in the top header to open Notification Centre. The badge shows the number of unread messages. Use All, Unread or Archive to filter messages, tap a message to mark it as read, and use Refresh to check for updates.'},
@@ -5222,6 +5233,9 @@ async function loadAdminData(showErrors=true){
   previousPendingCount=pending;
 
   renderAdminData();
+  loadAdminMilestoneClaims();
+  loadAdminWithdrawalActivity();
+  loadAdminWithdrawalFeedback();
 
   return true;
 
@@ -5379,11 +5393,16 @@ async function approveWithdrawal(id){
  }catch(e){showToast('Approval Error',e.message,false);}
 }
 async function markWithdrawalPaid(id){
- const reference=(prompt('Enter the payment transaction reference / receipt number before confirming payment:')||'').trim();
- if(!reference)return showToast('Reference Required','Enter the real payment reference to mark this withdrawal as paid.',false);
+ const reference=(document.getElementById('paidRef_'+id)?.value||'').trim();
+ const publicDisplayName=(document.getElementById('paidName_'+id)?.value||'').trim();
+ const publicMobile=(document.getElementById('paidMobile_'+id)?.value||'').trim();
+ if(!reference)return showToast('Reference Required','Enter the real payment transaction reference before confirming payment.',false);
+ if(!confirm('Confirm that KSh '+Number((appState.withdrawRequests.find(x=>String(x.id)===String(id))||{}).amount||0).toLocaleString()+' was actually sent? This will publish the recipient name, masked mobile number and amount on the main screen.'))return;
  try{
-  const d=await api('/api/admin/withdrawals/'+encodeURIComponent(id)+'/paid',{method:'POST',body:JSON.stringify({paymentReference:reference})});
-  await loadAdminData(false);showToast('Payment Recorded',d.message||'Withdrawal marked paid.');
+  const d=await api('/api/admin/withdrawals/'+encodeURIComponent(id)+'/paid',{method:'POST',body:JSON.stringify({paymentReference:reference,publicDisplayName,publicMobile})});
+  await loadAdminData(false);
+  await loadAdminWithdrawalActivity();
+  showToast('Payment Recorded & Published',d.message||'Confirmed paid withdrawal is now on the main screen.');
  }catch(e){showToast('Payment Error',e.message,false);}
 }
 
@@ -5817,8 +5836,8 @@ function renderAdminData(){
     ${r.payment_reference?'<p>Payment reference: <strong class="text-brandGreen">'+esc(r.payment_reference)+'</strong></p>':''}
     <p class="font-bold uppercase text-[10px] ${String(r.status).toLowerCase()==='approved'?'text-brandGold':'text-cyan-300'}">Status: ${esc(r.status||'pending')}</p>
     ${String(r.status).toLowerCase()==='pending'
-      ? '<button onclick="approveWithdrawal(\''+esc(r.id)+'\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
-      : '<button onclick="markWithdrawalPaid(\''+esc(r.id)+'\')" class="w-full bg-brandGreen text-black font-bold py-1.5 rounded-lg">Confirm Payment Sent</button>'}
+      ? '<button onclick="approveWithdrawal(\\''+esc(r.id)+'\\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
+      : '<div class="rounded-lg border border-brandGreen/30 bg-brandGreen/5 p-2 space-y-2"><p class="text-[10px] font-bold text-brandGreen">Confirm actual payment and publish to the main screen</p><p class="text-[10px] text-zinc-400">Enter the real M-Pesa receipt/reference. Amount is taken from this withdrawal request; mobile is masked automatically.</p><input id="paidRef_${esc(r.id)}" maxlength="120" placeholder="Actual payment reference (required)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><input id="paidName_${esc(r.id)}" maxlength="80" value="${esc(u?.name||'')}" placeholder="Public recipient name" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><input id="paidMobile_${esc(r.id)}" maxlength="24" value="${esc(r.payoutMobile||r.payout_mobile||r.payment_phone||u?.phone||'')}" placeholder="Recipient mobile (auto-masked)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><button onclick="markWithdrawalPaid(\\''+esc(r.id)+'\\')" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg">Confirm Paid & Publish Activity</button></div>'}
 
    </div>`;
 
@@ -5985,17 +6004,19 @@ async function requestVerifiedMilestone(){
  }catch(e){alert(e.message||'Could not submit milestone request.');}
 }
 async function loadPublicWithdrawalActivity(){
- const box=document.getElementById('publicWithdrawalActivity'),select=document.getElementById('paidWithdrawalFeedbackSelect');
- if(!box)return;
+ const box=document.getElementById('publicWithdrawalActivity'),homeBox=document.getElementById('publicWithdrawalActivityHome'),select=document.getElementById('paidWithdrawalFeedbackSelect');
+ if(!box&&!homeBox)return;
  try{
   const d=await api('/api/rewards/withdrawal-activity');
   const rows=d.activity||[];
-  box.innerHTML=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeVoucherText(x.member_name||'Member')+' • '+escapeVoucherText(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
+  const markup=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeVoucherText(x.member_name||'Member')+' • '+escapeVoucherText(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
+  if(box)box.innerHTML=markup;
+  if(homeBox)homeBox.innerHTML=markup;
   if(select&&appState.isLoggedIn){
    try{const own=await api('/api/my/paid-withdrawals');select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+(own.withdrawals||[]).map(x=>'<option value="'+escapeVoucherText(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
    catch(e){select.innerHTML='<option value="">Could not load your paid withdrawals</option>';}
   }
- }catch(e){box.textContent='Confirmed activity is temporarily unavailable.';}
+ }catch(e){if(box)box.textContent='Confirmed activity is temporarily unavailable.';if(homeBox)homeBox.textContent='Confirmed activity is temporarily unavailable.';}
  try{
   const d=await api('/api/rewards/withdrawal-feedback');
   const target=document.getElementById('publicWithdrawalFeedback');
@@ -6023,6 +6044,14 @@ async function reviewMilestoneClaim(id,decision){
  if(!confirm(decision==='approved'?'Approve this reward and credit the member wallet? This does not send M-Pesa.':'Reject this milestone request?'))return;
  try{const d=await api('/api/admin/milestone-claims/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision})});alert(d.message||'Review saved.');await loadAdminMilestoneClaims();}
  catch(e){alert(e.message||'Review failed.');}
+}
+async function loadAdminWithdrawalActivity(){
+ const box=document.getElementById('adminPublishedWithdrawals');if(!box)return;
+ try{
+  const d=await api('/api/rewards/withdrawal-activity');
+  const rows=d.activity||[];
+  box.innerHTML=rows.map(x=>'<div class="rounded-lg border border-zinc-700 p-2"><div class="flex justify-between gap-2"><b>'+escapeVoucherText(x.member_name||'Member')+'</b><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b></div><p>'+escapeVoucherText(x.masked_mobile||'Mobile hidden')+' • <span class="text-emerald-400">Paid</span></p><small class="text-zinc-500">'+(x.payment_confirmed_at?new Date(x.payment_confirmed_at).toLocaleString():'Date unavailable')+'</small></div>').join('')||'No confirmed withdrawals have been published yet.';
+ }catch(e){box.textContent=e.message||'Could not load published withdrawals.';}
 }
 async function loadAdminWithdrawalFeedback(){
  const box=document.getElementById('adminWithdrawalFeedback');if(!box)return;
@@ -6462,6 +6491,7 @@ async function restoreSessions(){
  }
 
  updateUI();
+ loadPublicWithdrawalActivity();
 
 }
 
