@@ -1884,6 +1884,8 @@ Broadcast
 <div class="rounded-xl border border-brandGold/30 bg-zinc-900 p-3 space-y-3 mb-3">
  <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Milestone reward review</h4><button onclick="loadAdminMilestoneClaims()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
  <div id="adminMilestoneClaims" class="space-y-2 text-[10px] text-zinc-400">Load pending milestone claims.</div>
+ <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Published successful withdrawals</h4><button onclick="loadAdminWithdrawalActivity()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
+ <div id="adminPublishedWithdrawals" class="space-y-2 text-[10px] text-zinc-400">Confirmed payments published on the main screen will appear here.</div>
  <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Withdrawal feedback moderation</h4><button onclick="loadAdminWithdrawalFeedback()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
  <div id="adminWithdrawalFeedback" class="space-y-2 text-[10px] text-zinc-400">Load submitted feedback.</div>
 </div>
@@ -5225,6 +5227,9 @@ async function loadAdminData(showErrors=true){
   previousPendingCount=pending;
 
   renderAdminData();
+  loadAdminMilestoneClaims();
+  loadAdminWithdrawalActivity();
+  loadAdminWithdrawalFeedback();
 
   return true;
 
@@ -6031,6 +6036,14 @@ async function reviewMilestoneClaim(id,decision){
  if(!confirm(decision==='approved'?'Approve this reward and credit the member wallet? This does not send M-Pesa.':'Reject this milestone request?'))return;
  try{const d=await api('/api/admin/milestone-claims/'+encodeURIComponent(id)+'/review',{method:'POST',body:JSON.stringify({decision})});alert(d.message||'Review saved.');await loadAdminMilestoneClaims();}
  catch(e){alert(e.message||'Review failed.');}
+}
+async function loadAdminWithdrawalActivity(){
+ const box=document.getElementById('adminPublishedWithdrawals');if(!box)return;
+ try{
+  const d=await api('/api/rewards/withdrawal-activity');
+  const rows=d.activity||[];
+  box.innerHTML=rows.map(x=>'<div class="rounded-lg border border-zinc-700 p-2"><div class="flex justify-between gap-2"><b>'+escapeVoucherText(x.member_name||'Member')+'</b><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b></div><p>'+escapeVoucherText(x.masked_mobile||'Mobile hidden')+' • <span class="text-emerald-400">Paid</span></p><small class="text-zinc-500">'+(x.payment_confirmed_at?new Date(x.payment_confirmed_at).toLocaleString():'Date unavailable')+'</small></div>').join('')||'No confirmed withdrawals have been published yet.';
+ }catch(e){box.textContent=e.message||'Could not load published withdrawals.';}
 }
 async function loadAdminWithdrawalFeedback(){
  const box=document.getElementById('adminWithdrawalFeedback');if(!box)return;
