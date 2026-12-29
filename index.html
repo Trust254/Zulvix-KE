@@ -661,6 +661,12 @@ class="text-xl font-black text-white">
  <p class="text-[9px] text-zinc-500 text-center">Winners rotate automatically. Phone numbers are partially hidden for privacy.</p>
 </div>
 
+<div id="publicWithdrawalHomeCard" class="bg-brandCard border border-brandGreen/30 rounded-xl p-4 space-y-3">
+ <div class="flex items-center justify-between gap-2"><div><p class="text-[10px] uppercase tracking-wider text-brandGreen font-bold">Community payments</p><h3 class="text-sm font-black text-white">Successful Withdrawals</h3><p class="text-[10px] text-zinc-400">Real payments confirmed by Zulvix-KE administrators.</p></div><span class="text-2xl">💸</span></div>
+ <div id="publicWithdrawalActivityHome" class="space-y-2 text-[10px] text-zinc-300">Loading confirmed withdrawals…</div>
+ <p class="text-[9px] text-zinc-500">Recipient mobile numbers are masked. Pending or unconfirmed requests are never displayed as paid.</p>
+</div>
+
 <div id="notificationModal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm items-start justify-center p-3 pt-16" onclick="if(event.target===this)closeNotificationModal()">
  <section class="w-full max-w-lg max-h-[78vh] overflow-hidden rounded-2xl border border-brandGreen/40 bg-brandCard shadow-2xl flex flex-col">
   <div class="flex justify-between items-center gap-3 p-4 border-b border-zinc-800">
@@ -5998,17 +6004,19 @@ async function requestVerifiedMilestone(){
  }catch(e){alert(e.message||'Could not submit milestone request.');}
 }
 async function loadPublicWithdrawalActivity(){
- const box=document.getElementById('publicWithdrawalActivity'),select=document.getElementById('paidWithdrawalFeedbackSelect');
- if(!box)return;
+ const box=document.getElementById('publicWithdrawalActivity'),homeBox=document.getElementById('publicWithdrawalActivityHome'),select=document.getElementById('paidWithdrawalFeedbackSelect');
+ if(!box&&!homeBox)return;
  try{
   const d=await api('/api/rewards/withdrawal-activity');
   const rows=d.activity||[];
-  box.innerHTML=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeVoucherText(x.member_name||'Member')+' • '+escapeVoucherText(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
+  const markup=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeVoucherText(x.member_name||'Member')+' • '+escapeVoucherText(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
+  if(box)box.innerHTML=markup;
+  if(homeBox)homeBox.innerHTML=markup;
   if(select&&appState.isLoggedIn){
    try{const own=await api('/api/my/paid-withdrawals');select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+(own.withdrawals||[]).map(x=>'<option value="'+escapeVoucherText(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
    catch(e){select.innerHTML='<option value="">Could not load your paid withdrawals</option>';}
   }
- }catch(e){box.textContent='Confirmed activity is temporarily unavailable.';}
+ }catch(e){if(box)box.textContent='Confirmed activity is temporarily unavailable.';if(homeBox)homeBox.textContent='Confirmed activity is temporarily unavailable.';}
  try{
   const d=await api('/api/rewards/withdrawal-feedback');
   const target=document.getElementById('publicWithdrawalFeedback');
