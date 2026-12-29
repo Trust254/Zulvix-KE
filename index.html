@@ -5990,16 +5990,16 @@ async function loadPublicWithdrawalActivity(){
  try{
   const d=await api('/api/rewards/withdrawal-activity');
   const rows=d.activity||[];
-  box.innerHTML=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeHtml(x.member_name||'Member')+' • '+escapeHtml(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
+  box.innerHTML=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeVoucherText(x.member_name||'Member')+' • '+escapeVoucherText(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
   if(select&&appState.isLoggedIn){
-   try{const own=await api('/api/my/paid-withdrawals');select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+(own.withdrawals||[]).map(x=>'<option value="'+escapeHtml(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
+   try{const own=await api('/api/my/paid-withdrawals');select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+(own.withdrawals||[]).map(x=>'<option value="'+escapeVoucherText(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
    catch(e){select.innerHTML='<option value="">Could not load your paid withdrawals</option>';}
   }
  }catch(e){box.textContent='Confirmed activity is temporarily unavailable.';}
  try{
   const d=await api('/api/rewards/withdrawal-feedback');
   const target=document.getElementById('publicWithdrawalFeedback');
-  if(target)target.innerHTML=(d.feedback||[]).map(x=>'<div class="rounded-lg border border-zinc-800 p-2"><b>'+escapeHtml(x.public_display_name||'Member')+'</b><p class="mt-1">'+escapeHtml(x.feedback||'')+'</p></div>').join('')||'<p class="text-[10px] text-zinc-500">No approved feedback yet.</p>';
+  if(target)target.innerHTML=(d.feedback||[]).map(x=>'<div class="rounded-lg border border-zinc-800 p-2"><b>'+escapeVoucherText(x.public_display_name||'Member')+'</b><p class="mt-1">'+escapeVoucherText(x.feedback||'')+'</p></div>').join('')||'<p class="text-[10px] text-zinc-500">No approved feedback yet.</p>';
  }catch(e){}
 }
 async function submitWithdrawalFeedback(){
@@ -6016,7 +6016,7 @@ async function loadAdminMilestoneClaims(){
  const box=document.getElementById('adminMilestoneClaims');if(!box)return;
  try{
   const d=await api('/api/admin/milestone-claims');
-  box.innerHTML=(d.claims||[]).map(x=>'<div class="rounded-lg border border-zinc-700 p-2 space-y-1"><b>'+escapeHtml(x.member_name||'Member')+'</b> • '+escapeHtml(x.mobile_masked||'')+'<p>Level '+x.milestone_number+' • KSh '+Number(x.reward_amount||0).toLocaleString('en-KE')+' • '+escapeHtml(x.status)+'</p>'+(x.status==='pending_admin_review'?'<div class="flex gap-2"><button onclick="reviewMilestoneClaim(\''+x.id+'\',\'approved\')" class="rounded bg-emerald-700 px-2 py-1">Approve & credit wallet</button><button onclick="reviewMilestoneClaim(\''+x.id+'\',\'rejected\')" class="rounded bg-red-800 px-2 py-1">Reject</button></div>':'')+'</div>').join('')||'No milestone claims.';
+  box.innerHTML=(d.claims||[]).map(x=>'<div class="rounded-lg border border-zinc-700 p-2 space-y-1"><b>'+escapeVoucherText(x.member_name||'Member')+'</b> • '+escapeVoucherText(x.mobile_masked||'')+'<p>Level '+x.milestone_number+' • KSh '+Number(x.reward_amount||0).toLocaleString('en-KE')+' • '+escapeVoucherText(x.status)+'</p>'+(x.status==='pending_admin_review'?'<div class="flex gap-2"><button onclick="reviewMilestoneClaim(\''+x.id+'\',\'approved\')" class="rounded bg-emerald-700 px-2 py-1">Approve & credit wallet</button><button onclick="reviewMilestoneClaim(\''+x.id+'\',\'rejected\')" class="rounded bg-red-800 px-2 py-1">Reject</button></div>':'')+'</div>').join('')||'No milestone claims.';
  }catch(e){box.textContent=e.message||'Could not load claims.';}
 }
 async function reviewMilestoneClaim(id,decision){
@@ -6028,7 +6028,7 @@ async function loadAdminWithdrawalFeedback(){
  const box=document.getElementById('adminWithdrawalFeedback');if(!box)return;
  try{
   const d=await api('/api/admin/withdrawal-feedback');
-  box.innerHTML=(d.feedback||[]).map(x=>'<div class="rounded-lg border border-zinc-700 p-2 space-y-1"><b>'+escapeHtml(x.public_display_name||'Member')+'</b><p>'+escapeHtml(x.feedback||'')+'</p><small>'+escapeHtml(x.status)+'</small>'+(x.status==='pending_review'?'<div class="flex gap-2"><button onclick="reviewWithdrawalFeedback(\''+x.id+'\',\'approved\')" class="rounded bg-emerald-700 px-2 py-1">Approve public</button><button onclick="reviewWithdrawalFeedback(\''+x.id+'\',\'rejected\')" class="rounded bg-red-800 px-2 py-1">Reject</button></div>':'')+'</div>').join('')||'No feedback submissions.';
+  box.innerHTML=(d.feedback||[]).map(x=>'<div class="rounded-lg border border-zinc-700 p-2 space-y-1"><b>'+escapeVoucherText(x.public_display_name||'Member')+'</b><p>'+escapeVoucherText(x.feedback||'')+'</p><small>'+escapeVoucherText(x.status)+'</small>'+(x.status==='pending_review'?'<div class="flex gap-2"><button onclick="reviewWithdrawalFeedback(\''+x.id+'\',\'approved\')" class="rounded bg-emerald-700 px-2 py-1">Approve public</button><button onclick="reviewWithdrawalFeedback(\''+x.id+'\',\'rejected\')" class="rounded bg-red-800 px-2 py-1">Reject</button></div>':'')+'</div>').join('')||'No feedback submissions.';
  }catch(e){box.textContent=e.message||'Could not load feedback.';}
 }
 async function reviewWithdrawalFeedback(id,status){
