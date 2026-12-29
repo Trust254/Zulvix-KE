@@ -5520,6 +5520,16 @@ function exportAdminReport(kind){
  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
  showToast('Report exported',rows.length+' '+kind+' records exported. No platform records were changed.');
 }
+function renderAdminWithdrawalActions(r,u){
+ const id=esc(r.id);
+ if(String(r.status||'').toLowerCase()==='pending'){
+  return '<button onclick="approveWithdrawal(&quot;'+id+'&quot;)" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>';
+ }
+ const name=esc(u?.name||'');
+ const mobile=esc(r.payoutMobile||r.payout_mobile||r.payment_phone||u?.phone||'');
+ return '<div class="rounded-lg border border-brandGreen/30 bg-brandGreen/5 p-2 space-y-2"><p class="text-[10px] font-bold text-brandGreen">Confirm actual payment and publish to the main screen</p><p class="text-[10px] text-zinc-400">Enter the actual payout receipt/reference. Amount is taken from this withdrawal request; mobile is masked automatically.</p><input id="paidRef_'+id+'" maxlength="120" placeholder="Actual payment reference (required)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><input id="paidName_'+id+'" maxlength="80" value="'+name+'" placeholder="Public recipient name" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><input id="paidMobile_'+id+'" maxlength="24" value="'+mobile+'" placeholder="Recipient mobile (auto-masked)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><button onclick="markWithdrawalPaid(&quot;'+id+'&quot;)" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg">Confirm Paid &amp; Publish Activity</button></div>';
+}
+
 function renderAdminData(){
 
  document
@@ -5836,9 +5846,7 @@ function renderAdminData(){
     ${r.payout_details?.receiver_phone?'<p>Receiver phone: <strong>'+esc(r.payout_details.receiver_phone)+'</strong></p>':''}
     ${r.payment_reference?'<p>Payment reference: <strong class="text-brandGreen">'+esc(r.payment_reference)+'</strong></p>':''}
     <p class="font-bold uppercase text-[10px] ${String(r.status).toLowerCase()==='approved'?'text-brandGold':'text-cyan-300'}">Status: ${esc(r.status||'pending')}</p>
-    ${String(r.status).toLowerCase()==='pending'
-      ? '<button onclick="approveWithdrawal(\\''+esc(r.id)+'\\')" class="w-full bg-brandGold text-black font-bold py-1.5 rounded-lg">Approve Request</button>'
-      : '<div class="rounded-lg border border-brandGreen/30 bg-brandGreen/5 p-2 space-y-2"><p class="text-[10px] font-bold text-brandGreen">Confirm actual payment and publish to the main screen</p><p class="text-[10px] text-zinc-400">Enter the actual payout receipt/reference. Amount is taken from this withdrawal request; mobile is masked automatically.</p><input id="paidRef_${esc(r.id)}" maxlength="120" placeholder="Actual payment reference (required)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><input id="paidName_${esc(r.id)}" maxlength="80" value="${esc(u?.name||'')}" placeholder="Public recipient name" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><input id="paidMobile_${esc(r.id)}" maxlength="24" value="${esc(r.payoutMobile||r.payout_mobile||r.payment_phone||u?.phone||'')}" placeholder="Recipient mobile (auto-masked)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><button onclick="markWithdrawalPaid(\\''+esc(r.id)+'\\')" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg">Confirm Paid & Publish Activity</button></div>'}
+    ${renderAdminWithdrawalActions(r,u)}
 
    </div>`;
 
