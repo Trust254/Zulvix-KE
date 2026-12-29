@@ -3477,7 +3477,7 @@ function switchTab(id){
 if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();loadMySecurityEvents();}
 if(id==='dashboard'&&appState.isLoggedIn){loadGrowthSavingsGoals();loadMyReferrals();}
 if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
-if(id==='wallet'&&appState.isLoggedIn)loadWalletLoanHistory();
+if(id==='wallet'&&appState.isLoggedIn){loadWalletLoanHistory();loadVerifiedMilestoneProgress();}
 if((id==='loans'||id==='wallet')&&appState.isLoggedIn&&!loanReceiptPollTimer){
  loanReceiptPollTimer=setInterval(()=>{
   const loanTab=document.getElementById('tab-loans');
