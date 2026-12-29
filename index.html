@@ -996,6 +996,15 @@ Ksh 150,000
  <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 col-span-2"><p class="text-[10px] text-zinc-400">Pending Withdrawals / Paid Withdrawals</p><p id="walletWithdrawalTotals" class="text-sm font-black text-white">Ksh 0 / Ksh 0</p></div>
 </div>
 
+<div id="verifiedMilestonePanel" class="rounded-xl border border-brandGold/30 bg-zinc-900 p-3 space-y-3">
+ <div class="flex items-center justify-between gap-2"><div><h5 class="text-xs font-bold text-brandGold">Verified Earnings Milestones</h5><p class="text-[10px] text-zinc-400">Progress is calculated from recorded qualifying task earnings, not wallet bonuses or deposits.</p></div><i class="fa-solid fa-trophy text-brandGold"></i></div>
+ <div class="grid grid-cols-2 gap-2 text-[11px]"><div class="rounded-lg bg-black/30 p-2"><span class="text-zinc-400">Verified earnings</span><p id="verifiedMilestoneTotal" class="font-bold text-white">KSh 0</p></div><div class="rounded-lg bg-black/30 p-2"><span class="text-zinc-400">Next target</span><p id="verifiedMilestoneNext" class="font-bold text-white">Checking…</p></div></div>
+ <div class="h-2 rounded-full bg-zinc-800 overflow-hidden"><div id="verifiedMilestoneBar" class="h-full bg-brandGreen rounded-full" style="width:0%"></div></div>
+ <p id="verifiedMilestoneStatus" class="text-[10px] text-zinc-400" aria-live="polite">Loading verified earnings progress…</p>
+ <p class="text-[10px] text-zinc-500">Milestone rewards are not currently available to withdraw. Progress tracking does not guarantee approval or payment.</p>
+ <button id="verifiedMilestoneRefresh" type="button" onclick="loadVerifiedMilestoneProgress()" class="w-full rounded-lg bg-zinc-800 py-2 text-[11px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Refresh progress</button>
+</div>
+
 <div class="rounded-xl border border-brandGreen/30 bg-zinc-900 p-3 space-y-2">
  <div><h5 class="text-xs font-bold text-brandGreen">Member Financial Statement</h5><p class="text-[10px] text-zinc-400">Print or save a copy of your recorded wallet activity and separately recorded loan repayments.</p></div>
 
@@ -3468,7 +3477,7 @@ function switchTab(id){
 if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();loadMySecurityEvents();}
 if(id==='dashboard'&&appState.isLoggedIn){loadGrowthSavingsGoals();loadMyReferrals();}
 if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
-if(id==='wallet'&&appState.isLoggedIn)loadWalletLoanHistory();
+if(id==='wallet'&&appState.isLoggedIn){loadWalletLoanHistory();loadVerifiedMilestoneProgress();}
 if((id==='loans'||id==='wallet')&&appState.isLoggedIn&&!loanReceiptPollTimer){
  loanReceiptPollTimer=setInterval(()=>{
   const loanTab=document.getElementById('tab-loans');
@@ -5945,6 +5954,25 @@ function updateWalletSummary(){
  set('walletDailyEarnings',fmt(daily));
  set('walletTotalDeposits',fmt(deposits));
  set('walletWithdrawalTotals',fmt(pending)+' pending • '+fmt(paid)+' paid');
+}
+
+async function loadVerifiedMilestoneProgress(){
+ const panel=document.getElementById('verifiedMilestonePanel');
+ if(!panel||!appState.isLoggedIn)return;
+ const status=document.getElementById('verifiedMilestoneStatus');
+ try{
+  const d=await api('/api/my/verified-earnings');
+  const total=Math.max(0,Number(d.verifiedEarnings||d.verified_earnings||d.total||0));
+  const next=d.nextMilestone||d.next_milestone||null;
+  const target=Number(next?.target||next?.requiredEarnings||0);
+  const progress=target>0?Math.max(0,Math.min(100,total/target*100)):100;
+  document.getElementById('verifiedMilestoneTotal').textContent='KSh '+total.toLocaleString('en-KE',{maximumFractionDigits:2});
+  document.getElementById('verifiedMilestoneNext').textContent=target>0?'KSh '+target.toLocaleString('en-KE'):'No further target';
+  document.getElementById('verifiedMilestoneBar').style.width=progress+'%';
+  status.textContent=d.message||'Progress tracking only. Milestone claims and payouts are not active.';
+ }catch(e){
+  status.textContent='Could not load verified earnings progress. '+(e.message||'Please retry.');
+ }
 }
 
 async function loadWalletLoanHistory(){
