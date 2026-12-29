@@ -1002,7 +1002,22 @@ Ksh 150,000
  <div class="h-2 rounded-full bg-zinc-800 overflow-hidden"><div id="verifiedMilestoneBar" class="h-full bg-brandGreen rounded-full" style="width:0%"></div></div>
  <p id="verifiedMilestoneStatus" class="text-[10px] text-zinc-400" aria-live="polite">Loading verified earnings progress…</p>
  <p class="text-[10px] text-zinc-500">Milestone rewards are not currently available to withdraw. Progress tracking does not guarantee approval or payment.</p>
+ <div id="verifiedMilestoneSchedule" class="grid grid-cols-2 gap-2 text-[10px]"></div>
+ <button type="button" onclick="requestVerifiedMilestone()" class="w-full rounded-lg bg-brandGold py-2 text-[11px] font-black text-black">Request eligible milestone reward</button>
+ <p class="text-[9px] text-zinc-500">Approved rewards are credited to your wallet. To receive M-Pesa, submit a normal withdrawal request. No reward is paid automatically.</p>
  <button type="button" onclick="loadVerifiedMilestoneProgress()" class="w-full rounded-lg bg-zinc-800 py-2 text-[11px] font-bold text-white"><i class="fa-solid fa-rotate mr-1"></i>Refresh progress</button>
+</div>
+<div class="rounded-xl border border-brandGreen/30 bg-zinc-900 p-3 space-y-2">
+ <h5 class="text-xs font-bold text-brandGreen">Confirmed member withdrawals</h5>
+ <p class="text-[10px] text-zinc-400">Only payouts recorded as paid by an administrator appear here.</p>
+ <div id="publicWithdrawalActivity" class="space-y-2 text-[10px] text-zinc-300">Loading confirmed activity…</div>
+ <h6 class="text-[11px] font-bold text-white pt-2">Share feedback after receiving a payment</h6>
+ <select id="paidWithdrawalFeedbackSelect" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"><option value="">Choose your confirmed paid withdrawal</option></select>
+ <input id="withdrawalFeedbackName" maxlength="80" placeholder="Public display name (optional)" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white">
+ <textarea id="withdrawalFeedbackText" maxlength="1000" rows="3" placeholder="Tell members about your payment experience…" class="w-full rounded-lg bg-black border border-zinc-700 p-2 text-xs text-white"></textarea>
+ <label class="flex gap-2 text-[10px] text-zinc-300"><input id="withdrawalFeedbackConsent" type="checkbox"> I consent to this feedback being shown publicly if approved by admin.</label>
+ <button onclick="submitWithdrawalFeedback()" class="w-full rounded-lg bg-brandGreen py-2 text-xs font-bold text-black">Submit feedback for review</button>
+ <div id="publicWithdrawalFeedback" class="space-y-2"></div>
 </div>
 
 <div class="rounded-xl border border-brandGreen/30 bg-zinc-900 p-3 space-y-2">
@@ -1866,6 +1881,12 @@ Broadcast
  <button onclick="switchAdminTab('complaints')" class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-left"><b id="adminOpenComplaints" class="text-lg text-white">0</b><p class="text-[10px] text-zinc-400">Open support tickets</p></button>
 </div>
 
+<div class="rounded-xl border border-brandGold/30 bg-zinc-900 p-3 space-y-3 mb-3">
+ <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Milestone reward review</h4><button onclick="loadAdminMilestoneClaims()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
+ <div id="adminMilestoneClaims" class="space-y-2 text-[10px] text-zinc-400">Load pending milestone claims.</div>
+ <div class="flex items-center justify-between"><h4 class="text-xs font-bold text-brandGold">Withdrawal feedback moderation</h4><button onclick="loadAdminWithdrawalFeedback()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
+ <div id="adminWithdrawalFeedback" class="space-y-2 text-[10px] text-zinc-400">Load submitted feedback.</div>
+</div>
 <div id="adm-section-users">
 
 <div class="flex items-center justify-between gap-2 flex-wrap"><h4 class="text-xs font-bold uppercase">Registered Users</h4><div class="flex gap-2"><button onclick="remindInactiveUsers()" class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-lg px-2 py-1.5">Remind Inactive Users</button><button onclick="loadAdminData(false)" class="text-[10px] text-brandGreen font-bold">Refresh</button></div></div><p class="text-[9px] text-zinc-500">Reminder targets members who have not signed in for 5 days or more. Sent to their in-app inbox.</p><p id="inactiveReminderResult" class="text-[10px] text-zinc-400"></p>
@@ -5956,6 +5977,61 @@ function updateWalletSummary(){
  set('walletWithdrawalTotals',fmt(pending)+' pending • '+fmt(paid)+' paid');
 }
 
+async function requestVerifiedMilestone(){
+ try{
+  const d=await api('/api/my/verified-earnings/claim',{method:'POST',body:{}});
+  alert(d.message||'Milestone request submitted.');
+  await loadVerifiedMilestoneProgress();
+ }catch(e){alert(e.message||'Could not submit milestone request.');}
+}
+async function loadPublicWithdrawalActivity(){
+ const box=document.getElementById('publicWithdrawalActivity'),select=document.getElementById('paidWithdrawalFeedbackSelect');
+ if(!box)return;
+ try{
+  const d=await api('/api/rewards/withdrawal-activity');
+  const rows=d.activity||[];
+  box.innerHTML=rows.length?rows.map(x=>'<div class="rounded-lg bg-black/30 p-2 flex justify-between gap-2"><span>'+escapeHtml(x.member_name||'Member')+' • '+escapeHtml(x.masked_mobile||'Mobile hidden')+'</span><b class="text-brandGreen">KSh '+Number(x.amount||0).toLocaleString('en-KE')+'</b><span class="text-emerald-400">Paid</span></div>').join(''):'No confirmed withdrawals have been published yet.';
+  if(select){select.innerHTML='<option value="">Choose your confirmed paid withdrawal</option>'+rows.filter(x=>appState.currentUser&&String(x.user_id||'')===String(appState.currentUser.id||'')).map(x=>'<option value="'+escapeHtml(x.id)+'">KSh '+Number(x.amount||0).toLocaleString('en-KE')+' • '+new Date(x.payment_confirmed_at).toLocaleDateString()+'</option>').join('');}
+ }catch(e){box.textContent='Confirmed activity is temporarily unavailable.';}
+ try{
+  const d=await api('/api/rewards/withdrawal-feedback');
+  const target=document.getElementById('publicWithdrawalFeedback');
+  if(target)target.innerHTML=(d.feedback||[]).map(x=>'<div class="rounded-lg border border-zinc-800 p-2"><b>'+escapeHtml(x.public_display_name||'Member')+'</b><p class="mt-1">'+escapeHtml(x.feedback||'')+'</p></div>').join('')||'<p class="text-[10px] text-zinc-500">No approved feedback yet.</p>';
+ }catch(e){}
+}
+async function submitWithdrawalFeedback(){
+ const activityId=document.getElementById('paidWithdrawalFeedbackSelect')?.value;
+ const feedback=document.getElementById('withdrawalFeedbackText')?.value||'';
+ const displayName=document.getElementById('withdrawalFeedbackName')?.value||'';
+ const consentToPublish=!!document.getElementById('withdrawalFeedbackConsent')?.checked;
+ try{
+  const d=await api('/api/my/withdrawal-feedback',{method:'POST',body:{activityId,feedback,displayName,consentToPublish}});
+  alert(d.message||'Feedback submitted.');document.getElementById('withdrawalFeedbackText').value='';document.getElementById('withdrawalFeedbackConsent').checked=false;
+ }catch(e){alert(e.message||'Could not submit feedback.');}
+}
+async function loadAdminMilestoneClaims(){
+ const box=document.getElementById('adminMilestoneClaims');if(!box)return;
+ try{
+  const d=await api('/api/admin/milestone-claims');
+  box.innerHTML=(d.claims||[]).map(x=>'<div class="rounded-lg border border-zinc-700 p-2 space-y-1"><b>'+escapeHtml(x.member_name||'Member')+'</b> • '+escapeHtml(x.mobile_masked||'')+'<p>Level '+x.milestone_number+' • KSh '+Number(x.reward_amount||0).toLocaleString('en-KE')+' • '+escapeHtml(x.status)+'</p>'+(x.status==='pending_admin_review'?'<div class="flex gap-2"><button onclick="reviewMilestoneClaim(\''+x.id+'\',\'approved\')" class="rounded bg-emerald-700 px-2 py-1">Approve & credit wallet</button><button onclick="reviewMilestoneClaim(\''+x.id+'\',\'rejected\')" class="rounded bg-red-800 px-2 py-1">Reject</button></div>':'')+'</div>').join('')||'No milestone claims.';
+ }catch(e){box.textContent=e.message||'Could not load claims.';}
+}
+async function reviewMilestoneClaim(id,decision){
+ if(!confirm(decision==='approved'?'Approve this reward and credit the member wallet? This does not send M-Pesa.':'Reject this milestone request?'))return;
+ try{const d=await api('/api/admin/milestone-claims/'+encodeURIComponent(id)+'/review',{method:'POST',body:{decision}});alert(d.message||'Review saved.');await loadAdminMilestoneClaims();}
+ catch(e){alert(e.message||'Review failed.');}
+}
+async function loadAdminWithdrawalFeedback(){
+ const box=document.getElementById('adminWithdrawalFeedback');if(!box)return;
+ try{
+  const d=await api('/api/admin/withdrawal-feedback');
+  box.innerHTML=(d.feedback||[]).map(x=>'<div class="rounded-lg border border-zinc-700 p-2 space-y-1"><b>'+escapeHtml(x.public_display_name||'Member')+'</b><p>'+escapeHtml(x.feedback||'')+'</p><small>'+escapeHtml(x.status)+'</small>'+(x.status==='pending_review'?'<div class="flex gap-2"><button onclick="reviewWithdrawalFeedback(\''+x.id+'\',\'approved\')" class="rounded bg-emerald-700 px-2 py-1">Approve public</button><button onclick="reviewWithdrawalFeedback(\''+x.id+'\',\'rejected\')" class="rounded bg-red-800 px-2 py-1">Reject</button></div>':'')+'</div>').join('')||'No feedback submissions.';
+ }catch(e){box.textContent=e.message||'Could not load feedback.';}
+}
+async function reviewWithdrawalFeedback(id,status){
+ try{await api('/api/admin/withdrawal-feedback/'+encodeURIComponent(id),{method:'PATCH',body:{status}});await loadAdminWithdrawalFeedback();}
+ catch(e){alert(e.message||'Could not review feedback.');}
+}
 async function loadVerifiedMilestoneProgress(){
  const status=document.getElementById('verifiedMilestoneStatus');
  if(!status||!appState.isLoggedIn)return;
@@ -5968,7 +6044,10 @@ async function loadVerifiedMilestoneProgress(){
   document.getElementById('verifiedMilestoneTotal').textContent='KSh '+total.toLocaleString('en-KE',{maximumFractionDigits:2});
   document.getElementById('verifiedMilestoneNext').textContent=target>0?'KSh '+target.toLocaleString('en-KE'):'All targets reached';
   document.getElementById('verifiedMilestoneBar').style.width=progress+'%';
-  status.textContent=d.message||'Progress tracking only.';
+  const list=document.getElementById('verifiedMilestoneSchedule');
+  if(list)list.innerHTML=(d.milestones||[]).map(m=>'<div class="rounded-lg bg-black/30 p-2"><b>Level '+m.level+'</b><p>KSh '+Number(m.target).toLocaleString('en-KE')+' verified</p><p class="text-brandGold">Reward KSh '+Number(m.withdrawal).toLocaleString('en-KE')+'</p><p class="'+(m.reached?'text-emerald-400':'text-zinc-500')+'">'+(m.reached?'Target reached':'In progress')+'</p></div>').join('');
+  status.textContent=d.message||'Progress loaded.';
+  loadPublicWithdrawalActivity();
  }catch(e){status.textContent='Could not load verified earnings progress. '+(e.message||'Please retry.');}
 }
 
