@@ -428,11 +428,11 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-s
 <div>
 <label class="text-xs text-zinc-400 block mb-1">Email Address (optional)</label>
 <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brandGold">
-<p class="text-[10px] text-zinc-500 mt-1">A six-digit verification code will be sent here before your account is created.</p>
+<p class="text-[10px] text-zinc-500 mt-1">A four-digit verification code will be sent here before your account is created.</p>
 </div>
 <div class="space-y-2">
  <button type="button" onclick="sendRegistrationOtp()" class="w-full rounded-lg border border-brandGreen/50 bg-brandGreen/10 text-brandGreen font-bold py-2 text-xs">Send Email Verification Code</button>
- <input type="text" id="regEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit email OTP" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white tracking-[.35em] text-center">
+ <input type="text" id="regEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="Enter 4-digit email OTP" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white tracking-[.35em] text-center">
  <p id="regEmailOtpStatus" class="text-[10px] text-zinc-500">Verify your email to complete registration.</p>
 </div>
 <div>
@@ -2989,7 +2989,7 @@ async function handleRegister(){
  const emailOtp=(document.getElementById('regEmailOtp')?.value||'').trim();
  if(!name||!phone||!pass||!email||!emailOtp)return showToast('Registration Error','Fill in all fields and enter the email verification code.',false);
  if(pass.length<8)return showToast('Registration Error','Your password must contain at least 8 characters.',false);
- if(!/^\d{6}$/.test(emailOtp))return showToast('Registration Error','Enter the six-digit code sent to your email.',false);
+ if(!/^[0-9]{4}$/.test(emailOtp))return showToast('Registration Error','Enter the four-digit code sent to your email.',false);
  const adultConfirmed=document.getElementById('regAdultConfirm')?.checked===true;
  const acceptedTerms=document.getElementById('regTermsConfirm')?.checked===true;
  if(!adultConfirmed)return showToast('Registration Error','You must confirm that you are at least 18 years old.',false);
