@@ -1106,15 +1106,12 @@ Active Member • (+254)
 <div class="rounded-xl border border-brandGold/40 bg-zinc-900/70 p-3 space-y-2"><h5 class="text-xs font-black text-brandGold">Member Lookup Desk</h5><p class="text-[10px] text-zinc-400">Search a member by Zulvix ID to view their profile details for agent assistance.</p><div class="flex gap-2"><input id="agentLookupCode" placeholder="Enter member ID" class="min-w-0 flex-1 rounded-lg bg-zinc-950 p-2 text-xs"><button type="button" onclick="lookupAgentMember()" class="rounded-lg bg-brandGreen px-3 text-xs font-bold text-black">Find</button></div><div id="agentLookupResult" class="text-xs text-zinc-300">No member selected.</div></div><input id="agentMemberId1" placeholder="First member ID" class="w-full bg-zinc-900 p-2 text-xs"><input id="agentMemberId2" placeholder="Second member ID" class="w-full bg-zinc-900 p-2 text-xs"><input id="agentMemberId3" placeholder="Third member ID" class="w-full bg-zinc-900 p-2 text-xs"><button onclick="submitAgentMemberIds()" class="w-full bg-brandGold text-black font-bold p-2">Submit Three IDs for Approval</button><div id="agentBatchHistory"></div><div id="agentRewardHistory"></div></div>
 <button onclick="loadAgentDashboard()" class="w-full bg-zinc-800 p-2 text-xs">Refresh Agent Status</button></div><div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-circle-check mr-1"></i>Member Verification</h4><span id="memberVerificationBadge" class="text-[9px] rounded-full px-2 py-1 bg-zinc-800 text-zinc-300">Not verified</span></div>
- <p class="text-[10px] text-zinc-400">Apply for the Zulvix-KE verified badge. Enter your full legal name and any helpful details. An administrator will review your request before approval.</p>
+ <p class="text-[10px] text-zinc-400">Request the Zulvix-KE verified badge using the account details already saved in your profile. No need to enter your name or other information again. An administrator will review your request.</p>
  <div id="memberVerificationStatus" class="text-[11px] text-zinc-300">Load your verification status to continue.</div>
- <div id="memberVerificationForm" class="space-y-2">
-  <input id="memberVerificationLegalName" maxlength="120" autocomplete="name" placeholder="Full legal name" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
-  <textarea id="memberVerificationNote" maxlength="1000" rows="3" placeholder="Additional details (optional)" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+ <div id="memberVerificationForm">
   <button id="memberVerificationSubmit" type="button" onclick="submitMemberVerification()" class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl text-xs">Apply for Verification</button>
  </div>
  <button type="button" onclick="loadMyMemberVerification()" class="w-full bg-zinc-800 text-white rounded-lg py-2 text-xs">Refresh Verification Status</button>
- <p class="text-[9px] text-zinc-500">Never submit your password, PIN or one-time codes. A verified badge is issued only after administrator approval.</p>
 </div>
 
 <div class="bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
@@ -3666,17 +3663,16 @@ async function loadMyMemberVerification(){
 }
 async function submitMemberVerification(){
  if(!appState.isLoggedIn)return showToast('Sign in required','Please sign in before applying for verification.',false);
- const legal_name=document.getElementById('memberVerificationLegalName')?.value.trim()||'';
- const verification_note=document.getElementById('memberVerificationNote')?.value.trim()||'';
- if(legal_name.length<2)return showToast('Legal name required','Enter your full legal name.',false);
- const button=document.getElementById('memberVerificationSubmit');if(button)button.disabled=true;
+ const user=appState.currentUser||{};
+ const legal_name=String(user.name||user.full_name||user.fullName||'').trim();
+ if(legal_name.length<2)return showToast('Account name unavailable','Your saved account name could not be loaded. Sign out and sign in again, then retry.',false);
+ const button=document.getElementById('memberVerificationSubmit');if(button){button.disabled=true;button.textContent='Submitting...';}
  try{
-  const d=await api('/api/member/verification',{method:'POST',body:JSON.stringify({legal_name,verification_note})});
+  const d=await api('/api/member/verification',{method:'POST',body:JSON.stringify({legal_name,verification_note:'Verification requested using the existing Zulvix-KE account profile details.'})});
   showToast('Verification submitted',d.message||'Your request has been sent for review.');
-  if(button)button.textContent='Request Submitted';
   await loadMyMemberVerification();
  }catch(e){showToast('Verification request failed',e.message,false);}
- finally{if(button)button.disabled=false;}
+ finally{if(button){button.disabled=false;button.textContent='Apply for Verification';}}
 }
 
 const robotHelpTopics=[
