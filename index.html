@@ -425,8 +425,16 @@ id="regPhone"
 placeholder="07XXXXXXXX"
 class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brandGold">
 </div>
-
-
+<div>
+<label class="text-xs text-zinc-400 block mb-1">Email Address (optional)</label>
+<input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brandGold">
+<p class="text-[10px] text-zinc-500 mt-1">A six-digit verification code will be sent here before your account is created.</p>
+</div>
+<div class="space-y-2">
+ <button type="button" onclick="sendRegistrationOtp()" class="w-full rounded-lg border border-brandGreen/50 bg-brandGreen/10 text-brandGreen font-bold py-2 text-xs">Send Email Verification Code</button>
+ <input type="text" id="regEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit email OTP" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white tracking-[.35em] text-center">
+ <p id="regEmailOtpStatus" class="text-[10px] text-zinc-500">Verify your email to complete registration.</p>
+</div>
 <div>
 <label class="text-xs text-zinc-400 block mb-1">
 Create Password
@@ -1996,9 +2004,10 @@ class="space-y-2 max-h-60 overflow-y-auto">
 
 <div id="adm-section-broadcast" class="hidden space-y-2">
 <h4 class="text-xs font-bold uppercase">Broadcast Centre</h4>
-<p class="text-[10px] text-zinc-400">Send an in-app announcement to all registered users.</p>
+<p class="text-[10px] text-zinc-400">Send an in-app announcement to all registered users. Optionally email members who have added an address.</p>
 <input id="broadcastTitle" maxlength="120" placeholder="Announcement title" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs">
 <textarea id="broadcastMessage" maxlength="3000" rows="4" placeholder="Write your announcement..." class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-xs"></textarea>
+<label class="flex items-center gap-2 text-[11px] text-zinc-300"><input id="broadcastSendEmail" type="checkbox" class="accent-emerald-400"> Also send this announcement by email</label>
 <button onclick="sendAdminBroadcast()" class="w-full bg-brandGreen text-black font-bold py-2 rounded-lg text-xs">Broadcast to All Users</button>
 <p id="broadcastResult" class="text-[10px] text-zinc-400"></p>
 </div>
@@ -2959,33 +2968,43 @@ function toggleAuthMode(mode){
    REGISTER
 ========================================================= */
 
-async function handleRegister(){
+async function sendRegistrationOtp(){
+ const name=document.getElementById('regFullName').value.trim();
+ const phone=document.getElementById('regPhone').value.trim();
+ const email=(document.getElementById('regEmail')?.value||'').trim();
+ const status=document.getElementById('regEmailOtpStatus');
+ if(!name||!phone||!email){showToast('Email verification','Enter your name, mobile number and email first.',false);return;}
+ try{
+  const result=await api('/api/auth/register/send-otp',{method:'POST',body:JSON.stringify({name,phone,email})});
+  if(status)status.textContent=result.message||'Verification code sent. Check your inbox and spam folder.';
+  showToast('Verification code sent','Check your email inbox and spam folder.');
+ }catch(e){if(status)status.textContent=e.message||'Could not send the code.';showToast('Email verification',e.message||'Could not send code.',false);}
+}
 
+async function handleRegister(){
  const name=document.getElementById('regFullName').value.trim();
  const phone=document.getElementById('regPhone').value.trim();
  const pass=document.getElementById('regPassword').value;
-
- if(!name||!phone||!pass)return showToast('Registration Error','Please fill in all required fields.',false);
+ const email=(document.getElementById('regEmail')?.value||'').trim();
+ const emailOtp=(document.getElementById('regEmailOtp')?.value||'').trim();
+ if(!name||!phone||!pass||!email||!emailOtp)return showToast('Registration Error','Fill in all fields and enter the email verification code.',false);
  if(pass.length<8)return showToast('Registration Error','Your password must contain at least 8 characters.',false);
+ if(!/^\\d{6}$/.test(emailOtp))return showToast('Registration Error','Enter the six-digit code sent to your email.',false);
  const adultConfirmed=document.getElementById('regAdultConfirm')?.checked===true;
  const acceptedTerms=document.getElementById('regTermsConfirm')?.checked===true;
  if(!adultConfirmed)return showToast('Registration Error','You must confirm that you are at least 18 years old.',false);
  if(!acceptedTerms)return showToast('Registration Error','Please read and accept the Terms & Conditions and Privacy Policy.',false);
-
  try{
   const referralCode=getIncomingReferralCode();
-  const payload={name,phone,password:pass,adultConfirmed,acceptedTerms,termsVersion:'zulvix-terms-2026-12-29'};
+  const payload={name,phone,password:pass,email,emailOtp,adultConfirmed,acceptedTerms,termsVersion:'zulvix-terms-2026-12-29'};
   if(referralCode){payload.referralCode=referralCode;payload.referral_code=referralCode;}
   const result=await api('/api/auth/register',{method:'POST',body:JSON.stringify(payload)});
   localStorage.setItem(USER_TOKEN_KEY,result.token);
   applyUser(result.user);
   await loadUserNotifications();
   showToast('Registration successful',`Welcome, ${result.user.name}. KSh 100 welcome bonus has been added to your account.`);
- }catch(e){
-  showToast('Registration not completed',e.message||'Please try again.',false);
- }
+ }catch(e){showToast('Registration not completed',e.message||'Please try again.',false);}
 }
-
 
 /* =========================================================
    LOGIN
@@ -4869,10 +4888,12 @@ async function sendAdminBroadcast(){
  const btn=document.querySelector('#adm-section-broadcast button');
  if(btn)btn.disabled=true;
  try{
-  const d=await api('/api/admin/broadcast',{method:'POST',body:JSON.stringify({title,message})});
+  const d=await api('/api/admin/broadcast',{method:'POST',body:JSON.stringify({title,message,sendEmail:document.getElementById("broadcastSendEmail")?.checked===true})});
   document.getElementById('broadcastResult').innerText='Published to '+(d.recipient_count||0)+' user inboxes.';
   document.getElementById('broadcastTitle').value='';
   document.getElementById('broadcastMessage').value='';
+  const emailCheck=document.getElementById('broadcastSendEmail');if(emailCheck)emailCheck.checked=false;
+  if(d.email_requested)document.getElementById('broadcastResult').innerText+=' Email sent: '+d.email_sent+'; failed: '+d.email_failed+'; no saved address: '+d.email_skipped_no_address+'.';
   showToast('Broadcast sent',d.message||'Announcement published.');
  }catch(e){showToast('Broadcast failed',e.message,false);}
  finally{if(btn)btn.disabled=false;}
