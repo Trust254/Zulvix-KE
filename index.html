@@ -1558,68 +1558,29 @@ Loan
      DEPOSIT MODAL
 ========================================================= -->
 
-<div
-id="depositModal"
-class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-
+<div id="depositModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
 <div class="bg-brandCard border border-brandGreen/40 rounded-2xl max-w-sm w-full p-5 space-y-4">
-
-<div class="flex justify-between">
-
-<h3 class="font-bold">
-Top Up Dashboard (M-Pesa)
-</h3>
-
-<button onclick="closeDepositModal()">
-<i class="fa-solid fa-xmark"></i>
-</button>
-
+<div class="flex justify-between items-center"><h3 class="font-bold">Top Up Dashboard (M-Pesa)</h3><button type="button" onclick="closeDepositModal()" aria-label="Close deposit"><i class="fa-solid fa-xmark"></i></button></div>
+<div class="grid grid-cols-2 gap-2">
+<button id="depositModeStk" type="button" onclick="showDepositMethod('stk')" class="rounded-lg bg-brandGreen text-black font-bold py-2 text-xs">STK Prompt</button>
+<button id="depositModeManual" type="button" onclick="showDepositMethod('manual')" class="rounded-lg border border-zinc-700 bg-zinc-900 text-white font-bold py-2 text-xs">Manual Lipa na M-PESA</button>
 </div>
-
-
-<div class="bg-zinc-900 border border-brandGreen/30 p-3 rounded-xl text-xs">
-
-<p class="font-bold text-brandGreen">
-Lipa na M-Pesa Buy Goods Till: 1483256
-</p>
-
-<p class="text-zinc-300">
-Store No:
-<strong class="text-white">
-1518815
-</strong>
-</p>
-
+<div id="depositStkPanel" class="space-y-3">
+<div class="bg-zinc-900 border border-brandGreen/30 p-3 rounded-xl text-xs"><p class="font-bold text-brandGreen">Lipa na M-Pesa Buy Goods Till: 1483256</p><p class="text-zinc-300">Store No: <strong class="text-white">1518815</strong></p></div>
+<input type="number" id="depositAmountInput" min="1" placeholder="Amount (Ksh)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+<input type="text" id="depositPhoneInput" placeholder="M-Pesa Phone Number" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+<button type="button" onclick="submitDeposit()" class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl">Send M-Pesa STK Prompt</button>
 </div>
-
-
-<input
-type="number"
-id="depositAmountInput"
-placeholder="Amount (Ksh)"
-class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
-
-
-<input
-type="text"
-id="depositPhoneInput"
-placeholder="M-Pesa Phone Number"
-class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
-
-
-<button
-onclick="submitDeposit()"
-class="w-full bg-brandGreen text-black font-bold py-2.5 rounded-xl">
-
-Send M-Pesa STK Prompt
-
-</button>
-
+<div id="depositManualPanel" class="hidden space-y-3">
+<div class="bg-zinc-900 border border-brandGold/30 p-3 rounded-xl text-xs space-y-1"><p class="font-bold text-brandGold">Manual Buy Goods Payment</p><p class="text-zinc-200">Till Number: <strong class="text-white">1483256</strong></p><p class="text-zinc-200">Store No: <strong class="text-white">1518815</strong></p><p class="text-[10px] text-zinc-400">Pay using the same Lipa na M-PESA details currently displayed by Zulvix-KE. Enter the exact amount you intend to deposit.</p></div>
+<div class="rounded-lg border border-zinc-800 bg-black/20 p-3 text-[11px] text-zinc-300 space-y-1"><p class="font-bold text-white">After paying:</p><p>1. Wait for the M-PESA confirmation SMS.</p><p>2. Copy its transaction receipt code.</p><p>3. Enter the exact amount and receipt code below.</p><p class="text-brandGold">Your wallet is credited only after Safaricom confirms the receipt to Zulvix-KE.</p></div>
+<input type="number" id="manualDepositAmountInput" min="1" placeholder="Exact amount paid (KSh)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+<input type="text" id="manualDepositReceiptInput" maxlength="12" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()" placeholder="M-PESA receipt code (e.g. ABC1234567)" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm">
+<button id="submitManualDepositButton" type="button" onclick="submitManualDeposit()" class="w-full bg-brandGold text-black font-bold py-2.5 rounded-xl">Submit Manual Payment</button>
+<p class="text-[10px] text-zinc-500">Do not submit the same receipt more than once. A receipt submission alone does not count as payment confirmation.</p>
 </div>
-
 </div>
-
-
+</div>
 <section id="aboutPolicies" class="hidden mx-4 my-6 bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
  <h2 class="text-sm font-black text-brandGreen">About Zulvix-KE & Platform Policies</h2>
  <p class="text-xs text-zinc-300">Zulvix-KE is the name used by this online platform for account access, tier information, wallet records and customer support. These pages explain how the platform currently operates. They do not represent a claim that Zulvix-KE is a bank, investment firm, government programme, or licensed financial institution.</p>
@@ -4168,6 +4129,15 @@ async function watchLevelActivation(activationId,loanApplicationId,level){
    DEPOSIT
 ========================================================= */
 
+function showDepositMethod(method){
+ const manual=method==='manual';
+ document.getElementById('depositStkPanel')?.classList.toggle('hidden',manual);
+ document.getElementById('depositManualPanel')?.classList.toggle('hidden',!manual);
+ const stkButton=document.getElementById('depositModeStk'),manualButton=document.getElementById('depositModeManual');
+ if(stkButton)stkButton.className=manual?'rounded-lg border border-zinc-700 bg-zinc-900 text-white font-bold py-2 text-xs':'rounded-lg bg-brandGreen text-black font-bold py-2 text-xs';
+ if(manualButton)manualButton.className=manual?'rounded-lg bg-brandGold text-black font-bold py-2 text-xs':'rounded-lg border border-zinc-700 bg-zinc-900 text-white font-bold py-2 text-xs';
+}
+
 function openDepositModal(){
 
  document
@@ -4180,6 +4150,7 @@ function openDepositModal(){
  document
   .getElementById('depositModal')
   .classList.remove('hidden');
+ showDepositMethod('stk');
 
 }
 
@@ -4259,6 +4230,57 @@ async function submitDeposit(){
   if(button){button.disabled=false;button.textContent='Send M-Pesa STK Prompt';}
  }
 
+}
+
+
+async function waitForManualDepositConfirmation(depositId, amount, startingBalance){
+ if(!depositId)return;
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ for(let attempt=0;attempt<60;attempt++){
+  try{
+   const status=await api('/api/deposits/'+encodeURIComponent(depositId)+'/status');
+   if(status.payment_verified===true&&status.status==='approved'){
+    const latest=await api('/api/me');
+    const current=Number(latest.user?.balance||0);
+    if(current>=startingBalance+amount){
+     applyUser(latest.user,false);
+     try{await refreshWalletHistory();}catch(_){}
+     showToast('Manual Deposit Confirmed','Safaricom confirmed your KSh '+amount.toLocaleString()+' Buy Goods payment and your Zulvix wallet has been credited.');
+     return;
+    }
+   }
+   if(status.payment_status==='review_required'){
+    await refreshUser(true,false);
+    showToast('Payment Received — Review Needed','The payment needs Support review before wallet credit. Do not pay again.',false);
+    return;
+   }
+  }catch(error){}
+  await delay(3000);
+ }
+ await refreshUser(true,false);
+ showToast('Awaiting Safaricom Confirmation','Your receipt is recorded, but Zulvix-KE has not yet received Safaricom confirmation. Do not pay again or submit the receipt again.',false);
+}
+
+async function submitManualDeposit(){
+ const amount=Number(document.getElementById('manualDepositAmountInput').value);
+ const receipt=(document.getElementById('manualDepositReceiptInput').value||'').trim().toUpperCase();
+ if(!Number.isSafeInteger(amount)||amount<1)return showToast('Invalid Amount','Enter the exact whole-number amount you paid.',false);
+ if(!/^[A-Z0-9]{8,12}$/.test(receipt))return showToast('Invalid Receipt Code','Enter the M-PESA receipt code from your confirmation SMS.',false);
+ const balanceBefore=Number(appState.balance)||0;
+ const button=document.getElementById('submitManualDepositButton');
+ if(button){button.disabled=true;button.textContent='Submitting Receipt...';}
+ try{
+  const result=await api('/api/deposits/manual',{method:'POST',body:JSON.stringify({amount,receipt})});
+  closeDepositModal();
+  document.getElementById('manualDepositAmountInput').value='';
+  document.getElementById('manualDepositReceiptInput').value='';
+  showToast('Manual Payment Submitted',result.message||'Waiting for Safaricom confirmation.');
+  waitForManualDepositConfirmation(result.deposit?.id,amount,balanceBefore);
+ }catch(error){
+  showToast('Manual Deposit Error',error.message,false);
+ }finally{
+  if(button){button.disabled=false;button.textContent='Submit Manual Payment';}
+ }
 }
 
 /* =========================================================
