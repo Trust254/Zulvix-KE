@@ -638,12 +638,6 @@ class="text-xl font-black text-white">
 </div>
 
 </div>
-<div id="homeMemberDirectory" class="bg-brandCard border border-brandGold/40 rounded-2xl p-4 space-y-3">
- <p class="text-[10px] uppercase tracking-wider text-brandGold font-bold">Your Zulvix Member ID</p>
- <div class="flex items-center gap-2"><strong id="homeMemberCode" class="min-w-0 flex-1 rounded-lg bg-zinc-900 p-3 text-brandGreen">ID loading…</strong><button type="button" onclick="copyMemberId()" class="rounded-lg bg-brandGold px-3 py-3 text-xs font-black text-black">Copy ID</button></div>
- <div class="border-t border-zinc-800 pt-3 space-y-2"><label for="homeMemberSearchCode" class="text-xs font-bold">Find a member by ID</label><div class="flex gap-2"><input id="homeMemberSearchCode" placeholder="Enter Zulvix member ID" class="min-w-0 flex-1 rounded-lg bg-zinc-900 p-3 text-xs"><button type="button" onclick="searchHomeMemberById()" class="rounded-lg bg-brandGreen px-4 text-xs font-bold text-black">Search</button></div><div id="homeMemberSearchResult" class="text-xs text-zinc-300"></div></div>
-</div>
-
 <div id="memberActivityTimeline" class="hidden bg-brandCard border border-brandGreen/20 rounded-xl p-3 space-y-3">
  <div class="flex justify-between items-center gap-2"><div><h3 class="text-sm font-bold text-white">Activity Timeline</h3><p class="text-[10px] text-zinc-500">Your latest account updates in one place</p></div><button onclick="loadUserNotifications()" class="text-[10px] text-brandGreen font-bold">Refresh</button></div>
  <div id="memberActivityTimelineList" class="space-y-2"><p class="text-[10px] text-zinc-500">Sign in to view your activity.</p></div>
@@ -1220,6 +1214,12 @@ Your referral bonus is processed by the Zulvix-KE server after a successful qual
 <!-- SUPPORT -->
 
 <div id="accountSupportSection" class="bg-brandCard border border-zinc-800 rounded-2xl p-4 space-y-3">
+<div id="homeMemberDirectory" class="bg-brandCard border border-brandGold/40 rounded-2xl p-4 space-y-3">
+ <p class="text-[10px] uppercase tracking-wider text-brandGold font-bold">Your Zulvix Member ID</p>
+ <div class="flex items-center gap-2"><strong id="homeMemberCode" class="min-w-0 flex-1 rounded-lg bg-zinc-900 p-3 text-brandGreen">ID loading…</strong><button type="button" onclick="copyMemberId()" class="rounded-lg bg-brandGold px-3 py-3 text-xs font-black text-black">Copy ID</button></div>
+ <div class="border-t border-zinc-800 pt-3 space-y-2"><label for="homeMemberSearchCode" class="text-xs font-bold">Find a member by ID</label><div class="flex gap-2"><input id="homeMemberSearchCode" placeholder="Enter Zulvix member ID" class="min-w-0 flex-1 rounded-lg bg-zinc-900 p-3 text-xs"><button type="button" onclick="searchHomeMemberById()" class="rounded-lg bg-brandGreen px-4 text-xs font-bold text-black">Search</button></div><div id="homeMemberSearchResult" class="text-xs text-zinc-300"></div></div>
+</div>
+
 <div class="rounded-xl border border-brandGreen/40 bg-brandGreen/10 p-3 space-y-2"><h4 class="text-xs font-bold text-brandGreen">Become a Zulvix-KE Agent</h4><p class="text-[10px] text-zinc-300">Any registered member can apply. Your account name and mobile number, together with your application note, will be sent to Admin Management for review. Agent activities begin only after approval.</p><button type="button" onclick="openMenuSection('profileAgentSection')" class="w-full rounded-lg bg-brandGreen py-2 text-xs font-bold text-black">Open Agent Application</button></div>
 
 <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
@@ -6374,7 +6374,7 @@ function updateUI(){
     appState.currentUser.phone||
     '+254'
    }`;
- const memberCode=document.getElementById('profileMemberCode');if(memberCode)memberCode.textContent=appState.currentUser.userCode||'ID unavailable';const homeMemberCode=document.getElementById('homeMemberCode');if(homeMemberCode)homeMemberCode.textContent=appState.currentUser.userCode||'ID unavailable';
+ const memberCode=document.getElementById('profileMemberCode');if(memberCode)memberCode.textContent=appState.currentUser.userCode||'ID unavailable';
 
 
  document
