@@ -2989,7 +2989,7 @@ async function handleRegister(){
  const emailOtp=(document.getElementById('regEmailOtp')?.value||'').trim();
  if(!name||!phone||!pass||!email||!emailOtp)return showToast('Registration Error','Fill in all fields and enter the email verification code.',false);
  if(pass.length<8)return showToast('Registration Error','Your password must contain at least 8 characters.',false);
- if(!/^\\d{6}$/.test(emailOtp))return showToast('Registration Error','Enter the six-digit code sent to your email.',false);
+ if(!/^\d{6}$/.test(emailOtp))return showToast('Registration Error','Enter the six-digit code sent to your email.',false);
  const adultConfirmed=document.getElementById('regAdultConfirm')?.checked===true;
  const acceptedTerms=document.getElementById('regTermsConfirm')?.checked===true;
  if(!adultConfirmed)return showToast('Registration Error','You must confirm that you are at least 18 years old.',false);
