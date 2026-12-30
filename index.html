@@ -1087,7 +1087,16 @@ Active Member • (+254)
 
 </div>
 
+<div class="bg-brandCard border border-brandGold/30 rounded-2xl p-4 space-y-3">
+<h4 class="text-xs font-bold text-brandGold">Your Zulvix Member ID</h4>
+<div class="flex gap-2"><strong id="profileMemberCode" class="flex-1 bg-zinc-900 p-3 text-brandGreen">ID loading</strong><button onclick="copyMemberId()" class="bg-brandGold text-black px-3 rounded">Copy</button></div>
+<div class="border-t border-zinc-800 pt-3"><h5 class="text-xs text-brandGreen">Find a member</h5><div class="flex gap-2"><input id="memberSearchCode" placeholder="ZK member ID" class="min-w-0 flex-1 bg-zinc-900 p-2 text-xs"><button onclick="searchMemberById()" class="bg-brandGreen text-black px-3 rounded">Search</button></div><div id="memberSearchResult" class="text-xs text-zinc-400"></div></div></div>
 <div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
+<h4 class="text-xs font-bold text-brandGreen">Zulvix-KE Agent Programme</h4><span id="agentStatusBadge" class="text-xs">Not applied</span>
+<p class="text-[10px] text-zinc-400">Approved agents submit three genuine member IDs for moderator approval. Once all three are approved, completing all six daily taps qualifies you for a 2% bonus on verified TAP ASSET earnings, credited once per East Africa calendar day.</p>
+<div id="agentApplicationArea"><textarea id="agentApplicationReason" placeholder="Why would you like to become an agent?" class="w-full bg-zinc-900 p-2 text-xs"></textarea><button onclick="submitAgentApplication()" class="w-full bg-brandGreen text-black font-bold p-2">Apply to Become an Agent</button></div>
+<div id="agentDashboardArea" class="hidden space-y-2"><p>Approved members: <b id="agentApprovedCount">0 / 3</b></p><input id="agentMemberId1" placeholder="First member ID" class="w-full bg-zinc-900 p-2 text-xs"><input id="agentMemberId2" placeholder="Second member ID" class="w-full bg-zinc-900 p-2 text-xs"><input id="agentMemberId3" placeholder="Third member ID" class="w-full bg-zinc-900 p-2 text-xs"><button onclick="submitAgentMemberIds()" class="w-full bg-brandGold text-black font-bold p-2">Submit Three IDs for Approval</button><div id="agentBatchHistory"></div><div id="agentRewardHistory"></div></div>
+<button onclick="loadAgentDashboard()" class="w-full bg-zinc-800 p-2 text-xs">Refresh Agent Status</button></div><div class="bg-brandCard border border-brandGreen/30 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold text-brandGreen"><i class="fa-solid fa-circle-check mr-1"></i>Member Verification</h4><span id="memberVerificationBadge" class="text-[9px] rounded-full px-2 py-1 bg-zinc-800 text-zinc-300">Not verified</span></div>
  <p class="text-[10px] text-zinc-400">Apply for the Zulvix-KE verified badge. Enter your full legal name and any helpful details. An administrator will review your request before approval.</p>
  <div id="memberVerificationStatus" class="text-[11px] text-zinc-300">Load your verification status to continue.</div>
@@ -1868,6 +1877,7 @@ Payouts
 Support
 </button>
 <button onclick="switchAdminTab('vouchers')" id="adm-tab-vouchers" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Daily Vouchers</button>
+<button onclick="switchAdminTab('agents')" id="adm-tab-agents" class="min-w-0 w-full px-1 py-2 rounded-lg text-xs">Agents</button>
 <button onclick="switchAdminTab('broadcast')" id="adm-tab-broadcast" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">
 Broadcast
 </button>
@@ -1912,6 +1922,7 @@ Broadcast
 </div>
 
 
+<div id="adm-section-agents" class="hidden space-y-3"><h4 class="text-xs font-bold text-brandGreen">Agent Programme Moderation</h4><button onclick="loadAdminAgents()" class="text-xs text-brandGreen">Refresh</button><h5 class="text-xs">Applications</h5><div id="adminAgentApplications"></div><h5 class="text-xs">Member ID submissions</h5><div id="adminAgentBatches"></div></div>
 <div id="adm-section-reports" class="hidden space-y-3">
  <div class="flex items-center justify-between gap-2"><div><h4 class="text-xs font-bold uppercase">Transaction Reports</h4><p class="text-[10px] text-zinc-400">Read-only summaries from the records currently loaded by the admin dashboard.</p></div><button onclick="loadAdminData(false);renderAdminReports()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
  <div id="adminReportSummary" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
@@ -2878,6 +2889,7 @@ function applyUser(u,loadAds=true){
  appState.currentUser={
   name:u.name||u.full_name||'',
   phone:u.phone||u.mobile||'',
+  userCode:u.user_code||u.userCode||'',
   referralCode:
    u.referralCode||
    u.referral_code||
@@ -3503,7 +3515,7 @@ function setTopMenuVisible(visible){const button=document.getElementById('topMen
 let memberActivityTimelineHideTimer=null;
 function openMenuSection(id){const target=document.getElementById(id);if(!target)return;const menuOnlySections=['memberActivityTimeline','achievementsSection','growthHubSection','aboutPolicies','weeklySpinSection'];menuOnlySections.forEach(sectionId=>{const section=document.getElementById(sectionId);if(section)section.classList.add('hidden');});if(memberActivityTimelineHideTimer){window.clearTimeout(memberActivityTimelineHideTimer);memberActivityTimelineHideTimer=null;}if(menuOnlySections.includes(id))target.classList.remove('hidden');if(id==='accountSupportSection')switchTab('profile');else if(id==='loanCenterSection')switchTab('loans');else if(['memberActivityTimeline','achievementsSection','growthHubSection','weeklySpinSection'].includes(id))switchTab('dashboard');const panel=document.getElementById('topMenuPanel');if(panel)panel.classList.add('hidden');const button=document.getElementById('topMenuButton');if(button)button.setAttribute('aria-expanded','false');window.setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),80);if(id==='weeklySpinSection')loadWeeklySpinState();if(id==='memberActivityTimeline'){memberActivityTimelineHideTimer=window.setTimeout(()=>{target.classList.add('hidden');memberActivityTimelineHideTimer=null;},15000);}}
 function switchTab(id){
-if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();loadMySecurityEvents();}
+if(id==='profile'&&appState.isLoggedIn){updateDataExportStatus();loadMyMemberVerification();loadMyProfilePhoto();loadMySecurityEvents();loadAgentDashboard();}
 if(id==='dashboard'&&appState.isLoggedIn){loadGrowthSavingsGoals();loadMyReferrals();}
 if(id==='loans'&&appState.isLoggedIn)loadMyLoans();
 if(id==='wallet'&&appState.isLoggedIn){loadWalletLoanHistory();loadVerifiedMilestoneProgress();}
@@ -4898,7 +4910,7 @@ async function revokeMemberVerification(id){
 }
 
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers','reports'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers','reports','agents'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -4929,6 +4941,7 @@ function switchAdminTab(tab){
  if(tab==='health') loadAdminSystemHealth();
  if(tab==='vouchers') loadAdminVouchers();
  if(tab==='reports') renderAdminReports();
+ if(tab==='agents') loadAdminAgents();
 }
 
 
@@ -6310,6 +6323,7 @@ function updateUI(){
     appState.currentUser.phone||
     '+254'
    }`;
+ const memberCode=document.getElementById('profileMemberCode');if(memberCode)memberCode.textContent=appState.currentUser.userCode||'ID unavailable';
 
 
  document
@@ -6617,6 +6631,15 @@ nav.fixed.bottom-0{backdrop-filter:blur(18px);background:rgba(10,19,14,.96);bord
  if(!standalone&&!recentlyDismissed)window.setTimeout(show,2500);
 })();
 loadLiveSponsorAds();
+
+async function copyMemberId(){const code=appState.currentUser?.userCode||'';if(!code)return showToast('Member ID','ID unavailable.',false);try{await navigator.clipboard.writeText(code);showToast('Copied','Member ID copied.');}catch(e){window.prompt('Copy your member ID',code);}}
+async function searchMemberById(){const code=(document.getElementById('memberSearchCode')?.value||'').trim().toUpperCase();const host=document.getElementById('memberSearchResult');host.textContent='Searching…';try{const d=await api('/api/members/search?code='+encodeURIComponent(code));host.innerHTML='<b>'+esc(d.member.name)+'</b><p>'+esc(d.member.userIdCode)+'</p>';}catch(e){host.textContent=e.message;}}
+async function submitAgentApplication(){try{const reason=document.getElementById('agentApplicationReason').value;const d=await api('/api/agents/apply',{method:'POST',body:JSON.stringify({reason})});showToast('Application submitted',d.message);await loadAgentDashboard();}catch(e){showToast('Agent application',e.message,false);}}
+async function submitAgentMemberIds(){const codes=[1,2,3].map(i=>document.getElementById('agentMemberId'+i).value.trim().toUpperCase());try{const d=await api('/api/agents/referral-batches',{method:'POST',body:JSON.stringify({codes})});showToast('IDs submitted',d.message);await loadAgentDashboard();}catch(e){showToast('ID submission',e.message,false);}}
+async function loadAgentDashboard(){if(!appState.isLoggedIn)return;try{const d=await api('/api/agents/me'),status=d.application?.status||'not_applied';const badge=document.getElementById('agentStatusBadge');if(badge)badge.textContent=status;document.getElementById('agentApplicationArea').classList.toggle('hidden',status!=='not_applied'&&status!=='rejected');document.getElementById('agentDashboardArea').classList.toggle('hidden',status!=='approved');document.getElementById('agentApprovedCount').textContent=Math.min(3,d.approvedReferralCount||0)+' / 3';document.getElementById('agentBatchHistory').innerHTML=(d.batches||[]).map(x=>'<p>'+esc((x.member_codes||[]).join(', '))+' · '+esc(x.status)+'</p>').join('')||'No submissions yet.';document.getElementById('agentRewardHistory').innerHTML=(d.rewards||[]).map(x=>'<p>'+esc(x.task_date)+' · + KSh '+Number(x.bonus_amount).toLocaleString()+'</p>').join('')||'No bonuses yet.';}catch(e){console.warn(e);}}
+async function loadAdminAgents(){const a=document.getElementById('adminAgentApplications'),b=document.getElementById('adminAgentBatches');if(!a||!b)return;try{const d=await api('/api/admin/agents');a.innerHTML=(d.applications||[]).map(x=>'<div>'+esc(x.user?.name||'Member')+' · '+esc(x.status)+' '+(x.status==='pending'?'<button onclick="reviewAgentApplication(\''+x.id+'\',\'approved\')">Approve</button> <button onclick="reviewAgentApplication(\''+x.id+'\',\'rejected\')">Reject</button>':'')+'</div>').join('')||'No applications.';b.innerHTML=(d.batches||[]).map(x=>'<div>'+esc(x.user?.name||'Agent')+' · '+esc((x.member_codes||[]).join(', '))+' · '+esc(x.status)+(x.status==='pending'?'<button onclick="reviewAgentBatch(\''+x.id+'\',\'approved\')">Approve IDs</button> <button onclick="reviewAgentBatch(\''+x.id+'\',\'rejected\')">Reject IDs</button>':'')+'</div>').join('')||'No submissions.';}catch(e){a.textContent=e.message;b.textContent=e.message;}}
+async function reviewAgentApplication(id,decision){try{await api('/api/admin/agents/applications/'+id,{method:'PATCH',body:JSON.stringify({decision,note:''})});await loadAdminAgents();}catch(e){showToast('Review failed',e.message,false);}}
+async function reviewAgentBatch(id,decision){try{await api('/api/admin/agents/referral-batches/'+id,{method:'PATCH',body:JSON.stringify({decision,note:''})});await loadAdminAgents();}catch(e){showToast('Review failed',e.message,false);}}
 </script>
 
 </body>
