@@ -456,7 +456,7 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-s
  </label>
  <label class="flex items-start gap-2 text-[11px] text-zinc-300">
   <input id="regTermsConfirm" type="checkbox" class="mt-0.5 accent-emerald-400">
-  <span>I have read and agree to the <a href="#legal-terms" onclick="openMenuSection('aboutPolicies');document.getElementById('legal-terms').open=true" class="text-brandGold underline">Terms & Conditions</a> and <a href="#legal-privacy" onclick="openMenuSection('aboutPolicies');document.getElementById('legal-privacy').open=true" class="text-brandGold underline">Privacy Policy</a>.</span>
+  <span>I have read and agree to the <a href="#legal-terms" onclick="openRegistrationLegal('legal-terms');return false;" class="text-brandGold underline">Terms & Conditions</a> and <a href="#legal-privacy" onclick="openRegistrationLegal('legal-privacy');return false;" class="text-brandGold underline">Privacy Policy</a>.</span>
  </label>
 </div>
 
@@ -3725,6 +3725,15 @@ const robotHelpTopics=[
  {id:'milestones',title:'Withdrawal milestone programme',keywords:'eight levels milestone withdrawal verified earnings target KES 500 4500 10000 20000 35000 50000 75000 100000',answer:'Zulvix-KE has approved an eight-level withdrawal milestone plan. The planned verified-earnings targets and unlock amounts are: Level 1 KES 500 → KES 100; Level 2 KES 4,500 → KES 500; Level 3 KES 10,000 → KES 800; Level 4 KES 20,000 → KES 1,500; Level 5 KES 35,000 → KES 2,500; Level 6 KES 50,000 → KES 4,000; Level 7 KES 75,000 → KES 6,000; Level 8 KES 100,000 → KES 8,000. Each repeat unlock is intended to require additional qualifying verified earnings. This programme is not yet active in the withdrawal system; do not treat these planned amounts as currently available until the platform announces activation.'}
 
 ];
+function openRegistrationLegal(sectionId){
+ const section=document.getElementById('aboutPolicies');
+ const policy=document.getElementById(sectionId);
+ if(!section||!policy)return;
+ section.classList.remove('hidden');
+ document.querySelectorAll('#aboutPolicies details').forEach(item=>{item.open=item.id===sectionId;});
+ policy.open=true;
+ setTimeout(()=>{policy.scrollIntoView({behavior:'smooth',block:'center'});},80);
+}
 function searchRobotHelp(){
  const input=document.getElementById('robotHelpSearch'),host=document.getElementById('robotHelpResults');
  if(!input||!host)return;
