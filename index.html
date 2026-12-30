@@ -428,7 +428,12 @@ class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-s
 <div>
 <label class="text-xs text-zinc-400 block mb-1">Email Address (optional)</label>
 <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brandGold">
-<p class="text-[10px] text-zinc-500 mt-1">Add an email for Zulvix account updates and announcements.</p>
+<p class="text-[10px] text-zinc-500 mt-1">A six-digit verification code will be sent here before your account is created.</p>
+</div>
+<div class="space-y-2">
+ <button type="button" onclick="sendRegistrationOtp()" class="w-full rounded-lg border border-brandGreen/50 bg-brandGreen/10 text-brandGreen font-bold py-2 text-xs">Send Email Verification Code</button>
+ <input type="text" id="regEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit email OTP" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white tracking-[.35em] text-center">
+ <p id="regEmailOtpStatus" class="text-[10px] text-zinc-500">Verify your email to complete registration.</p>
 </div>
 <div>
 <label class="text-xs text-zinc-400 block mb-1">
@@ -2963,34 +2968,43 @@ function toggleAuthMode(mode){
    REGISTER
 ========================================================= */
 
-async function handleRegister(){
+async function sendRegistrationOtp(){
+ const name=document.getElementById('regFullName').value.trim();
+ const phone=document.getElementById('regPhone').value.trim();
+ const email=(document.getElementById('regEmail')?.value||'').trim();
+ const status=document.getElementById('regEmailOtpStatus');
+ if(!name||!phone||!email){showToast('Email verification','Enter your name, mobile number and email first.',false);return;}
+ try{
+  const result=await api('/api/auth/register/send-otp',{method:'POST',body:JSON.stringify({name,phone,email})});
+  if(status)status.textContent=result.message||'Verification code sent. Check your inbox and spam folder.';
+  showToast('Verification code sent','Check your email inbox and spam folder.');
+ }catch(e){if(status)status.textContent=e.message||'Could not send the code.';showToast('Email verification',e.message||'Could not send code.',false);}
+}
 
+async function handleRegister(){
  const name=document.getElementById('regFullName').value.trim();
  const phone=document.getElementById('regPhone').value.trim();
  const pass=document.getElementById('regPassword').value;
  const email=(document.getElementById('regEmail')?.value||'').trim();
-
- if(!name||!phone||!pass)return showToast('Registration Error','Please fill in all required fields.',false);
+ const emailOtp=(document.getElementById('regEmailOtp')?.value||'').trim();
+ if(!name||!phone||!pass||!email||!emailOtp)return showToast('Registration Error','Fill in all fields and enter the email verification code.',false);
  if(pass.length<8)return showToast('Registration Error','Your password must contain at least 8 characters.',false);
+ if(!/^\\d{6}$/.test(emailOtp))return showToast('Registration Error','Enter the six-digit code sent to your email.',false);
  const adultConfirmed=document.getElementById('regAdultConfirm')?.checked===true;
  const acceptedTerms=document.getElementById('regTermsConfirm')?.checked===true;
  if(!adultConfirmed)return showToast('Registration Error','You must confirm that you are at least 18 years old.',false);
  if(!acceptedTerms)return showToast('Registration Error','Please read and accept the Terms & Conditions and Privacy Policy.',false);
-
  try{
   const referralCode=getIncomingReferralCode();
-  const payload={name,phone,password:pass,email,adultConfirmed,acceptedTerms,termsVersion:'zulvix-terms-2026-12-29'};
+  const payload={name,phone,password:pass,email,emailOtp,adultConfirmed,acceptedTerms,termsVersion:'zulvix-terms-2026-12-29'};
   if(referralCode){payload.referralCode=referralCode;payload.referral_code=referralCode;}
   const result=await api('/api/auth/register',{method:'POST',body:JSON.stringify(payload)});
   localStorage.setItem(USER_TOKEN_KEY,result.token);
   applyUser(result.user);
   await loadUserNotifications();
   showToast('Registration successful',`Welcome, ${result.user.name}. KSh 100 welcome bonus has been added to your account.`);
- }catch(e){
-  showToast('Registration not completed',e.message||'Please try again.',false);
- }
+ }catch(e){showToast('Registration not completed',e.message||'Please try again.',false);}
 }
-
 
 /* =========================================================
    LOGIN
