@@ -6871,10 +6871,11 @@ async function sendZulvixChatMessage(e){e.preventDefault();const input=document.
 async function shareZulvixInvite(){try{if(!zulvixChatInviteUrl){const d=await api('/api/chat/invite',{method:'POST',body:JSON.stringify({})});zulvixChatInviteUrl=d.url;}if(navigator.share){await navigator.share({title:'Join Zulvix Chat Group',text:'Join our Zulvix-KE community chat:',url:zulvixChatInviteUrl});}else{await navigator.clipboard.writeText(zulvixChatInviteUrl);showToast('Invite link copied','Share it through WhatsApp or any app.');}}catch(e){if(e.name!=='AbortError')showToast('Invite link',e.message,false);}}
 function showZulvixChatRules(){alert('Zulvix Chat Group Rules\n\nBe respectful. No harassment, threats, spam, scams, impersonation or unlawful content. Follow administrator instructions. Serious or repeated violations may lead to temporary messaging restrictions or removal.');}
 
+// Keep checking for incoming calls on every signed-in Zulvix screen, not only inside Chat.
+if(!zulvixIncomingPoll)zulvixIncomingPoll=setInterval(checkZulvixIncomingCalls,2500);
+
 </script>
 
 </body>
 </html>
 
-// Check for incoming calls on every Zulvix screen while the signed-in page is open.
-if(!zulvixIncomingPoll)zulvixIncomingPoll=setInterval(checkZulvixIncomingCalls,2500);
