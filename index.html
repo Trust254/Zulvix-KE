@@ -567,10 +567,25 @@ class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-2.5 py-1.5 rounded-lg text
   <button onclick="openZulvixCallPicker('video')" aria-label="Video call" title="Video call" class="w-9 h-9 text-white"><i class="fa-solid fa-video text-lg"></i></button>
   <button onclick="openZulvixCallPicker('voice')" aria-label="Voice call" title="Voice call" class="w-9 h-9 text-white"><i class="fa-solid fa-phone text-lg"></i></button>
   <button onclick="toggleZulvixChatMenu()" aria-label="More options" title="More options" class="w-8 h-9 text-white"><i class="fa-solid fa-ellipsis-vertical text-lg"></i></button>
-  <div id="zulvixChatMenu" class="hidden absolute right-3 top-14 z-30 w-48 rounded-xl border border-emerald-800 bg-[#102017] p-2 shadow-xl text-sm">
-   <button onclick="shareZulvixInvite();toggleZulvixChatMenu()" class="w-full text-left px-3 py-2"> <i class="fa-solid fa-user-plus mr-2"></i>Invite members</button>
-   <button onclick="showZulvixChatRules();toggleZulvixChatMenu()" class="w-full text-left px-3 py-2"><i class="fa-solid fa-shield mr-2"></i>Group rules</button>
-   <button id="zulvixChatManageButton" onclick="openChatModeration();toggleZulvixChatMenu()" class="hidden w-full text-left px-3 py-2 text-emerald-300"><i class="fa-solid fa-user-gear mr-2"></i>Manage group</button>
+  <div id="zulvixChatMenu" class="hidden absolute right-3 top-14 z-30 w-64 max-h-[78vh] overflow-y-auto rounded-xl border border-zinc-700 bg-[#15191b] shadow-2xl text-sm">
+   <button onclick="zulvixChatNewGroup();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-solid fa-users mr-3 w-4"></i>New group</button>
+   <button onclick="zulvixChatViewContact();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-regular fa-user mr-3 w-4"></i>View contact / members</button>
+   <button onclick="zulvixChatSearch();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-solid fa-magnifying-glass mr-3 w-4"></i>Search</button>
+   <button onclick="zulvixChatShowMedia();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-regular fa-images mr-3 w-4"></i>Media, links and docs</button>
+   <button onclick="zulvixChatToggleMute();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-regular fa-bell-slash mr-3 w-4"></i><span id="zulvixMuteLabel">Mute notifications</span></button>
+   <button onclick="zulvixChatToggleDisappearing();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-regular fa-clock mr-3 w-4"></i><span id="zulvixDisappearLabel">Disappearing messages: Off</span></button>
+   <button onclick="zulvixChatChangeTheme();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-solid fa-palette mr-3 w-4"></i>Chat theme</button>
+   <div class="border-t border-zinc-700 my-1"></div>
+   <button onclick="document.getElementById('zulvixChatMoreMenu').classList.toggle('hidden')" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-solid fa-ellipsis mr-3 w-4"></i>More <i class="fa-solid fa-chevron-right float-right mt-1"></i></button>
+   <div id="zulvixChatMoreMenu" class="hidden border-t border-zinc-700 bg-black/20">
+    <button onclick="zulvixChatReport();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5">Report group</button>
+    <button onclick="zulvixChatBlock();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5">Block group</button>
+    <button onclick="zulvixChatClearLocal();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5">Clear chat on this device</button>
+    <button onclick="zulvixChatExport();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5">Export chat</button>
+    <button onclick="zulvixChatAddShortcut();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5">Add shortcut</button>
+   </div>
+   <button onclick="shareZulvixInvite();toggleZulvixChatMenu()" class="w-full text-left px-4 py-3 hover:bg-white/5"><i class="fa-solid fa-user-plus mr-3 w-4"></i>Invite members</button>
+   <button id="zulvixChatManageButton" onclick="openChatModeration();toggleZulvixChatMenu()" class="hidden w-full text-left px-4 py-3 text-emerald-300 hover:bg-white/5"><i class="fa-solid fa-user-gear mr-3 w-4"></i>Manage group</button>
   </div>
  </header>
  <section id="zulvixChatModerationPanel" class="hidden max-h-[42vh] overflow-y-auto border-b border-emerald-900 bg-[#0a1710] p-3 space-y-2">
@@ -6954,6 +6969,19 @@ async function openChatModeration(){if(!['admin','moderator'].includes(zulvixCha
 function closeChatModeration(){document.getElementById('zulvixChatModerationPanel')?.classList.add('hidden');}
 async function chatRemoveMember(id,name){if(!confirm('Remove '+name+' from Zulvix Chat Group?'))return;try{const d=await api('/api/chat/moderation/members/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status:'removed'})});showToast('Member removed',d.message||'Member removed from the group.');await openChatModeration();}catch(e){showToast('Could not remove member',e.message,false);}}
 let zulvixVoiceRecorder=null,zulvixVoiceChunks=[],zulvixVoiceStream=null,zulvixVoiceCancelled=false;
+const zulvixChatPrefs={};
+function zulvixChatSearch(){const q=prompt('Search messages in this chat:');if(q===null)return;const term=q.trim().toLowerCase();document.querySelectorAll('#zulvixChatMessages > *').forEach(el=>{el.style.display=!term||el.textContent.toLowerCase().includes(term)?'':'none';});document.getElementById('zulvixChatStatus').textContent=term?'Showing messages matching: '+q:'Search cleared';}
+function zulvixChatShowMedia(){const q=prompt('Show which items? Type image, video, audio, or link.');if(!q)return;const term=q.trim().toLowerCase();document.querySelectorAll('#zulvixChatMessages > *').forEach(el=>{const t=el.textContent.toLowerCase(),hasMedia=!!el.querySelector('img,video,audio'),match=term==='image'?!!el.querySelector('img'):term==='video'?!!el.querySelector('video'):term==='audio'?!!el.querySelector('audio'):term==='link'?!!el.querySelector('a[href]'):false;el.style.display=match||(!hasMedia&&term==='link'&&t.includes('http'))?'':'none';});document.getElementById('zulvixChatStatus').textContent='Filtered chat items: '+term;}
+function zulvixChatViewContact(){const panel=document.getElementById('zulvixChatModerationPanel');panel.classList.remove('hidden');openChatModeration();}
+function zulvixChatToggleMute(){const key='zulvix_chat_muted_'+(appState.currentUser?.id||'device');zulvixChatPrefs.muted=!zulvixChatPrefs.muted;localStorage.setItem(key,String(zulvixChatPrefs.muted));document.getElementById('zulvixMuteLabel').textContent=zulvixChatPrefs.muted?'Unmute notifications':'Mute notifications';document.getElementById('zulvixChatStatus').textContent=zulvixChatPrefs.muted?'Chat notifications muted on this device.':'Chat notifications unmuted.';}
+function zulvixChatToggleDisappearing(){zulvixChatPrefs.disappearing=!zulvixChatPrefs.disappearing;document.getElementById('zulvixDisappearLabel').textContent='Disappearing messages: '+(zulvixChatPrefs.disappearing?'On':'Off');showToast('Disappearing messages',zulvixChatPrefs.disappearing?'Enabled for this device preview only. Server-wide expiry is not configured.':'Turned off.',true);}
+function zulvixChatChangeTheme(){const el=document.getElementById('zulvixChatMessages');zulvixChatPrefs.theme=(zulvixChatPrefs.theme||0)+1;const themes=['radial-gradient(ellipse at top,#10251a,#07110c 65%)','linear-gradient(145deg,#172554,#111827)','linear-gradient(145deg,#3f1d2e,#171923)','linear-gradient(145deg,#292524,#0c0a09)'];el.style.background=themes[zulvixChatPrefs.theme%themes.length];}
+function zulvixChatExport(){const lines=[...document.querySelectorAll('#zulvixChatMessages > *')].map(x=>x.innerText).filter(Boolean);const blob=new Blob([lines.join('\\n\\n')],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zulvix-chat-export.txt';a.click();URL.revokeObjectURL(url);}
+function zulvixChatClearLocal(){if(!confirm('Hide the currently loaded messages on this device? This does not delete messages for other members.'))return;document.getElementById('zulvixChatMessages').innerHTML='<p class="text-center text-xs text-zinc-500 py-8">Messages hidden until chat refresh.</p>'; }
+function zulvixChatReport(){showToast('Report group','Use Manage group to report a specific member or contact an administrator.',true);}
+function zulvixChatBlock(){if(confirm('Block this group on this device? You can unblock it later in settings.')){localStorage.setItem('zulvix_group_blocked','true');showToast('Group blocked locally','This does not block individual members for everyone.',true);}}
+function zulvixChatAddShortcut(){if(navigator.share){navigator.share({title:'Zulvix-KE Chat',url:location.href}).catch(()=>{});}else showToast('Add shortcut','Use your browser menu and choose Add to Home screen.',true);}
+function zulvixChatNewGroup(){showToast('New group','Group creation is managed from the community group controls.',true);}
 function toggleZulvixChatMenu(){document.getElementById('zulvixChatMenu')?.classList.toggle('hidden');}
 function toggleZulvixStickerTray(){document.getElementById('zulvixStickerTray')?.classList.toggle('hidden');}
 function insertZulvixSticker(value){const input=document.getElementById('zulvixChatInput');input.value+=(input.value?' ':'')+value;input.focus();}
