@@ -1935,6 +1935,7 @@ Broadcast
 <button onclick="switchAdminTab('recovery')" id="adm-tab-recovery" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Recovery</button><a href="./loan-admin.html" id="adm-tab-loans" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words bg-emerald-500/15 text-brandGreen grid place-items-center">Loan Management ↗</a>
 <button onclick="switchAdminTab('audit')" id="adm-tab-audit" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Audit</button>
 <button onclick="switchAdminTab('security')" id="adm-tab-security" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Security</button>
+<button onclick="switchAdminTab('chat')" id="adm-tab-chat" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words text-emerald-300">Group Chat</button>
 <button onclick="switchAdminTab('health')" id="adm-tab-health" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">System Health</button>
 <button onclick="switchAdminTab('reports')" id="adm-tab-reports" class="min-w-0 w-full px-1 py-2 leading-tight rounded-lg whitespace-normal break-words">Reports</button>
 </div>
@@ -2064,6 +2065,11 @@ class="space-y-2 max-h-60 overflow-y-auto">
  <div id="adminSecuritySummary" class="grid grid-cols-2 gap-2"></div>
  <div id="adminSecurityEventsList" class="space-y-2 max-h-[55vh] overflow-y-auto"><p class="text-xs text-zinc-500">Open Security to load recent suspicious sign-in activity.</p></div>
  <p id="adminSecurityCheckedAt" class="text-[9px] text-zinc-500"></p>
+</div>
+<div id="adm-section-chat" class="hidden space-y-3">
+ <div class="flex items-center justify-between gap-2"><div><h4 class="text-xs font-bold uppercase text-brandGreen">Zulvix Group Chat Control</h4><p class="text-[10px] text-zinc-400">Review group messages, remove any message for everyone, and remove members.</p></div><button onclick="loadAdminGroupChat()" class="text-[10px] font-bold text-brandGreen">Refresh</button></div>
+ <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2"><b class="text-xs">Group members</b><div id="adminGroupChatMembers" class="space-y-2 max-h-64 overflow-y-auto"><p class="text-[10px] text-zinc-500">Select Group Chat to load members.</p></div></div>
+ <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2"><b class="text-xs">Group messages</b><p class="text-[10px] text-zinc-500">Deleted messages are removed for all group members. This action cannot be undone.</p><div id="adminGroupChatMessages" class="space-y-2 max-h-96 overflow-y-auto"><p class="text-[10px] text-zinc-500">Select Group Chat to load messages.</p></div></div>
 </div>
 <div id="adm-section-health" class="hidden space-y-3">
  <div class="flex items-center justify-between gap-2"><h4 class="text-xs font-bold uppercase text-brandGreen">System Health Centre</h4><button onclick="loadAdminSystemHealth()" class="text-[10px] text-brandGreen font-bold">Run Check</button></div>
@@ -5055,8 +5061,51 @@ async function revokeMemberVerification(id){
  }catch(e){showToast('Revoke failed',e.message||'Could not revoke verification.',false);}
 }
 
+async function loadAdminGroupChat(){
+ const membersHost=document.getElementById('adminGroupChatMembers'),messagesHost=document.getElementById('adminGroupChatMessages');
+ if(!membersHost||!messagesHost)return;
+ membersHost.textContent='Loading group members…';messagesHost.textContent='Loading group messages…';
+ try{
+  const [membersData,messagesData]=await Promise.all([api('/api/admin/chat/members'),api('/api/admin/chat/messages')]);
+  membersHost.innerHTML='';
+  (membersData.members||[]).forEach(m=>{
+   const row=document.createElement('div');row.className='flex items-center gap-2 rounded-lg border border-zinc-800 p-2';
+   const info=document.createElement('div');info.className='min-w-0 flex-1';
+   const name=document.createElement('b');name.className='block text-xs';name.textContent=m.users?.name||'Member';
+   const meta=document.createElement('p');meta.className='text-[10px] text-zinc-400';meta.textContent=(m.role||'member')+' · '+(m.status||'unknown')+(m.users?.mobile?' · '+m.users.mobile:'');
+   info.append(name,meta);row.append(info);
+   if(m.status==='active'){const remove=document.createElement('button');remove.className='rounded-lg bg-red-900/60 px-3 py-2 text-[10px] font-bold text-red-200';remove.textContent='Remove';remove.onclick=()=>adminRemoveGroupMember(m.user_id,m.users?.name||'this member');row.append(remove);}
+   membersHost.append(row);
+  });
+  if(!membersHost.children.length)membersHost.textContent='No group members found.';
+  messagesHost.innerHTML='';
+  (messagesData.messages||[]).forEach(m=>{
+   const row=document.createElement('div');row.className='rounded-lg border border-zinc-800 p-2 space-y-1';
+   const head=document.createElement('div');head.className='flex items-center justify-between gap-2';
+   const who=document.createElement('b');who.className='text-[10px] text-emerald-300';who.textContent=m.sender_name||'Member';
+   const when=document.createElement('small');when.className='text-[9px] text-zinc-500';when.textContent=m.created_at?new Date(m.created_at).toLocaleString():'';
+   head.append(who,when);
+   const body=document.createElement('p');body.className='text-xs whitespace-pre-wrap break-words';body.textContent=m.deleted_at?'[Deleted message]':m.body||'';
+   row.append(head,body);
+   if(!m.deleted_at){const del=document.createElement('button');del.className='rounded-lg bg-red-900/60 px-3 py-2 text-[10px] font-bold text-red-200';del.textContent='Delete for everyone';del.onclick=()=>adminDeleteGroupMessage(m.id);row.append(del);}
+   messagesHost.append(row);
+  });
+  if(!messagesHost.children.length)messagesHost.textContent='No group messages found.';
+ }catch(e){membersHost.textContent='Could not load members: '+e.message;messagesHost.textContent='Could not load messages: '+e.message;}
+}
+async function adminRemoveGroupMember(id,name){
+ if(!confirm('Remove '+name+' from Zulvix Chat Group? They will lose access to the group.'))return;
+ try{await api('/api/admin/chat/members/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status:'removed'})});showToast('Group member removed',name+' has been removed from the group.');await loadAdminGroupChat();}
+ catch(e){showToast('Could not remove member',e.message,false);}
+}
+async function adminDeleteGroupMessage(id){
+ if(!confirm('Delete this group message for EVERYONE? This cannot be undone.'))return;
+ try{await api('/api/admin/chat/messages/'+encodeURIComponent(id),{method:'DELETE'});showToast('Group message deleted','The message was removed for all group members.');await loadAdminGroupChat();}
+ catch(e){showToast('Could not delete message',e.message,false);}
+}
+
 function switchAdminTab(tab){
- const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers','reports','agents'];
+ const tabs=['users','levels','deposits','withdrawals','complaints','broadcast','verification','recovery','loans','audit','security','health','vouchers','reports','agents','chat'];
 
  tabs.forEach(t=>{
   const section=document.getElementById('adm-section-'+t);
@@ -5088,6 +5137,7 @@ function switchAdminTab(tab){
  if(tab==='vouchers') loadAdminVouchers();
  if(tab==='reports') renderAdminReports();
  if(tab==='agents') loadAdminAgents();
+ if(tab==='chat') loadAdminGroupChat();
 }
 
 
@@ -6683,9 +6733,35 @@ window.addEventListener(
 
 
 function scheduleZulvixFirstRunPermissions(){if(!appState.isLoggedIn)return;const key='zulvix_permission_onboarding_v1_'+String(appState.currentUser?.id||appState.currentUser?.phone||'device');if(localStorage.getItem(key))return;localStorage.setItem(key,'shown');window.setTimeout(()=>{if(appState.isLoggedIn)openZulvixPermissionCentre();},900);}
-function openZulvixPermissionCentre(){document.getElementById('zulvixPermissionCentre')?.classList.remove('hidden');}
+function openZulvixPermissionCentre(){document.getElementById('zulvixPermissionCentre')?.classList.remove('hidden');refreshZulvixMediaPermissionStatus();}
 function closeZulvixPermissionCentre(){document.getElementById('zulvixPermissionCentre')?.classList.add('hidden');}
-async function requestZulvixMediaPermissions(){const btn=document.getElementById('zulvixMediaPermissionBtn'),status=document.getElementById('zulvixMediaPermissionStatus');if(!navigator.mediaDevices?.getUserMedia){if(status)status.textContent='Calls need HTTPS and a supported browser.';return;}if(btn){btn.disabled=true;btn.textContent='Checking device…';}let audioOk=false,videoOk=false;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioOk=true;stream.getTracks().forEach(t=>t.stop());}catch(e){if(status)status.textContent='Microphone: '+(e.name==='NotAllowedError'?'permission denied; enable it in browser site settings.':e.name==='NotReadableError'?'busy in another app.':e.message||'unavailable');}try{const stream=await navigator.mediaDevices.getUserMedia({video:true});videoOk=true;stream.getTracks().forEach(t=>t.stop());}catch(e){if(status)status.textContent+=(status.textContent?' · ':'')+'Camera: '+(e.name==='NotAllowedError'?'permission denied; enable it in browser site settings.':e.name==='NotFoundError'?'not found.':e.name==='NotReadableError'?'busy in another app.':e.message||'unavailable');}if(audioOk||videoOk){if(status)status.textContent='Microphone: '+(audioOk?'allowed':'not allowed')+' · Camera: '+(videoOk?'allowed':'not allowed')+'. Devices are not recording.';}if(btn){btn.disabled=false;btn.textContent=audioOk&&videoOk?'Permissions granted':'Review / retry permissions';}}
+async function requestZulvixSingleMediaPermission(kind){
+ const isMic=kind==='microphone',key=isMic?'audio':'video';
+ const btn=document.getElementById(isMic?'zulvixMicPermissionBtn':'zulvixCameraPermissionBtn');
+ const status=document.getElementById(isMic?'zulvixMicPermissionStatus':'zulvixCameraPermissionStatus');
+ if(!navigator.mediaDevices?.getUserMedia){if(status)status.textContent='Unavailable: open Zulvix over HTTPS in a supported browser.';return;}
+ if(btn){btn.disabled=true;btn.textContent='Waiting for phone permission…';}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia(isMic?{audio:true}:{video:true});
+  stream.getTracks().forEach(track=>track.stop());
+  if(status)status.textContent='Allowed ✓ '+(isMic?'Microphone':'Camera')+' is ready for calls.';
+  if(btn){btn.textContent='Permission granted ✓';btn.classList.add('opacity-70');}
+ }catch(e){
+  const reason=e.name==='NotAllowedError'?'Blocked or denied. Open Chrome site settings for Zulvix and allow '+(isMic?'Microphone':'Camera')+'.':e.name==='NotFoundError'?'No compatible '+(isMic?'microphone':'camera')+' was found.':e.name==='NotReadableError'?'The device is busy in another app. Close apps using the '+(isMic?'microphone':'camera')+' and retry.':e.message||'Permission could not be granted.';
+  if(status)status.textContent=reason;
+  if(btn)btn.textContent='Try '+(isMic?'microphone':'camera')+' permission again';
+ }
+ finally{if(btn)btn.disabled=false;}
+}
+async function requestZulvixMediaPermissions(){await requestZulvixSingleMediaPermission('microphone');await requestZulvixSingleMediaPermission('camera');}
+async function refreshZulvixMediaPermissionStatus(){
+ for(const kind of ['microphone','camera']){
+  const status=document.getElementById(kind==='microphone'?'zulvixMicPermissionStatus':'zulvixCameraPermissionStatus');
+  const btn=document.getElementById(kind==='microphone'?'zulvixMicPermissionBtn':'zulvixCameraPermissionBtn');
+  try{const p=await navigator.permissions?.query({name:kind==='microphone'?'microphone':'camera'});if(p){if(status)status.textContent='Current browser status: '+p.state+'.';if(btn&&p.state==='granted')btn.textContent='Permission granted ✓';}}
+  catch(e){if(status)status.textContent='Tap Allow to ask your browser for access.';}
+ }
+}
 async function requestZulvixPersistentStorage(){const status=document.getElementById('zulvixStoragePermissionStatus');try{if(!navigator.storage?.persist){if(status)status.textContent='Persistent storage is not supported by this browser.';return;}const granted=await navigator.storage.persist();if(status)status.textContent=granted?'Persistent storage enabled.':'The browser did not grant persistent storage; Zulvix will continue normally.';}catch(e){if(status)status.textContent=e.message||'Storage request unavailable.';}}
 
 </script>
@@ -6860,7 +6936,8 @@ if(!zulvixIncomingPoll)zulvixIncomingPoll=setInterval(checkZulvixIncomingCalls,2
 <div id="zulvixPermissionCentre" class="hidden fixed inset-0 z-[115] bg-black/75 p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="zulvixPermissionTitle">
  <div class="w-full max-w-md rounded-2xl border border-brandGreen/40 bg-brandCard p-5 shadow-2xl space-y-4">
   <div class="flex items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-widest text-brandGreen font-bold">Zulvix-KE setup</p><h2 id="zulvixPermissionTitle" class="text-lg font-extrabold text-white">Enable your device features</h2><p class="text-xs text-zinc-400 mt-1">Choose what Zulvix may use. Your phone or browser will ask before granting access.</p></div><button type="button" onclick="closeZulvixPermissionCentre()" aria-label="Close permissions" class="text-zinc-400 text-xl">×</button></div>
-  <div class="rounded-xl bg-zinc-900 p-3 space-y-1"><p class="text-sm font-bold text-white"><i class="fa-solid fa-microphone mr-2 text-brandGreen"></i>Microphone and camera</p><p class="text-[11px] text-zinc-400">Needed for voice and video calls. They are not used until you start a call.</p><button type="button" id="zulvixMediaPermissionBtn" onclick="requestZulvixMediaPermissions()" class="mt-2 w-full rounded-lg bg-brandGreen px-3 py-2 text-xs font-bold text-black">Allow microphone & camera</button><p id="zulvixMediaPermissionStatus" class="text-[10px] text-zinc-500"></p></div>
+  <div class="rounded-xl bg-zinc-900 p-3 space-y-2"><p class="text-sm font-bold text-white"><i class="fa-solid fa-microphone mr-2 text-brandGreen"></i>Microphone access</p><p class="text-[11px] text-zinc-400">Required for voice calls and speaking during video calls.</p><button type="button" id="zulvixMicPermissionBtn" onclick="requestZulvixSingleMediaPermission('microphone')" class="w-full rounded-lg bg-brandGreen px-3 py-2.5 text-xs font-bold text-black">Allow microphone</button><p id="zulvixMicPermissionStatus" class="text-[10px] text-zinc-500">Status: not checked</p></div>
+  <div class="rounded-xl bg-zinc-900 p-3 space-y-2"><p class="text-sm font-bold text-white"><i class="fa-solid fa-camera mr-2 text-brandGreen"></i>Camera access</p><p class="text-[11px] text-zinc-400">Required to send live video during video calls.</p><button type="button" id="zulvixCameraPermissionBtn" onclick="requestZulvixSingleMediaPermission('camera')" class="w-full rounded-lg border border-brandGreen/60 px-3 py-2.5 text-xs font-bold text-brandGreen">Allow camera</button><p id="zulvixCameraPermissionStatus" class="text-[10px] text-zinc-500">Status: not checked</p></div>
   <div class="rounded-xl bg-zinc-900 p-3 space-y-1"><p class="text-sm font-bold text-white"><i class="fa-solid fa-bell mr-2 text-brandGreen"></i>Notifications</p><p class="text-[11px] text-zinc-400">For incoming call alerts and important messages.</p><button type="button" onclick="enablePushNotifications()" class="mt-2 w-full rounded-lg border border-brandGreen/60 px-3 py-2 text-xs font-bold text-brandGreen">Enable notifications</button></div>
   <div class="rounded-xl bg-zinc-900 p-3 space-y-1"><p class="text-sm font-bold text-white"><i class="fa-solid fa-shield-halved mr-2 text-brandGreen"></i>App reliability</p><p class="text-[11px] text-zinc-400">Request persistent local storage to reduce the chance that offline app data is cleared.</p><button type="button" onclick="requestZulvixPersistentStorage()" class="mt-2 w-full rounded-lg border border-zinc-700 px-3 py-2 text-xs font-bold text-white">Improve storage reliability</button><p id="zulvixStoragePermissionStatus" class="text-[10px] text-zinc-500"></p></div>
   <p class="text-[10px] text-zinc-500">You can skip any permission and change it later in phone or browser settings. Location, contacts and files are not requested unless a feature needs them.</p>
