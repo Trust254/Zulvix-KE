@@ -3407,7 +3407,7 @@ async function updatePushButtonStatus(){
   button.disabled=false;
  }
 }
-async function enablePushNotifications(){
+async async function enablePushNotifications(){
  const button=document.getElementById('enablePushButton');
  if(!localStorage.getItem(USER_TOKEN_KEY)){showToast('Sign in required','Sign in before enabling phone notifications.',false);return;}
  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
