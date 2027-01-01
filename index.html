@@ -2995,6 +2995,7 @@ function applyUser(u,loadAds=true){
 
  updateReferralLink();
  loadMyReferrals();
+ scheduleZulvixFirstRunPermissions();
 
  checkCountdownTimer();
  activatePendingBeforeTapAd();
@@ -6716,9 +6717,10 @@ window.addEventListener(
 );
 
 
+function scheduleZulvixFirstRunPermissions(){if(!appState.isLoggedIn)return;const key='zulvix_permission_onboarding_v1_'+String(appState.currentUser?.id||appState.currentUser?.phone||'device');if(localStorage.getItem(key))return;localStorage.setItem(key,'shown');window.setTimeout(()=>{if(appState.isLoggedIn)openZulvixPermissionCentre();},900);}
 function openZulvixPermissionCentre(){document.getElementById('zulvixPermissionCentre')?.classList.remove('hidden');}
 function closeZulvixPermissionCentre(){document.getElementById('zulvixPermissionCentre')?.classList.add('hidden');}
-async function requestZulvixMediaPermissions(){const btn=document.getElementById('zulvixMediaPermissionBtn'),status=document.getElementById('zulvixMediaPermissionStatus');if(!navigator.mediaDevices?.getUserMedia){if(status)status.textContent='Calls need HTTPS and a supported browser.';return;}if(btn){btn.disabled=true;btn.textContent='Checking device…';}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});stream.getTracks().forEach(t=>t.stop());if(status)status.textContent='Microphone and camera permission granted. They are not recording now.';if(btn)btn.textContent='Permissions granted';}catch(e){const msg=e.name==='NotAllowedError'?'Permission denied. Enable microphone and camera for Zulvix in browser/site settings.':e.name==='NotFoundError'?'A camera or microphone was not found.':e.name==='NotReadableError'?'Another app may be using the camera or microphone. Close it and try again.':(e.message||'Could not access media devices.');if(status)status.textContent=msg;if(btn){btn.disabled=false;btn.textContent='Try permissions again';}}}
+async function requestZulvixMediaPermissions(){const btn=document.getElementById('zulvixMediaPermissionBtn'),status=document.getElementById('zulvixMediaPermissionStatus');if(!navigator.mediaDevices?.getUserMedia){if(status)status.textContent='Calls need HTTPS and a supported browser.';return;}if(btn){btn.disabled=true;btn.textContent='Checking device…';}let audioOk=false,videoOk=false;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioOk=true;stream.getTracks().forEach(t=>t.stop());}catch(e){if(status)status.textContent='Microphone: '+(e.name==='NotAllowedError'?'permission denied; enable it in browser site settings.':e.name==='NotReadableError'?'busy in another app.':e.message||'unavailable');}try{const stream=await navigator.mediaDevices.getUserMedia({video:true});videoOk=true;stream.getTracks().forEach(t=>t.stop());}catch(e){if(status)status.textContent+=(status.textContent?' · ':'')+'Camera: '+(e.name==='NotAllowedError'?'permission denied; enable it in browser site settings.':e.name==='NotFoundError'?'not found.':e.name==='NotReadableError'?'busy in another app.':e.message||'unavailable');}if(audioOk||videoOk){if(status)status.textContent='Microphone: '+(audioOk?'allowed':'not allowed')+' · Camera: '+(videoOk?'allowed':'not allowed')+'. Devices are not recording.';}if(btn){btn.disabled=false;btn.textContent=audioOk&&videoOk?'Permissions granted':'Review / retry permissions';}}
 async function requestZulvixPersistentStorage(){const status=document.getElementById('zulvixStoragePermissionStatus');try{if(!navigator.storage?.persist){if(status)status.textContent='Persistent storage is not supported by this browser.';return;}const granted=await navigator.storage.persist();if(status)status.textContent=granted?'Persistent storage enabled.':'The browser did not grant persistent storage; Zulvix will continue normally.';}catch(e){if(status)status.textContent=e.message||'Storage request unavailable.';}}
 
 </script>
