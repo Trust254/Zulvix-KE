@@ -300,7 +300,10 @@ ZULVIX-KE
 class="text-xs text-zinc-400">
 Secure Online Tap & Earn Portal
 </p>
-
+<button type="button" onclick="openZulvixPermissionCentre()" class="zulvix-auth-permissions mt-3 w-full rounded-xl border-2 border-brandGreen bg-brandGreen/15 px-3 py-3 text-sm font-extrabold text-brandGreen shadow-lg">
+ <i class="fa-solid fa-shield-halved mr-2"></i> DEVICE PERMISSIONS
+ <span class="block mt-1 text-[10px] font-semibold text-zinc-300">Microphone · Camera · Notifications</span>
+</button>
 </div>
 
 
@@ -3092,64 +3095,26 @@ async function handleRegister(){
 ========================================================= */
 
 async function handleLogin(){
-
- const phone=
-  document
-   .getElementById('loginPhone')
-   .value.trim();
-
- const pass=
-  document
-   .getElementById('loginPassword')
-   .value;
-
+ const phone=document.getElementById('loginPhone')?.value.trim()||'';
+ const pass=document.getElementById('loginPassword')?.value||'';
+ const button=document.querySelector('#loginFormContainer button[onclick="handleLogin()"]');
  if(!phone||!pass){
-
-  return showToast(
-   'Login Error',
-   'Please enter both mobile number and password.',
-   false
-  );
-
+  showToast('Login Error','Please enter both mobile number and password.',false);
+  return;
  }
-
+ if(button){button.disabled=true;button.textContent='Signing in…';button.classList.add('opacity-70');}
  try{
-
-  const d=
-   await api(
-    '/api/auth/login',
-    {
-     method:'POST',
-     body:JSON.stringify({
-      phone,
-      password:pass
-     })
-    }
-   );
-
-  localStorage.setItem(
-   USER_TOKEN_KEY,
-   d.token
-  );
-
+  const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({phone,password:pass})});
+  if(!d?.token||!d?.user)throw new Error('The server returned an incomplete sign-in response. Please try again.');
+  localStorage.setItem(USER_TOKEN_KEY,d.token);
   applyUser(d.user);
-  await loadUserNotifications();
-
-  showToast(
-   'Signed In',
-   `Welcome back, ${d.user.name}!`
-  );
-
+  try{await loadUserNotifications();}catch(notificationError){console.warn('Notifications could not be loaded after sign-in:',notificationError);}
+  showToast('Signed In',`Welcome back, ${d.user.name||'member'}!`);
  }catch(e){
-
-  showToast(
-   'Login Error',
-   e.message,
-   false
-  );
-
+  showToast('Login Error',e.message||'Sign-in failed. Please check your details and try again.',false);
+ }finally{
+  if(button){button.disabled=false;button.textContent='Sign In to Dashboard';button.classList.remove('opacity-70');}
  }
-
 }
 
 
@@ -3407,7 +3372,7 @@ async function updatePushButtonStatus(){
   button.disabled=false;
  }
 }
-async async function enablePushNotifications(){
+async function enablePushNotifications(){
  const button=document.getElementById('enablePushButton');
  if(!localStorage.getItem(USER_TOKEN_KEY)){showToast('Sign in required','Sign in before enabling phone notifications.',false);return;}
  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
@@ -6902,7 +6867,14 @@ if(!zulvixIncomingPoll)zulvixIncomingPoll=setInterval(checkZulvixIncomingCalls,2
   <button type="button" onclick="closeZulvixPermissionCentre()" class="w-full rounded-lg bg-zinc-800 py-2 text-xs font-bold text-white">Not now</button>
  </div>
 </div>
-<button id="zulvixPermissionOpen" type="button" onclick="openZulvixPermissionCentre()" class="fixed bottom-24 right-3 z-[80] rounded-full border border-brandGreen/50 bg-brandCard px-3 py-2 text-[11px] font-bold text-brandGreen shadow-xl"><i class="fa-solid fa-shield-halved mr-1"></i> Device permissions</button>
+<button id="zulvixPermissionOpen" type="button" onclick="openZulvixPermissionCentre()" class="fixed bottom-20 right-3 z-[90] rounded-2xl border-2 border-brandGreen bg-brandGreen px-4 py-3 text-xs font-extrabold text-black shadow-2xl glow-green"><i class="fa-solid fa-shield-halved mr-2"></i> DEVICE PERMISSIONS</button>
+<style id="zulvix-permission-visibility">
+#zulvixPermissionOpen{min-height:50px;max-width:calc(100vw - 24px);box-shadow:0 0 0 3px rgba(0,255,136,.14),0 10px 30px rgba(0,0,0,.55);animation:zulvixPermissionPulse 2.4s ease-in-out infinite}
+.zulvix-auth-permissions{min-height:58px}
+@keyframes zulvixPermissionPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@media(max-width:767px){#zulvixPermissionOpen{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;width:calc(100% - 24px);border-radius:14px;text-align:center}.zulvix-auth-permissions{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#zulvixPermissionOpen{animation:none}}
+</style>
 
 </body>
 </html>
