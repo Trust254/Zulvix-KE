@@ -3098,8 +3098,8 @@ async function sendRegistrationOtp(){
  if(!name||!phone||!email){showToast('Email verification','Enter your name, mobile number and email first.',false);return;}
  try{
   const result=await api('/api/auth/register/send-otp',{method:'POST',body:JSON.stringify({name,phone,email})});
-  if(status)status.textContent=result.message||'Verification code sent. Check your inbox and spam folder.';
-  showToast('Verification code sent','Check your email inbox and spam folder.');
+  if(status)status.textContent=result.message||'Verification code sent. Check your email and mobile phone.';
+  showToast('Verification code sent',result.message||'Check your email and mobile phone.');
  }catch(e){if(status)status.textContent=e.message||'Could not send the code.';showToast('Email verification',e.message||'Could not send code.',false);}
 }
 
